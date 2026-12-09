@@ -33,7 +33,8 @@ export function nextIntensity(pack, intensity, summary) {
   const I = pack.company.intensity;
   let d = I.quiet;
   if (summary.contact) d = I.contact + (summary.usKIA + summary.usDown >= 5 ? I.heavy : 0);
-  return Math.max(I.min, Math.min(I.max, intensity + d));
+  const pull = (I.revert || 0) * (I.start - intensity); // the area settles back toward its usual level
+  return Math.max(I.min, Math.min(I.max, intensity + d + pull));
 }
 
 export function debrief(pack, summary) {

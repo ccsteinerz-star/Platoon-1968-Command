@@ -14,9 +14,10 @@
   "start": 0.35,
   "min": 0.1,
   "max": 0.9,
-  "contact": 0.08,
+  "contact": 0.05,
   "heavy": 0.06,
-  "quiet": -0.06
+  "quiet": -0.08,
+  "revert": 0.12
  },
  "understrengthBelow": 0.65,
  "tasks": [
