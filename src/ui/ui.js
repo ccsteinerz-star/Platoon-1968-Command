@@ -213,7 +213,7 @@ export class UI {
       const k = e.key.toLowerCase();
       if (k === ' ') { e.preventDefault(); this.setSpeed(this.speed === 0 ? (this.lastSpeed || 1) : 0); }
       else if (k === '1') this.setSpeed(1); else if (k === '2') this.setSpeed(2); else if (k === '3' || k === '4') this.setSpeed(4);
-      else if (k === 'escape') { this.targeting = null; this.supportCmd = null; this.updateHint(); }
+      else if (k === 'escape') { if (this.inspect && !this.targeting && !this.supportCmd) { this.inspect = null; this.renderCard(); } else { this.targeting = null; this.supportCmd = null; this.updateHint(); } }
       else if (k === 'f8') { e.preventDefault(); this.copyDebug(); }
       else if (k === 'u') this.toggleSound();
       else if (k === 'g') this.toggleFog();
