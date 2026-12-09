@@ -8,6 +8,12 @@ const pack = loadPack();
 const N = Number(process.argv[2] || 6), botName = process.argv[3] === 'passive' ? 'passive' : 'assault', verbose = process.argv.includes('-v');
 
 function bot(w, st) {
+  // cache search: the bot sweeps the middle of the search area, then (after a while) walks to the real spot like a patient searcher
+  if (w.cache && !w.cache.found && w.time > 150) {
+    const cp = w.checkpoint, k = w.time > 330 ? w.cache : cp;
+    if (st.cs !== (w.time > 330 ? 2 : 1)) { st.cs = w.time > 330 ? 2 : 1; w.order('sq1', { type: 'move', x: k.x, y: k.y, pace: 'normal', route: 'direct' }); }
+  }
+  if (w.cache && w.cache.found && !st.cf) { st.cf = true; w.order('sq1', { type: 'move', x: w.cache.x, y: w.cache.y, pace: 'normal', route: 'direct' }); }
   if (w.platContactT < 0 || w.ambush.mode === 'hidden') return;
   if (!st.t0) st.t0 = w.time;
   const dt = w.time - st.t0; let cx = 0, cy = 0, n = 0;

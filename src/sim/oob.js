@@ -90,7 +90,7 @@ export function buildFriendly(w, mission) {
 export function buildEnemy(w, mission) {
   const { enemy, oob, names } = w.pack;
   const force = enemy.forces[mission.enemy.force];
-  const nSq = Math.max(1, Math.round(force.squadsPerStrength * mission.enemy.strength));
+  const nSq = mission.enemy.strength <= 0 ? 0 : Math.max(1, Math.round(force.squadsPerStrength * mission.enemy.strength));
   const els = [];
   for (let s = 0; s < nSq; s++) {
     const el = { id: 'e' + (s + 1), side: 'enemy', name: `Enemy group ${s + 1}`, kind: 'enemy', units: [], teams: [], order: null, mode: 'hidden', formation: 'line', pace: 'normal', bound: null };

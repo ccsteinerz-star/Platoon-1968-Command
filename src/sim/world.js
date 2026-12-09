@@ -16,6 +16,7 @@ export class World {
     this.issue = issue; this.radioDead = !!(issue && !issue.batteryOk); // no spare battery: the radio is dead
     this.task = task; // the company commander's tasking: same map and enemy, different words (title, brief, goal, labels)
     this.mission = task ? { ...pack.missions[missionId], ...task.override } : pack.missions[missionId]; this.missionId = missionId;
+    this.quiet = !!(task && task.quiet); if (this.quiet) this.mission = { ...this.mission, enemy: { ...this.mission.enemy, strength: 0 } }; // a quiet day: nobody is out there
     this.time = 0; this.tick = 0; this.units = [];
     this.events = []; this.tracers = []; this.booms = [];
     this.queue = []; this.pendingOrders = [];

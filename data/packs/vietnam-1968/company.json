@@ -1,5 +1,5 @@
 {
- "_note": "The firebase and the company commander. Each campaign day the CO hands the platoon a task. A task = a mission (map and enemy from missions.json) plus the words around it. `pref` is the area intensity (0 quiet .. 1 hot) where the task is most likely. `light` tasks are the only ones given when the platoon is understrength.",
+ "_note": "The firebase and the company commander. Each campaign day the CO hands the platoon a task. A task = a mission (map and enemy from missions.json) plus the words around it. `pref` is the area intensity (0 quiet .. 1 hot) where the task is most likely. `light` tasks are the only ones given when the platoon is understrength. A task with `quiet` (a chance, 0 to 1) can turn into a quiet day with no enemy at all; the chance falls as the area gets hotter (`quiet.pivot`, `quiet.slope`).",
  "firebase": {
   "name": "Firebase Ripcord Two",
   "note": "fictional"
@@ -29,7 +29,8 @@
    "title": "Reconnaissance patrol",
    "order": "{callsign}, this is {co}. Battalion wants eyes on the trail north of the firebase. Walk it to the checkpoint and report what you find. Expect nothing, plan for something. Over.",
    "brief": "The company commander wants the trail north of the firebase checked for movement. Walk the platoon to the checkpoint and stay alive. Nothing says the trail is empty.",
-   "goal": "Reach the checkpoint, or beat whatever is waiting on the way."
+   "goal": "Reach the checkpoint, or beat whatever is waiting on the way.",
+   "quiet": 0.7
   },
   {
    "id": "cache",
@@ -42,7 +43,8 @@
    "brief": "An air observer spotted what looks like an enemy cache beside an old trail. You have a search area, not a point. Find it, reach it and search it. Engineers say the trail is wired and someone may be guarding it.",
    "goal": "Find the cache and reach it, or beat what guards it.",
    "checkpointLabel": "CACHE",
-   "arriveText": "The patrol reaches the cache: sacks of rice, a few crates, and fresh boot prints. Someone was here not long ago. Report it and bring it back."
+   "arriveText": "The patrol reaches the cache: sacks of rice, a few crates, and fresh boot prints. Someone was here not long ago. Report it and bring it back.",
+   "quiet": 0.5
   },
   {
    "id": "ambush",
@@ -62,7 +64,8 @@
    "title": "Clear the sniper",
    "order": "{callsign}, this is {co}. Resupply convoys keep losing men on the ridge trail to a single shooter. Walk it, find him and kill him, or at least run him off. Over.",
    "brief": "A scoped rifle has been killing men on this trail. You will not see him. Find where the shots come from and decide whether to push on, flank or call in fire.",
-   "goal": "Reach the checkpoint, or find and kill the snipers."
+   "goal": "Reach the checkpoint, or find and kill the snipers.",
+   "quiet": 0.35
   },
   {
    "id": "bunkers",
@@ -99,5 +102,9 @@
   "good": "{callsign}, this is {co}. Good work. I'll pass it up to battalion.",
   "bad": "{callsign}, this is {co}. That cost us more than it should have. Get your people sorted out and be ready for the next one.",
   "none": "{callsign}, this is {co}. Nothing found, but nothing lost either. Good enough for today."
+ },
+ "quiet": {
+  "pivot": 0.35,
+  "slope": 0.6
  }
 }
