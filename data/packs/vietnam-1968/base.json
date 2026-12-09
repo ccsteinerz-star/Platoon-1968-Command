@@ -313,5 +313,33 @@
     }
    ]
   }
- ]
+ ],
+ "personnel": {
+  "_note": "Who is in the platoon. Dead, rotated and invalided men leave their slot empty. Replacements do not arrive on a schedule: each day there is `arrivalChance` that one man reports in (sometimes a few at once, `batchChance`), and the oldest vacancy is filled first. Leaders, the medic and the RTO are filled at once in the field by whoever steps up (assumption: the sim cannot yet run a squad with no leader). A new man is green; with luck (`luckyChance`) he is seasoned. Wounded men come back only after `recoveryDays` by their worst wound (grades light, serious, critical): days.",
+  "arrivalChance": 0.4,
+  "batchChance": 0.1,
+  "batchExtra": [
+   1,
+   2
+  ],
+  "luckyChance": 0.12,
+  "recoveryDays": {
+   "light": [
+    4,
+    9
+   ],
+   "serious": [
+    14,
+    30
+   ],
+   "critical": [
+    30,
+    60
+   ]
+  },
+  "arrivalNote": "{who} reports to the platoon as a replacement. He is green.",
+  "luckyNote": "{who} reports to the platoon as a replacement. He has already been in the bush with another unit.",
+  "backNote": "{who} is back from the hospital.",
+  "minWait": 2
+ }
 }

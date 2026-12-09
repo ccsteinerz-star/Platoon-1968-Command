@@ -2,6 +2,7 @@
 import { dateOf, areaMood } from '../../sim/company.js';
 import { wordFor } from '../../sim/base/meters.js';
 import { choiceState, squadChoices } from '../../sim/base/day.js';
+import { vacancies } from '../../sim/base/personnel.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
@@ -16,7 +17,7 @@ export function showBase(ui, pack, campaign, actions) {
   ui.showModal(`<h2>${C.firebase.name}</h2>
     <p class="sub">${dateOf(pack, d.cal)} · day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS · the area is ${areaMood(d.intensity ?? C.intensity.start)}</p>
     <p>${blocks}<span class="sub">${dy.left ? `${dy.left} of ${D.blocks} left` : 'the day is used up'}</span></p>
-    ${people.length > 1 ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${n('kia') ? `, replacements coming for <b>${n('kia')}</b> killed` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
+    ${people.length > 1 ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${vacancies(d.people, d.vacant).length ? `, <b>${vacancies(d.people, d.vacant).length}</b> slot${vacancies(d.people, d.vacant).length === 1 ? '' : 's'} empty (replacements come in slowly)` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
     <p class="sub">${wordFor(pack.base.meters.trustWords, d.meters.trust)} ${wordFor(pack.base.meters.standingWords, d.meters.standing)}</p>
     ${short.length ? `<p class="sub">${short.length} short-timer${short.length === 1 ? '' : 's'}: ${short.map((p) => p.name).join(', ')}.</p>` : ''}
     ${notes.length ? `<p class="sub">Since yesterday:</p>${li(notes)}` : ''}

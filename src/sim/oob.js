@@ -26,7 +26,9 @@ export function buildFriendly(w, mission) {
       const slot = `${el.id}:${roleId}:${(nth[roleId] = (nth[roleId] || 0) + 1)}`;
       const saved = w.roster && w.roster.people[slot]; // campaign: the same man as last mission
       const absentable = !isLeader && ['rifleman', 'grenadier', 'mg_bearer', 'mg_asst'].includes(roleId);
+      if (saved && absentable && w.pack.base && w.pack.base.personnel && (saved.status === 'kia' || saved.status === 'rotated' || saved.status === 'invalided')) return null; // the slot stays empty until a replacement reports in (campaign.js dayStep)
       if (saved && (saved.status === 'recovering' || saved.status === 'outprocessing') && roleId !== 'plt_ldr') return null;
+      if (!saved && absentable && w.roster && w.roster.vacant && w.roster.vacant[slot]) return null; // never filled: still waiting for a man
       if (!saved && absentable && !w.rng.chance(fill)) return null;
       const keep = saved && saved.status === 'active';
       const replacement = !!saved && (saved.status === 'kia' || saved.status === 'rotated' || saved.status === 'invalided');

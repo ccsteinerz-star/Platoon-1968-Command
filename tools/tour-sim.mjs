@@ -34,6 +34,7 @@ for (let s = 1; s <= N; s++) {
     if (c.dayOn(pack) && !c.day(pack).canGoOut) { c.endDay(pack); continue; } // no tasking today (or the day is used up)
     // requisition what the platoon needs so supply is not what decides the numbers
     const need = c.need(pack), st = c.stock(pack), want = {}; for (const [k, q] of Object.entries(need)) if ((st[k] || 0) < q * 2) want[k] = q * 2 - (st[k] || 0); c.placeOrder(pack, want);
+    { const all = Object.entries(c.d.people).filter(([k]) => !k.startsWith('hq:plt_ldr')); const act = all.filter(([, q]) => q.status === 'active').length; tot.strSum = (tot.strSum || 0) + act / 34; tot.strN = (tot.strN || 0) + 1; if (act >= 33) tot.fullN = (tot.fullN || 0) + 1; }
     const tk = c.task(pack), w = new World({ pack, seed: 1000 * s + c.d.index, missionId: c.missionId(pack), roster: c.rosterView(), task: tk, issue: c.issue(pack) });
     const b = {}; while (!w.result && w.time < 1300) { w.step(); if (w.tick % 10 === 0) bot(w, b); }
     if (!w.result) w.finish('timeout', 'Time limit reached.');
@@ -48,6 +49,7 @@ for (let s = 1; s <= N; s++) {
   tot.ended[c.d.over ? c.d.over.reason : 'guard'] = (tot.ended[c.d.over ? c.d.over.reason : 'guard'] || 0) + 1;
 }
 const f = (x) => (x / tot.camps).toFixed(1);
+console.log(`average strength at mission start: ${((tot.strSum || 0) / (tot.strN || 1) * 100).toFixed(0)}% of 34; full-strength starts: ${tot.fullN || 0} of ${tot.strN}`);
 console.log(`${tot.camps} campaigns, bot ${botName}, tour ${pack.tour.tourDays} days, ${pack.tour.daysPerMission} days per mission`);
 console.log(`per campaign: ${f(tot.missions)} missions (${f(tot.contact)} with contact), ${f(tot.standdowns)} stand-downs, platoon KIA ${f(tot.kia)}, evacuated ${f(tot.down)}, wounded ${f(tot.wnd)}, enemy killed ${f(tot.enemy)}`);
 console.log(`replacements arrived: ${f(tot.arrivals)}, men rotated home: ${f(tot.rotated)}, LT knocked out in ${tot.ltDown} missions, ended: ${JSON.stringify(tot.ended)}`);

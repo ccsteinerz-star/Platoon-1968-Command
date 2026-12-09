@@ -6,6 +6,7 @@ import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
+import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
@@ -69,6 +70,7 @@ export class Campaign {
   advanceCalendar(pack, days, notes) {
     const st = { seed: this.d.seed, cal: this.d.cal, people: this.d.people, intensity: this.d.intensity, lastHold: this.d.lastHold };
     const n = advanceTour(pack, st, days); this.d.cal = st.cal; this.d.lastHold = st.lastHold; notes.push(...n);
+    if (hasPersonnel(pack) && days > 0) notes.push(...dayStep(pack, this.d));
     const lt = Object.values(this.d.people).find((p) => p.lt);
     if (lt && !this.d.over && lt.dep !== undefined && this.d.cal >= lt.dep) this.d.over = { reason: 'tour', cal: this.d.cal };
     if (!this.d.over && !this.d.staffDeclined && this.d.cal >= pack.tour.ltStaff.day) this.d.staffOffer = true;
@@ -113,14 +115,14 @@ export class Campaign {
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; return notes;
   }
-  rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt }; }
+  rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt, vacant: this.d.vacant }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
   apply(pack, summary, missionTitle) {
     const rules = pack.campaign.promotion, ex = ['green', 'seasoned', 'veteran'];
     const notes = [];
     // anyone who sat this mission out has recovered
-    for (const [slot, p] of Object.entries(this.d.people)) if (p.status === 'recovering' && !summary.men.some((m) => m.slot === slot && !m.replacement)) { p.status = 'active'; notes.push(`${p.name} is back from the hospital.`); }
+    if (!hasPersonnel(pack)) for (const [slot, p] of Object.entries(this.d.people)) if (p.status === 'recovering' && !summary.men.some((m) => m.slot === slot && !m.replacement)) { p.status = 'active'; notes.push(`${p.name} is back from the hospital.`); }
     for (const m of summary.men) {
       let p = this.d.people[m.slot];
       if (!p || m.replacement) { p = this.d.people[m.slot] = { name: m.name, rank: m.rank, role: m.role, exp: m.exp, kills: 0, contact: 0, wounds: 0, missions: 0, status: 'active', replacement: !!m.replacement }; if (m.replacement) notes.push(`${m.rank} ${m.name} arrives as a replacement (${m.role}).`); }
@@ -138,12 +140,18 @@ export class Campaign {
       if (m.status === 'dead') { p.status = 'kia'; p.diedCal = this.d.cal; p.diedWhere = missionTitle; notes.push(`${m.rank} ${m.name} (${m.role}) was killed in action.`); continue; }
       const perm = m.wounds.find((x) => x.perm);
       if (perm) { p.status = 'invalided'; p.perm = perm.perm; p.diedCal = this.d.cal; p.diedWhere = missionTitle; notes.push(`${m.rank} ${m.name} (${m.role}) ${perm.perm}. He is evacuated and will not return to the platoon.`); continue; }
-      if (m.status === 'down' || m.evac) { p.status = 'recovering'; notes.push(`${m.rank} ${m.name} is evacuated and will miss the next mission.`); continue; }
+      if (m.status === 'down' || m.evac) {
+        p.status = 'recovering';
+        if (hasPersonnel(pack)) { const days = returnDays(pack, makeRng(((this.d.seed * 71 + this.d.cal * 31 + this.d.done) >>> 0) || 1), m.wounds); p.returnCal = this.d.cal + days; notes.push(`${m.rank} ${m.name} is evacuated. The hospital says about ${days >= 14 ? Math.round(days / 7) + ' weeks' : days + ' days'} before he is fit for duty.`); }
+        else notes.push(`${m.rank} ${m.name} is evacuated and will miss the next mission.`);
+        continue;
+      }
       // survivors learn
       const i = ex.indexOf(p.exp);
       if (i === 0 && (p.contact >= rules.greenToSeasoned.minContactMissions || p.kills >= rules.greenToSeasoned.orKills) && summary.contact) { p.exp = 'seasoned'; notes.push(`${m.rank} ${m.name} is no longer green.`); }
       else if (i === 1 && (p.contact >= rules.seasonedToVeteran.minContactMissions || p.kills >= rules.seasonedToVeteran.orKills) && summary.contact) { p.exp = 'veteran'; notes.push(`${m.rank} ${m.name} has become a veteran.`); }
     }
+    if (hasPersonnel(pack)) initVacancies(pack, this.d);
     const seq = pack.campaign.sequence, cur = this.missionId(pack), tk = hasCompany(pack) ? this.task(pack) : null;
     if (tk) { notes.unshift(debrief(pack, summary)); this.d.lastTask = tk.id; this.d.intensity = nextIntensity(pack, this.d.intensity, summary); this.d.task = null; }
     if (hasRear(pack) && tk) {
