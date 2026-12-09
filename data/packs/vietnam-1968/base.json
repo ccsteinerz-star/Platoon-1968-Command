@@ -63,7 +63,8 @@
    "standingHeld": 2,
    "standingPerKIA": -0.5,
    "standingPerEnemy": 0.4,
-   "standingEnemyCap": 8
+   "standingEnemyCap": 8,
+   "standingWithdrawn": -2
   }
  },
  "stress": {

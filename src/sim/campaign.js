@@ -159,6 +159,7 @@ export class Campaign {
         addStanding(pack, this.d, kia * A.standingPerKIA + (kia <= 3 ? A.standingHeld : 0) + Math.min(A.standingEnemyCap, summary.enemyKIA || 0) * A.standingPerEnemy);
       } else { addTrust(pack, this.d, A.trustQuiet); addStanding(pack, this.d, A.standingQuiet); }
     }
+    if (pack.base && summary.outcome === 'withdrawn') { addStanding(pack, this.d, pack.base.meters.afterMission.standingWithdrawn || 0); notes.push('The tasking was broken off. Company is not pleased.'); }
     if (hasSupply(pack) && tk) consume(pack, this.stock(pack), summary.supplyUse);
     if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);
     if (hasSupply(pack) && tk) this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerMission : 1, notes);

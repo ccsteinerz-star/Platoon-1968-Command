@@ -46,9 +46,10 @@ export class UI {
     this.btnFollow = el('button', 'btn on', '⌖'); this.btnFollow.title = 'Follow the LT (F)'; this.btnFollow.onclick = () => { this.follow = !this.follow; this.refreshTop(); };
     this.btnRoster = el('button', 'btn', '≡'); this.btnRoster.title = 'Squad roster'; this.btnRoster.onclick = () => { this.rosterOpen = !this.rosterOpen; this.renderRoster(); };
     this.btnRadio = el('button', 'btn', 'Radio (R)'); this.btnRadio.title = 'Radio: fire support, air, medevac (R)'; this.btnRadio.onclick = () => { this.radioOpen = !this.radioOpen; this.radioSig = ''; this.renderRadio(); };
+    this.btnHome = el('button', 'btn', 'Return to base'); this.btnHome.title = 'Break off and take the platoon back to the base'; this.btnHome.onclick = () => this.confirmReturn();
     this.btnSound = el('button', 'btn', 'Sound: on'); this.btnSound.title = 'Toggle sound (U)'; this.btnSound.onclick = () => this.toggleSound();
     this.btnFog = el('button', 'btn on', 'Fog: on'); this.btnFog.title = 'Fog of war: darken ground your men cannot see (G)'; this.fog = true; this.btnFog.onclick = () => this.toggleFog();
-    top.append(this.clock, this.btnPause, ...this.speedBtns, this.btnFollow, this.btnRoster, this.btnRadio, this.btnSound, this.btnFog);
+    top.append(this.clock, this.btnPause, ...this.speedBtns, this.btnFollow, this.btnRoster, this.btnRadio, this.btnHome, this.btnSound, this.btnFog);
     this.log = el('div', 'log');
     this.status = el('div', 'status');
     const bottom = el('div', 'bottom');
@@ -73,6 +74,13 @@ export class UI {
     this.bindInput();
   }
 
+  // Campaign only: break off the mission and walk the platoon home. Nothing is credited, battalion notices, the men are back at the base.
+  confirmReturn() {
+    if (!this.w || this.w.result || !(this.actions.inCampaign && this.actions.inCampaign())) return;
+    const was = this.speed; this.setSpeed(0);
+    this.showModal('<h2>Return to base?</h2><p>You break off and take the platoon back to the firebase. The tasking is not finished and company will hear about it.</p>',
+      [['Break off and return', () => { this.w.finish('withdrawn', 'The Lieutenant breaks off and the platoon returns to the firebase.'); }], ['Stay out', () => { this.setSpeed(was || 1); }]]);
+  }
   toggleSound() { if (!this.sound) return; this.sound.setMuted(!this.sound.muted); this.btnSound.textContent = 'Sound: ' + (this.sound.muted ? 'off' : 'on'); this.btnSound.classList.toggle('on', !this.sound.muted); }
   toggleFog() { this.fog = !this.fog; this.btnFog.textContent = 'Fog: ' + (this.fog ? 'on' : 'off'); this.btnFog.classList.toggle('on', this.fog); }
   setSpeed(s) { if (s > 0) this.lastSpeed = s; this.speed = s; this.refreshTop(); }
@@ -214,11 +222,12 @@ export class UI {
     let best = null, bd = 20;
     for (const u of w.usUnits) { if (u.status === 'gone') continue; const d = Math.hypot(cam.sx(u.x) - sx, cam.sy(u.y) - sy); if (d < bd) { bd = d; best = u; } }
     if (best) { this.select(w.elOf(best)); this.inspect = best; this.renderCard(); }
+    else { this.inspect = null; this.renderCard(); if (this.sel) this.select(null); } // click on empty ground: let go of the squad and close the man's card
   }
 
   renderCard() {
     const u = this.inspect, c = this.card;
-    if (!u) { c.classList.add('hidden'); return; }
+    if (!u) { c.classList.add('hidden'); this.cardHtml = ''; return; }
     const w = this.w, pin = w.pinOf(u);
     const nerve = u.nerve > 1.15 ? 'rock steady' : u.nerve > 0.95 ? 'steady' : u.nerve > 0.8 ? 'nervous' : 'jumpy';
     let cond;
@@ -230,7 +239,7 @@ export class UI {
     const hp = Math.max(0, Math.min(100, u.hp));
     const wl = u.wounds.length ? u.wounds.map((x) => `<li>${x.sev} ${x.what}, ${x.loc} <i>(T+${Math.floor(x.t / 60)}:${String(x.t % 60).padStart(2, '0')})</i></li>`).join('') : '<li>none</li>';
     c.classList.remove('hidden');
-    c.innerHTML = `<div class="rh"><b>${w.label(u)}</b><button class="btn sm" id="cx">×</button></div>
+    const html = `<div class="rh"><b>${w.label(u)}</b><button class="btn sm" id="cx">×</button></div>
       <div class="sub2">${u.roleName} · ${w.elOf(u).name} · ${u.exp}</div>
       ${u.bio ? `<div class="sub2">${u.bio.nick ? '“' + u.bio.nick + '” · ' : ''}age ${u.bio.age} · ${u.bio.town}${u.shortTimer ? ' · <b class="warn">short-timer</b>' : ''}</div>` : ''}
       ${u.traits && u.traits.length ? `<div class="sub2" title="${traitTexts(w.pack, u.traits).join(' ').replace(/"/g, '')}">${traitNames(w.pack, u.traits).join(', ')}: ${traitTexts(w.pack, u.traits).join(' ')}</div>` : ''}
@@ -242,12 +251,14 @@ export class UI {
       <div>Nerve: ${nerve}</div>
       <div>Record: ${u.kills} kill${u.kills === 1 ? '' : 's'}, ${u.shots} shots, ${u.hits} hits</div>
       <div class="wl"><b>Wounds</b><ul>${wl}</ul></div>`;
-    c.querySelector('#cx').onclick = () => { this.inspect = null; this.renderCard(); };
+    if (html !== this.cardHtml) { this.cardHtml = html; c.innerHTML = html; }
+    if (!c.dataset.wired) { c.dataset.wired = '1'; const close = (e) => { if (e.target.closest && e.target.closest('#cx')) { e.preventDefault(); e.stopPropagation(); this.inspect = null; this.cardHtml = ''; this.renderCard(); } }; c.addEventListener('pointerdown', close); c.addEventListener('click', close); }
   }
 
   // called every frame
   update() {
     const w = this.w;
+    const camp = !!(this.actions.inCampaign && this.actions.inCampaign()); if (this.homeShown !== camp) { this.homeShown = camp; this.btnHome.style.display = camp ? '' : 'none'; }
     const t = Math.floor(w.time); this.clock.textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
     this.clock.title = `${w.missionId}, seed ${w.seed} (F8 copies debug info)`;
     if (!this.seedTag) { this.seedTag = el('span', 'seedtag'); this.seedTag.style.cssText = 'margin-left:8px;opacity:.6;font-size:11px'; this.clock.after(this.seedTag); }
@@ -415,7 +426,7 @@ export class UI {
   }
   showResult() {
     const r = this.w.result, w = this.w;
-    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time' }[r.outcome] || 'After action';
+    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time', withdrawn: 'Back at the base' }[r.outcome] || 'After action';
     this.setSpeed(0); this.inspect = null; this.renderCard();
     const camp = this.actions.inCampaign && this.actions.inCampaign(), notes = camp ? this.actions.finish(r) : null;
     const men = r.men;
