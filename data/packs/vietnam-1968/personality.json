@@ -1,0 +1,177 @@
+{
+ "_note": "Soldier personalities. Each campaign man gets one or two traits, fixed by the campaign seed and his name, so the same man is always the same man. Traits change how he fights (mult on nerve, aim, detect), how he treats the wounded, whether he keeps fire discipline, how he behaves on leave and what he does to the men around him. Single missions have no traits. `trouble` multiplies the chance of bad leave outcomes; `squadMorale` is added each rear day to the others in his squad.",
+ "chance": [
+  0.85,
+  0.3
+ ],
+ "traits": {
+  "steady": {
+   "name": "Steady",
+   "weight": 3,
+   "text": "Keeps his head when it gets loud.",
+   "nerve": 1.12
+  },
+  "jumpy": {
+   "name": "Jumpy",
+   "weight": 2.5,
+   "text": "Flinches at every noise.",
+   "nerve": 0.85,
+   "detect": 1.1
+  },
+  "sharpshooter": {
+   "name": "Sharpshooter",
+   "weight": 2,
+   "text": "Grew up hunting. Hits what he aims at.",
+   "aim": 0.85
+  },
+  "poor_shot": {
+   "name": "Poor shot",
+   "weight": 2,
+   "text": "Never qualified above marksman.",
+   "aim": 1.18
+  },
+  "keen_eyed": {
+   "name": "Keen eyes",
+   "weight": 2,
+   "text": "Sees things the others miss.",
+   "detect": 1.2
+  },
+  "daydreamer": {
+   "name": "Daydreamer",
+   "weight": 1.5,
+   "text": "Half the time his mind is back home.",
+   "detect": 0.82
+  },
+  "trigger_happy": {
+   "name": "Trigger-happy",
+   "weight": 1.5,
+   "text": "Cannot wait for the order to fire.",
+   "eager": true,
+   "nerve": 1.04
+  },
+  "medic_hands": {
+   "name": "Good hands",
+   "weight": 1,
+   "text": "Calm and quick with a bandage.",
+   "treat": 0.75
+  },
+  "natural_leader": {
+   "name": "Natural leader",
+   "weight": 1,
+   "text": "The others look to him without being told.",
+   "squadNerve": 1.04
+  },
+  "joker": {
+   "name": "Joker",
+   "weight": 2,
+   "text": "Keeps the squad laughing.",
+   "squadMorale": 1
+  },
+  "grumbler": {
+   "name": "Grumbler",
+   "weight": 2,
+   "text": "Complains about everything, all the time.",
+   "squadMorale": -1
+  },
+  "drinker": {
+   "name": "Drinker",
+   "weight": 2,
+   "text": "Lives for the next beer.",
+   "trouble": 2.2
+  },
+  "straight_arrow": {
+   "name": "Straight arrow",
+   "weight": 2,
+   "text": "Writes his mother every week. Stays out of trouble.",
+   "trouble": 0.3
+  },
+  "hothead": {
+   "name": "Hothead",
+   "weight": 1.5,
+   "text": "Fast with his fists and his mouth.",
+   "trouble": 1.8,
+   "nerve": 1.05
+  },
+  "scrounger": {
+   "name": "Scrounger",
+   "weight": 1,
+   "text": "Somehow always has extra rations and batteries.",
+   "scrounge": 1
+  }
+ },
+ "excludes": [
+  [
+   "steady",
+   "jumpy"
+  ],
+  [
+   "sharpshooter",
+   "poor_shot"
+  ],
+  [
+   "keen_eyed",
+   "daydreamer"
+  ],
+  [
+   "joker",
+   "grumbler"
+  ],
+  [
+   "drinker",
+   "straight_arrow"
+  ],
+  [
+   "trigger_happy",
+   "steady"
+  ]
+ ],
+ "shortTimer": {
+  "days": 30,
+  "nerve": 0.92,
+  "text": "Short and counting days."
+ },
+ "towns": [
+  "Toledo, Ohio",
+  "Biloxi, Mississippi",
+  "Fresno, California",
+  "Scranton, Pennsylvania",
+  "Amarillo, Texas",
+  "Duluth, Minnesota",
+  "Macon, Georgia",
+  "Tulsa, Oklahoma",
+  "Baton Rouge, Louisiana",
+  "Spokane, Washington",
+  "Albany, New York",
+  "Knoxville, Tennessee",
+  "Wichita, Kansas",
+  "Cleveland, Ohio",
+  "Bakersfield, California",
+  "Louisville, Kentucky",
+  "Rockford, Illinois",
+  "Mobile, Alabama",
+  "Boise, Idaho",
+  "Newark, New Jersey"
+ ],
+ "nicknames": [
+  "Doc",
+  "Tex",
+  "Preacher",
+  "Slim",
+  "Mouse",
+  "Deacon",
+  "Big Mike",
+  "Shorty",
+  "Professor",
+  "Cowboy",
+  "Smitty",
+  "Lucky",
+  "Moose",
+  "Ace",
+  "Kid"
+ ],
+ "nicknameChance": 0.25,
+ "ageRange": [
+  18,
+  26
+ ]
+}
