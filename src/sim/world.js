@@ -405,7 +405,8 @@ export class World {
       if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.finish('held', 'The ambush is over and the platoon holds the ground.'); }
       else this.clearT = null;
     }
-    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.finish('missed', 'The column has marched out of the area without contact. The ambush caught nothing.');
+    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.finish('missed', this.quiet ? 'Nothing came down the trail. The platoon waited all day and the ambush caught nothing.' : 'The column has marched out of the area without contact. The ambush caught nothing.');
+    if (this.quiet && this.complex && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r + 50)) return this.finish('no_contact', 'The bunkers are empty: old fighting positions, cold ashes, a few spent cartridges. Whoever was here has gone.');
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
     if (this.cache) { // find the cache first (a man close enough to see it), then reach it

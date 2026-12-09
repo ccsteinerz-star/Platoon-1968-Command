@@ -26,7 +26,7 @@
  "profiles": {
   "beta": {
    "tourDays": 60,
-   "daysPerMission": 2,
+   "daysPerMission": 3,
    "initialRemaining": [
     20,
     330
