@@ -5,6 +5,7 @@ import { prerenderMap, drawWorld } from './render/draw.js';
 import { UI } from './ui/ui.js';
 import { Campaign } from './sim/campaign.js';
 import { Sound } from './ui/audio.js';
+import { installDev } from './ui/dev.js';
 
 const PACK_ID = 'vietnam-1968';
 const pack = assemblePack(globalThis.__PACKS__[PACK_ID]);
@@ -51,6 +52,7 @@ const ui = new UI(root, cam, () => world, actions);
 newWorld(false);
 globalThis.__game = { get world() { return world; }, ui, cam };
 
+installDev({ pack, World, Campaign, getCampaign: () => campaign, getWorld: () => world, actions, store, refresh: () => { if (campaign && mode === 'campaign') firebase(); } });
 const sound = new Sound();
 ui.sound = sound;
 for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => sound.resume());
