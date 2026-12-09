@@ -1,0 +1,38 @@
+{
+ "_note": "Creating the Lieutenant. The player makes him from scratch every campaign. Commission and prior service set his starting experience and the two meters (trust = what the men think of him, standing = what battalion thinks). Traits (strengths and flaws) change the meters, how fast they move, and which kinds of men take to him (`likes`/`dislikes` list soldier trait ids from personality.json, or the tags 'veteran' and 'green'). Keys on a trait: trust, standing (start offsets), trustGain, standingGain (multipliers on later gains), nerve (his own nerve), likes, dislikes. Edit freely; the engine reads only these keys.",
+ "rank": "2LT",
+ "ageRange": [21, 28],
+ "pick": { "strengths": 2, "flaws": 1 },
+ "start": { "trust": 50, "standing": 50 },
+ "commissions": [
+  { "id": "ocs", "name": "Officer Candidate School", "text": "Fort Benning, twenty-three weeks. A 'ninety-day wonder' to the old hands, but you were trained for exactly this job.", "exp": "green", "trust": 2, "standing": 0 },
+  { "id": "rotc", "name": "ROTC, college commission", "text": "You drilled between classes and were commissioned with your degree. You know the book and have not seen a shot fired.", "exp": "green", "trust": 0, "standing": 2 },
+  { "id": "usma", "name": "West Point", "text": "The Academy. Battalion expects a lot from you and the men expect you to be a snob.", "exp": "green", "trust": -3, "standing": 8 }
+ ],
+ "priors": [
+  { "id": "none", "name": "No prior service", "text": "You came straight into the Army as an officer.", "exp": null, "trust": 0, "standing": 0 },
+  { "id": "enlisted", "name": "Enlisted first", "text": "Two years as a sergeant before your commission. You know what the men are thinking, and so do your NCOs.", "exp": "seasoned", "trust": 6, "standing": -3, "likes": ["veteran"] },
+  { "id": "guard", "name": "National Guard or Reserve", "text": "Weekend soldier turned active duty. You know the paperwork and little else.", "exp": null, "trust": -1, "standing": 3 }
+ ],
+ "strengths": [
+  { "id": "calm", "name": "Calm under fire", "text": "Your voice does not change when the shooting starts.", "nerve": 1.1, "trust": 2 },
+  { "id": "listener", "name": "Listens to his NCOs", "text": "You ask the platoon sergeant before you decide, and the men notice.", "trust": 8, "likes": ["veteran"] },
+  { "id": "easy", "name": "Easy with the men", "text": "You can sit with a squad and nobody stops talking.", "trust": 6, "trustGain": 1.15, "likes": ["joker", "drinker"], "dislikes": ["straight_arrow"] },
+  { "id": "charmer", "name": "Gets along with the brass", "text": "Majors remember your name and the colonel laughs at your jokes.", "standing": 10, "standingGain": 1.2 },
+  { "id": "bythebook", "name": "By the book", "text": "Your paperwork is right the first time.", "standing": 6, "standingGain": 1.15, "likes": ["straight_arrow"], "dislikes": ["joker"] },
+  { "id": "mapreader", "name": "Good with a map", "text": "You can find a stream junction in the dark.", "navigation": 0.8, "standing": 2 }
+ ],
+ "flaws": [
+  { "id": "ambitious", "name": "Ambitious", "text": "You want the next promotion and everybody can tell.", "standingGain": 1.2, "trust": -6, "dislikes": ["veteran"] },
+  { "id": "temper", "name": "Hot temper", "text": "You lose it in front of the men more than you should.", "trust": -4, "nerve": 0.95, "dislikes": ["grumbler", "jumpy"] },
+  { "id": "drink", "name": "Drinks too much", "text": "The bottle helps at night. The first sergeant has noticed.", "standing": -5, "nerve": 1.03, "likes": ["drinker"], "dislikes": ["straight_arrow"] },
+  { "id": "nervous", "name": "Nervous under fire", "text": "Your hands shake and you hope nobody sees.", "nerve": 0.88 },
+  { "id": "stubborn", "name": "Stubborn", "text": "Once you have decided, you do not want to hear it.", "trust": -3, "standing": -3, "trustGain": 0.9 }
+ ],
+ "statements": [
+  "I want to bring them all home.",
+  "I want to do this job right, whatever it costs me.",
+  "I did not choose this war, but I will do my duty.",
+  "I just want to get through the year."
+ ]
+}

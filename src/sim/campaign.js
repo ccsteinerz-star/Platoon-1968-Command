@@ -2,6 +2,9 @@ import { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf } fr
 import { hasTour, assignDeros, advance as advanceTour, daysLeft } from './tour.js';
 import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver, needFor } from './supply.js';
 import { hasPersonality, profileFor } from './personality.js';
+import { makeRng } from '../core/rng.js';
+import { makeLt } from './base/lt.js';
+import { addTrust, addStanding, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
@@ -13,6 +16,14 @@ export class Campaign {
     if (this.d.intensity === undefined) this.d.intensity = null;
     if (this.d.cal === undefined) this.d.cal = this.d.day;
     if (this.d.orders === undefined) this.d.orders = [];
+    if (!this.d.meters) this.d.meters = { trust: 50, standing: 50 + (this.d.standing || 0) * 3 }; // old saves and campaigns without a created Lieutenant
+  }
+  // Create the player's Lieutenant (lt.json): he takes the platoon leader slot, with his own starting experience and meters.
+  setLt(pack, spec) {
+    const m = makeLt(pack, this.d.seed, spec);
+    this.d.people['hq:plt_ldr:1'] = m.person; this.d.meters = m.meters; this.d.lt = m.lt;
+    if (hasTour(pack)) assignDeros(pack, this.d.seed, 'hq:plt_ldr:1', m.person, this.d.cal, 'lt');
+    return m.person;
   }
   static fresh(seed = 1) { const c = new Campaign(null); c.d.seed = seed; return c; }
   static from(json) { try { const d = JSON.parse(json); return d && d.people ? new Campaign(d) : null; } catch { return null; } }
@@ -41,7 +52,11 @@ export class Campaign {
   setLoadout(pack, key, val) { this.loadout(pack)[key] = val; }
   issue(pack) { return hasSupply(pack) ? makeIssue(pack, this.d.people, this.loadout(pack), this.stock(pack)) : null; }
   need(pack) { return needFor(pack, this.d.people, this.loadout(pack)); }
-  placeOrder(pack, want) { const o = makeOrder(pack, want, this.d.cal); if (o) this.d.orders.push(o); return o; }
+  placeOrder(pack, want) {
+    const o = makeOrder(pack, want, this.d.cal);
+    if (o && pack.base) { const S = pack.base.meters.standingSupply, s = this.d.meters.standing; if (s >= S.high) o.due = Math.max(o.placed + 1, o.due - S.delayDays); else if (s <= S.low) o.due += S.delayDays; }
+    if (o) this.d.orders.push(o); return o;
+  }
   // Called whenever the calendar moves: routine resupply, then deliveries that are due. Notes go to the campaign log.
   supplyStep(pack, days, notes) {
     if (!hasSupply(pack)) return;
@@ -72,7 +87,8 @@ export class Campaign {
   restDay(pack, choiceId) {
     const r = this.d.rear; if (!r) return [];
     const st = { seed: this.d.seed, day: this.d.day, people: this.d.people, rear: r, standing: this.d.standing || 0 };
-    const lines = restDay(pack, st, choiceId); this.d.standing = st.standing;
+    const before = st.standing, lines = restDay(pack, st, choiceId); this.d.standing = st.standing;
+    if (pack.base) { if (st.standing !== before) addStanding(pack, this.d, (st.standing - before) * 3); stressRecover(pack, this.d.people, 1, choiceId === 'rest'); }
     this.d.log.push({ n: this.d.done, mission: `Stand-down, ${dateOf(pack, this.d.cal)}`, kia: 0, down: 0, enemyKIA: 0, notes: lines.slice() });
     this.d.day++;
     if (hasTour(pack)) { const n = []; this.advanceCalendar(pack, pack.tour.daysPerRestDay, n); if (n.length) { lines.push(...n); this.d.log[this.d.log.length - 1].notes.push(...n); } }
@@ -80,7 +96,7 @@ export class Campaign {
     if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
     return lines;
   }
-  rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal }; }
+  rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
   apply(pack, summary, missionTitle) {
@@ -96,8 +112,13 @@ export class Campaign {
       if (hasTour(pack) && p.dep === undefined) assignDeros(pack, this.d.seed, m.slot, p, this.d.cal, m.isLt ? 'lt' : m.replacement ? 'arrival' : 'initial');
       if (summary.contact) p.contact++;
       if (m.wounds.length) p.wounds += m.wounds.length;
-      if (m.isLt) { p.status = 'active'; continue; } // the player's own man always carries on
-      if (m.status === 'dead') { p.status = 'kia'; notes.push(`${m.rank} ${m.name} (${m.role}) was killed in action.`); continue; }
+      if (m.isLt) { // the player's own man: if he is killed the campaign is over; if he is only down he is evacuated and returns
+        const lost = m.status === 'dead' || (m.status === 'down' && pack.base && makeRng(((this.d.seed * 31 + this.d.cal * 977 + this.d.done) >>> 0) || 1).chance(m.stabilized ? pack.base.ltDownDeath.stabilized : pack.base.ltDownDeath.unstabilized));
+        if (lost) { p.status = 'kia'; p.diedCal = this.d.cal; p.diedWhere = missionTitle; this.d.over = { reason: 'lt_killed', cal: this.d.cal, where: missionTitle }; notes.push(`${p.rank} ${p.name}, the platoon leader, was killed in action.`); }
+        else { p.status = 'active'; if (m.status === 'down' || m.evac) { p.hurt = (p.hurt || 0) + 1; notes.push(`You were hit and evacuated, but you came back.`); } }
+        continue;
+      }
+      if (m.status === 'dead') { p.status = 'kia'; p.diedCal = this.d.cal; p.diedWhere = missionTitle; notes.push(`${m.rank} ${m.name} (${m.role}) was killed in action.`); continue; }
       if (m.status === 'down' || m.evac) { p.status = 'recovering'; notes.push(`${m.rank} ${m.name} is evacuated and will miss the next mission.`); continue; }
       // survivors learn
       const i = ex.indexOf(p.exp);
@@ -110,6 +131,14 @@ export class Campaign {
       afterMission(pack, this.d.people, summary);
       this.d.fieldDays = (this.d.fieldDays || 0) + 1;
       if (standDownDue(pack, this.d.fieldDays, strengthFrac(this.d.people))) { this.d.rear = { day: 0, of: pack.rear.days, leave: [], picked: false }; this.d.fieldDays = 0; notes.push(`2nd Platoon is pulled back to ${pack.rear.base.name} for a ${pack.rear.days}-day stand-down.`); }
+    }
+    if (pack.base) { // stress, and what the mission did to the men's trust and battalion's opinion
+      stressAfterMission(pack, this.d.people, summary);
+      const A = pack.base.meters.afterMission, kia = summary.usKIA || 0, down = summary.usDown || 0;
+      if (summary.contact) {
+        addTrust(pack, this.d, kia * A.trustPerKIA + down * A.trustPerDown + (kia <= 2 ? A.trustHeld : 0));
+        addStanding(pack, this.d, kia * A.standingPerKIA + (kia <= 3 ? A.standingHeld : 0) + Math.min(A.standingEnemyCap, summary.enemyKIA || 0) * A.standingPerEnemy);
+      } else { addTrust(pack, this.d, A.trustQuiet); addStanding(pack, this.d, A.standingQuiet); }
     }
     if (hasSupply(pack) && tk) consume(pack, this.stock(pack), summary.supplyUse);
     if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);

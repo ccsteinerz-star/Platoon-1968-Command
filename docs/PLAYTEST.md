@@ -54,6 +54,12 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - In a fight, a medic with no dressings improvises with a torn shirt and the bleeding may not stop.
 - Screenshot-checked: the supply screen and the briefing after it.
 
+## Your Lieutenant (new in v1.3.0)
+- Menu > New campaign: the creation screen. Try leaving it empty (it should say what is missing), then fill it in. The firebase screen then shows two sentences about trust and standing.
+- Pick Enlisted first plus a trait like Listens to his NCOs, and a West Point Ambitious one in another campaign. Compare the two sentences.
+- Fight a few missions. Losing men should cost trust; clean results and quiet days raise it a little. Click a man after a bad fight: a symptom line ("His hands shake...") can appear. A stand-down day lowers stress.
+- Get the Lieutenant killed (stand him in the open): the campaign ends with the "Killed in action" screen listing the men you led. If he is only down, the debrief says you were evacuated but came back, or the campaign ends. Not screenshot-checked: the symptom line on a man's card.
+
 ## Stage 0 clean-up (new in v1.2.1)
 - Hot LZ (`?mission=hot_lz`): within seconds the treeline fires. Get squads off the open ground and call the medevac. It is hard; tell me if it is unfair.
 - Cache check: campaign tasking "Check the air-recon cache". The map shows only a circle labelled "CACHE (search area)". Walk in, spread out; when a man is close the cache is marked and you walk to it. Mines on the trail, a small guard.

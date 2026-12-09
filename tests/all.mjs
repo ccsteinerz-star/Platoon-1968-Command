@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const dir = path.dirname(fileURLToPath(import.meta.url)), quick = process.argv.includes('--quick');
 const runs = [['smoke.mjs'], ['orders.mjs'], ['support.mjs'], ['campaign.mjs'], ['repro.mjs'], ['ambush.mjs', '8', 'good'], ['fuzz.mjs', quick ? '10' : '40'], ...(process.env.EXTRA_TESTS ? process.env.EXTRA_TESTS.split(',').map((x) => x.split(' ')) : [])];
 let bad = 0;
-const extra = ['firebase.mjs', 'rear.mjs', 'tour.mjs', 'supply.mjs', 'people.mjs', 'resupply.mjs', 'cache.mjs', 'stage0.mjs'];
+const extra = ['firebase.mjs', 'rear.mjs', 'tour.mjs', 'supply.mjs', 'people.mjs', 'resupply.mjs', 'cache.mjs', 'stage0.mjs', 'lt.mjs'];
 for (const f of extra) if (spawnSync('test', ['-f', path.join(dir, f)]).status === 0) runs.push([f]);
 for (const [f, ...a] of runs) {
   const r = spawnSync(process.execPath, [path.join(dir, f), ...a], { encoding: 'utf8' });

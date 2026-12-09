@@ -6,6 +6,9 @@ import { lzScore } from '../sim/support.js';
 import { dateOf, areaMood } from '../sim/company.js';
 import { shortages } from '../sim/supply.js';
 import { traitNames, traitTexts } from '../sim/personality.js';
+import { showLtCreation } from './base/creation.js';
+import { showEpilogue } from './base/epilogue.js';
+import { wordFor, stressOf } from '../sim/base/meters.js';
 
 const CMDS = [
   { id: 'move', label: 'Move', key: 'm', pt: true },
@@ -230,6 +233,7 @@ export class UI {
       <div class="sub2">${u.roleName} · ${w.elOf(u).name} · ${u.exp}</div>
       ${u.bio ? `<div class="sub2">${u.bio.nick ? '“' + u.bio.nick + '” · ' : ''}age ${u.bio.age} · ${u.bio.town}${u.shortTimer ? ' · <b class="warn">short-timer</b>' : ''}</div>` : ''}
       ${u.traits && u.traits.length ? `<div class="sub2" title="${traitTexts(w.pack, u.traits).join(' ').replace(/"/g, '')}">${traitNames(w.pack, u.traits).join(', ')}: ${traitTexts(w.pack, u.traits).join(' ')}</div>` : ''}
+      ${u.stressText ? `<div class="sub2"><i>${u.stressText}</i></div>` : ''}
       <div>${cond}${extra ? '<br>' + extra : ''}</div>
       <div class="bars"><span>Health</span><div class="bar2"><i style="width:${hp}%;background:${hp > 55 ? '#7bb661' : hp > 25 ? '#e0b43c' : '#d9473a'}"></i></div>
       <span>Under fire</span><div class="bar2"><i style="width:${Math.min(100, u.supp / pin * 100)}%;background:#e98a3c"></i></div></div>
@@ -310,7 +314,7 @@ export class UI {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), fallback); else fallback();
   }
   showMenu(pack, saved, actions) {
-    const s = pack.meta.setting, btns = [['New campaign', () => actions.newCampaign()]];
+    const s = pack.meta.setting, btns = [['New campaign', () => (pack.lt ? this.showCreation(pack, actions) : actions.newCampaign())]];
     if (saved) btns.unshift([`Continue campaign (mission ${saved.d.done + 1})`, () => actions.continueCampaign(saved)]);
     btns.push(['Single mission', () => this.showMissionPicker(pack, actions)]);
     this.showModal(`<h2>Platoon Command</h2><p class="sub">${s.operation} · ${s.startDate} · ${s.areaName}</p>
@@ -325,7 +329,8 @@ export class UI {
     const notes = last ? last.notes.slice(0, 6).map((x) => `<li>${x}</li>`).join('') : '';
     this.showModal(`<h2>${C.firebase.name}</h2>
       <p class="sub">${dateOf(pack, d.cal)} · ${pack.tour ? `day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS` : `day ${d.day + 1} of the tour`} · the area is ${areaMood(d.intensity ?? C.intensity.start)}</p>
-      ${people.length ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${n('kia') ? `, replacements coming for <b>${n('kia')}</b> killed` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
+      ${people.length > 1 ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${n('kia') ? `, replacements coming for <b>${n('kia')}</b> killed` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
+      ${pack.base && d.meters ? `<p class="sub">${wordFor(pack.base.meters.trustWords, d.meters.trust)} ${wordFor(pack.base.meters.standingWords, d.meters.standing)}</p>` : ''}
       ${pack.tour ? (() => { const st = people.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays); return st.length ? `<p class="sub">${st.length} short-timer${st.length === 1 ? '' : 's'} (30 days or less to DEROS): ${st.map((p) => p.name).join(', ')}.</p>` : ''; })() : ''}
       ${notes ? `<p class="sub">Since the last mission:</p><ul>${notes}</ul>` : ''}
       <p class="sub">${co.rank} ${co.name} (${co.callsign}) calls you to the command post:</p>
@@ -376,7 +381,9 @@ export class UI {
     this.showModal(`<h2>Battalion staff</h2><p class="sub">${dateOf(pack, campaign.d.cal)}</p><p>${pack.tour.ltStaff.text}</p>`,
       [['Take the staff job (end the campaign)', () => { campaign.takeStaffJob(); actions.save(); actions.next(); }], ['Stay with the platoon', () => { campaign.declineStaffJob(); actions.save(); actions.next(); }]]);
   }
+  showCreation(pack, actions) { showLtCreation(this, pack, actions); }
   showTourEnd(pack, campaign, actions) {
+    if (pack.base && pack.base.epilogue) return showEpilogue(this, pack, campaign, actions);
     const d = campaign.d, staff = d.over.reason === 'staff', lost = d.log.reduce((a, l) => a + (l.kia || 0), 0), enemy = d.log.reduce((a, l) => a + (l.enemyKIA || 0), 0);
     const people = Object.values(campaign.people);
     this.showModal(`<h2>${staff ? 'Reassigned to battalion staff' : 'Your tour is over'}</h2><p class="sub">${dateOf(pack, d.cal)} · ${d.cal} days in country</p>

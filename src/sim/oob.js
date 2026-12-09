@@ -1,6 +1,7 @@
 // Build order-of-battle from the data pack. Friendly platoon from oob.json; enemy from enemy.json.
 import { makeUnit } from './units.js';
 import { hasPersonality, profileFor, mult, has } from './personality.js';
+import { trustOf, trustNerve, symptomOf, ltNerve } from './base/meters.js';
 // the supply item that feeds a weapon (supply.json); null when the pack has no supply or the weapon has none
 const itemFor = (w, weapon) => { const it = w.pack.supply && Object.entries(w.pack.supply.items).find(([, i]) => i.weapon === weapon); return it ? it[0] : null; };
 
@@ -48,6 +49,10 @@ export function buildFriendly(w, mission) {
         u.nerve *= mult(w.pack, tr, 'nerve'); u.aim *= mult(w.pack, tr, 'aim'); u.detect *= mult(w.pack, tr, 'detect');
         u.eager = has(w.pack, tr, 'eager'); u.treatMult = mult(w.pack, tr, 'treat');
         if (keep && saved.dep !== undefined && w.roster.cal !== undefined && saved.dep - w.roster.cal <= P.shortTimer.days) { u.nerve *= P.shortTimer.nerve; u.shortTimer = true; }
+      }
+      if (w.roster && w.roster.meters && w.pack.base) { // the men's opinion of the Lieutenant and each man's stress carry into the field
+        if (isLt) u.nerve *= ltNerve(w.pack, w.roster.lt);
+        else if (keep) { u.nerve *= trustNerve(w.pack, trustOf(w.pack, w.roster, saved)); const sy = symptomOf(w.pack, saved); if (sy) { u.nerve *= sy.nerve || 1; u.aim *= sy.aim || 1; u.stressText = sy.text; } }
       }
       u.slot = slot; u.replacement = replacement; u.career = keep ? { kills: saved.kills, wounds: saved.wounds, missions: saved.missions } : null;
       el.units.push(u);

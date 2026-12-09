@@ -1,0 +1,135 @@
+{
+ "_note": "The base and the meters. `meters.words` turn the 0-100 scores into the sentence the player reads. `meters.trustNerve` is how much the men's opinion of the Lieutenant moves their nerve in the field (low trust = lower nerve). Stress is a hidden number per man (0-100): it rises with combat and recovers with rest; the player only sees symptoms (`stress.symptoms`, matched by the highest `min` reached) and hears about them from the NCOs and the medic. Symptom keys nerve and aim are multipliers (aim above 1 is worse shooting).",
+ "meters": {
+  "trustNerve": [
+   0.94,
+   1.06
+  ],
+  "trustWords": [
+   [
+    20,
+    "The men do not trust you. They obey because they have to."
+   ],
+   [
+    40,
+    "The men are wary of you. They wait to see what you do."
+   ],
+   [
+    60,
+    "The men will follow you, most of the time."
+   ],
+   [
+    80,
+    "The men trust you. They say so when you are not around."
+   ],
+   [
+    101,
+    "The men would follow you anywhere."
+   ]
+  ],
+  "standingWords": [
+   [
+    20,
+    "Battalion has you marked as a problem."
+   ],
+   [
+    40,
+    "Battalion does not think much of you."
+   ],
+   [
+    60,
+    "Battalion has no complaints."
+   ],
+   [
+    80,
+    "Battalion thinks well of you."
+   ],
+   [
+    101,
+    "The colonel knows your name and likes it."
+   ]
+  ],
+  "standingSupply": {
+   "high": 70,
+   "low": 30,
+   "delayDays": 1
+  },
+  "afterMission": {
+   "trustPerKIA": -2,
+   "trustPerDown": -0.5,
+   "trustQuiet": 0.5,
+   "trustHeld": 1.5,
+   "standingQuiet": 0.5,
+   "standingHeld": 2,
+   "standingPerKIA": -0.5,
+   "standingPerEnemy": 0.4,
+   "standingEnemyCap": 8
+  }
+ },
+ "stress": {
+  "start": 5,
+  "mission": {
+   "quiet": 1,
+   "contact": 7,
+   "perKIA": 2.5,
+   "perDown": 1.5,
+   "perWound": 1
+  },
+  "dayRecover": 4,
+  "restBonus": 3,
+  "symptoms": [
+   {
+    "min": 30,
+    "text": "Tired. Slow to answer when spoken to.",
+    "nerve": 0.97
+   },
+   {
+    "min": 50,
+    "text": "His hands shake when it gets loud.",
+    "nerve": 0.92,
+    "aim": 1.05
+   },
+   {
+    "min": 70,
+    "text": "Flinches at every noise and fires wild.",
+    "nerve": 0.85,
+    "aim": 1.12
+   },
+   {
+    "min": 90,
+    "text": "Stares at nothing. Will not move without being told twice.",
+    "nerve": 0.75,
+    "aim": 1.22
+   }
+  ]
+ },
+ "epilogue": {
+  "reasons": {
+   "tour": {
+    "title": "Your tour is over",
+    "text": "Your DEROS date has come. You hand over 2nd Platoon and fly home."
+   },
+   "staff": {
+    "title": "Reassigned to battalion staff",
+    "text": "You hand the platoon to your platoon sergeant and report to the battalion staff. The men you led carry on without you."
+   },
+   "lt_killed": {
+    "title": "Killed in action",
+    "text": "The Army sends a telegram. The platoon sergeant takes the platoon and a new lieutenant arrives within the week."
+   }
+  },
+  "fates": {
+   "kia": "Killed in action, {date}.",
+   "rotated": "Finished his tour and went home.",
+   "recovering": "In the aid station when you left.",
+   "outprocessing": "Out-processing, a few days from going home.",
+   "active": "Still with the platoon.",
+   "held": "(Held past his DEROS by battalion.)"
+  }
+ },
+ "ltDownDeath": {
+  "unstabilized": 0.4,
+  "stabilized": 0.07,
+  "_note": "Chance the Lieutenant dies of wounds when a mission ends with him down (the medic had not reached him / had stabilised him)."
+ }
+}

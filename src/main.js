@@ -31,7 +31,8 @@ const begin = () => { newWorld(false); ui.showBriefing(pack, world.mission, mode
 const actions = {
   restart: (same) => { newWorld(same); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); },
   menu: () => ui.showMenu(pack, store.load(), actions),
-  newCampaign: () => { campaign = Campaign.fresh((Math.random() * 1e6 | 0) + 1); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
+  newCampaign: (spec) => { campaign = Campaign.fresh((Math.random() * 1e6 | 0) + 1); if (spec && pack.lt) campaign.setLt(pack, spec); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
+  createCampaign: (spec) => actions.newCampaign(spec),
   continueCampaign: (c) => { campaign = c; mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
   begin: () => begin(),
   save: () => store.save(),

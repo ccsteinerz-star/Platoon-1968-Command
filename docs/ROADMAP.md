@@ -39,6 +39,11 @@ Base art, more scenarios and period packs, port to Godot if warranted. Move to C
 5. Soldier personalities (done v1.1; to do later: personality-driven rear events, barracks fights, traits that grow from combat)
 6. Helicopter resupply and helipads (then attached platoons)
 
+## Beta Stage 1 progress
+- 1a done (v1.3.0): character creation, trust and standing meters, hidden stress with symptoms, Lieutenant death and epilogue (basic).
+- Next: 1b the three-block day and the base hub with its places; 1c the event card engine and about 30 cards; 1d paperwork forms (morning report, AAR, letters to families, requisitions, awards and promotions, leave and R&R, Article 15, equipment loss); 1e the Captain's personality and bad orders; 1f the 9-line medevac with autopause; 1g settings and the hotkey sheet.
+- Gaps in 1a to revisit: the Lieutenant's traits do not yet change relations with the Captain (no Captain personality yet); `navigation` on `mapreader` is stored and unused until Stage 2; the epilogue has no medals or letters yet (those come with 1d); stress has no visible effect in the NCO or medic reports yet (needs the aid station menu).
+
 ## Beta plan (docs/BETA_DESIGN.md): what the code already does, and where it disagrees
 The owner's beta plan is `docs/BETA_DESIGN.md`. This is Claude's comparison of that plan with the v1.2 code. Stage numbers are the plan's.
 

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.3.0 - 2026-12-09 - Stage 1a: your own Lieutenant, trust and standing, stress, death ends the tour
+- **Character creation** (New campaign): name, hometown, commission (OCS, ROTC, West Point), prior service (none, enlisted first, Guard or Reserve), two strengths, one flaw, and a line you tell yourself. All data in `lt.json`. Enlisted-first makes him seasoned. Nothing is generated for him.
+- **Two separate meters**, `trust` (what the men think of you) and `standing` (what battalion thinks), 0 to 100, shown in words on the firebase screen. Your traits set where they start, how fast they rise, and which kinds of men like you (a veteran, a joker, a straight arrow...). Missions move them: losses cost trust, a held fight or a quiet day earns a little, enemy killed and clean results raise standing. Trust moves each man's nerve a few percent; standing moves how fast requisitions arrive.
+- **Combat stress** per man (hidden number, 0 to 100): up after fights and with wounds, down with every day and more with a rest day. The player sees only symptoms (the inspector card shows one: "His hands shake when it gets loud"), and stressed men have lower nerve and worse aim.
+- **The Lieutenant can die.** A mission that ends with him killed ends the campaign; one that ends with him down rolls his survival from the campaign seed (40% he dies if untreated, 7% if the medic got to him). The epilogue screen lists his fate, a line about him, and what became of every man he led (killed with the date, home, still serving).
+- New modules `src/sim/base/lt.js`, `src/sim/base/meters.js`, `src/ui/base/creation.js`, `src/ui/base/epilogue.js`; new data `lt.json`, `base.json`. Old saves load (default meters).
+- Tests: `tests/lt.mjs`. Test: PLAYTEST.md "Your Lieutenant".
+
 ## v1.2.1 - 2026-12-09 - Stage 0 clean-up (beta plan)
 - **Hot LZ:** the treeline now really opens fire at the start (the ring used to be "engaged" but never saw anyone, so it stayed silent). The gunner, the leader and about a third of the others know roughly where the platoon stands, so the first fire is wild; everyone starts prone; the ring is 85 to 125 m out. It is a much harder mission now. Assault bot: about 10 killed, 5 of 12 runs combat-ineffective. Unconfirmed by hand.
 - **Cache check** is its own mission (`cache_check`): only a rough search area is on the map (the circle, labelled "search area"); the cache shows when a man gets within 22 m, then you must reach it. 5 mines, a smaller guard.
