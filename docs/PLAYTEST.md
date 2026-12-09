@@ -54,6 +54,13 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - In a fight, a medic with no dressings improvises with a torn shirt and the bleeding may not stop.
 - Screenshot-checked: the supply screen and the briefing after it.
 
+## Stage 0 clean-up (new in v1.2.1)
+- Hot LZ (`?mission=hot_lz`): within seconds the treeline fires. Get squads off the open ground and call the medevac. It is hard; tell me if it is unfair.
+- Cache check: campaign tasking "Check the air-recon cache". The map shows only a circle labelled "CACHE (search area)". Walk in, spread out; when a man is close the cache is marked and you walk to it. Mines on the trail, a small guard.
+- Quiet days: play a campaign for 15 or more days; many patrols, caches, ambush sites and bunkers should come up empty ("Nothing came down the trail", "The bunkers are empty"). Tell me if it feels too empty or too busy.
+- Tour is 60 days in the beta; the firebase header says "day N of 60". Staff offer on day 40.
+- Screenshot-checked this version: firebase screen (day 7), stand-down leave list (scrolls, buttons visible), staff offer, tour-end, radio net with the resupply ship. Not screenshot-checked: the cache search circle on the map.
+
 ## Helicopter resupply (new in v1.2)
 - Open the radio (R), choose Resupply ship "Slick", pick a clearing (green marker). It takes a minute or two to arrive. Pop smoke if you like.
 - When it lands, the men within 40 m are topped up (the log says how many magazines and dressings). Two loads per mission, then "No more loads today".

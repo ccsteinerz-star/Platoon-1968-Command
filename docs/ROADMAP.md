@@ -53,7 +53,7 @@ The owner's beta plan is `docs/BETA_DESIGN.md`. This is Claude's comparison of t
 3. **Calendar versus the plan's day.** Today one campaign step is one mission and the calendar jumps `daysPerMission` days. The plan wants a day of three time blocks. Stage 1 replaces the step.
 4. **No event cards, paperwork, trust or battalion-standing meters.** There is a single `standing` number (the first sergeant's detail raises it) and morale per man. Nothing else of section 4.3 to 4.5 exists.
 5. **Missions are 420 m maps**, one fixed timeout of 1200 s. The plan's 1 to 2 km maps are Stage 2 work (rendering and sim performance not yet measured).
-6. **The hot LZ and cache tasks:** fixed in Stage 0 (see CHANGELOG v1.2.1).
+6. **The hot LZ and cache tasks:** fixed in Stage 0 (see CHANGELOG v1.2.1). Stage 0 is otherwise done; the hot LZ balance is unconfirmed by hand.
 
 **Assumptions Claude is making (owner to confirm)**
 - The beta calendar runs 2 days per mission (`daysPerMission` 2 in the `beta` profile of `tour.json`) so that 60 days is roughly 25 to 30 missions plus stand-downs. Replacements arrive with a full 365-day tour (`arrivalDays`), the LT and the campaign end on day 60.

@@ -136,7 +136,10 @@ export class World {
     });
     if (style === 'ring') { // the treeline opens up as the helicopters leave
       this.ambush.mode = 'engaged'; this.ambush.t0 = 0; this.ambush.why = 'hot LZ';
-      for (const e of this.enemyUnits) { e.holdFire = false; e.fireT = rng.range(4, 9); e.posture = 'prone'; }
+      for (const e of this.enemyUnits) { e.holdFire = false; e.fireT = rng.range(6, 12); e.posture = 'prone'; }
+      for (const u of this.usUnits) u.posture = 'prone'; // the first burst: everybody hits the dirt
+      // they watched the helicopters come in: the gunner, the leader and a few others know roughly where the platoon is standing in the open, so the fire starts at once (blind and wild until they see men clearly)
+      for (const e of this.enemyUnits) if (e.role === 'nva_mg' || e.role === 'nva_ldr' || rng.chance(0.3)) for (const f of this.usUnits) if (Math.hypot(f.x - e.x, f.y - e.y) < e.wdef.range) e.known.set(f.id, { x: f.x + rng.gauss() * 7, y: f.y + rng.gauss() * 7, t: 0, seenT: -99, vis: false, unc: 9, unit: f });
     }
     // mines and booby traps along the trail
     this.mines = [];
@@ -339,8 +342,7 @@ export class World {
           for (const k of e.known.values()) if (k.unit && k.unit.side === 'us' && k.vis && this.time - k.seenT < 2) { trig = 'spotted'; break; }
           if (trig) break;
         }
-      } else if (cfg.openAt !== undefined && this.time >= cfg.openAt) trig = 'opened fire'; // the enemy opens up on its own timetable (hot LZ)
-      else for (const e of en) {
+      } else for (const e of en) {
         if (!isActive(e)) continue;
         if (e.supp > 8 || e.hitT > -50) { trig = 'fired on'; break; }
         for (const f of this.usUnits) {

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.2.1 - 2026-12-09 - Stage 0 clean-up (beta plan)
+- **Hot LZ:** the treeline now really opens fire at the start (the ring used to be "engaged" but never saw anyone, so it stayed silent). The gunner, the leader and about a third of the others know roughly where the platoon stands, so the first fire is wild; everyone starts prone; the ring is 85 to 125 m out. It is a much harder mission now. Assault bot: about 10 killed, 5 of 12 runs combat-ineffective. Unconfirmed by hand.
+- **Cache check** is its own mission (`cache_check`): only a rough search area is on the map (the circle, labelled "search area"); the cache shows when a man gets within 22 m, then you must reach it. 5 mines, a smaller guard.
+- **Quiet days:** patrol, cache, sniper, ambush and bunker tasks may turn into days when nobody is out there (chance in `company.json`, falls as the area heats up). Area intensity now drifts back toward its usual level, so a bad fight no longer makes the area hot forever. Air assault and perimeter attack are never quiet.
+- **Beta tour:** `tour.json` has profiles. `beta` (60 days, 3 days per mission, staff job offer on day 40) is active; `full` (365 days) is kept. Replacements serve a full 365 days.
+- **60-day simulation** (`node tools/tour-sim.mjs 4 assault`, crude bot, about 2 minutes per campaign): about 18 missions, about 5 with contact, platoon KIA about 16, evacuated about 16, replacements about 13, LT knocked out in 2 of 72 missions. Before quiet days it was about 110 to 160 KIA, which was not believable.
+- Leave list scrolls inside the card so its buttons are always on screen. Every campaign screen was screenshot-checked (see PLAYTEST).
+- Tests: `tests/stage0.mjs`, `tests/cache.mjs`. Tool: `tools/tour-sim.mjs`.
+
 ## v1.2.0 - 2026-12-09 - helicopter resupply
 - New asset `resupply` ("Slick", `support.json`, kind `resupply` in `sim/support.js`): call it to a clearing like a medevac. It lands, unloads a pallet to men within 40 m: magazines back to their starting load, dressings, water (cures thirst slowdown), and a spare radio battery brings a dead radio back. Two loads per mission. Wave-offs on a hot LZ like medevac.
 - Each lift draws its pallet from the firebase stock (counted in the mission's supply use). In the single missions it is simply available.

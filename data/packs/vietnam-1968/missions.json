@@ -263,15 +263,14 @@
      16
     ],
     "triggerRange": 1,
-    "openAt": 6,
     "duration": [
      70,
      110
     ],
     "withdrawCasualtyFrac": 0.45,
     "ring": [
-     65,
-     100
+     85,
+     125
     ]
    },
    "placement": "ring"
