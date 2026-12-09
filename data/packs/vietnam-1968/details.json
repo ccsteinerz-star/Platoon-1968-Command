@@ -1,0 +1,221 @@
+{
+ "_note": "Non-combat details: a tasking from the company that is not a map fight. The player picks squads, then makes a decision; the outcome is rolled from the campaign seed and day. effects: trust, standing (meters), stress (every man who went), morale (every man), drill, labor (man-days into the firebase build queue). risk: chance of an incident with `hurt` men wounded and `kia` men killed among those who went; `text` is the incident line. All numbers are invented for play and flagged in ROADMAP.",
+ "details": {
+  "carry": {
+   "intro": "The climb is steep and the trail has been used by both sides. How do you move?",
+   "choices": [
+    {
+     "id": "fast",
+     "label": "Push hard, finish before dark",
+     "text": "The platoon sweats up the hill and is back before dark. Everyone is wrung out.",
+     "effects": {
+      "standing": 2,
+      "stress": 2,
+      "morale": -2
+     },
+     "risk": {
+      "chance": 0.22,
+      "hurt": 2,
+      "kia": 0,
+      "text": "A booby-trapped trail marker goes off under the point man on the way up."
+     }
+    },
+    {
+     "id": "careful",
+     "label": "Move slowly, probe the trail",
+     "text": "The platoon makes it to the outpost late in the afternoon and walks down in the dusk. The sergeants approve of the caution.",
+     "effects": {
+      "trust": 2,
+      "stress": 1,
+      "morale": -0.5
+     },
+     "risk": {
+      "chance": 0.06,
+      "hurt": 1,
+      "kia": 0,
+      "text": "A mine the point man missed catches a man on the way down."
+     }
+    },
+    {
+     "id": "split",
+     "label": "Send half the loads by the road with a truck",
+     "text": "Half the loads go on a company truck. It reaches the outpost sooner, and nobody is certain it was safe.",
+     "effects": {
+      "standing": -1,
+      "stress": 0.5
+     },
+     "risk": {
+      "chance": 0.15,
+      "hurt": 1,
+      "kia": 1,
+      "text": "The truck is ambushed on the road below the outpost."
+     }
+    }
+   ]
+  },
+  "train": {
+   "intro": "The new men are green. How hard do you push?",
+   "choices": [
+    {
+     "id": "hard",
+     "label": "Hard day: live fire, night movement",
+     "text": "The new men are tired, bruised and a good deal sharper.",
+     "effects": {
+      "stress": 1,
+      "morale": -3,
+      "drill": 3.2
+     },
+     "risk": {
+      "chance": 0.1,
+      "hurt": 1,
+      "kia": 0,
+      "text": "A man is hurt on the live-fire lane when a round skips."
+     }
+    },
+    {
+     "id": "steady",
+     "label": "Steady drills with the veterans teaching",
+     "text": "The veterans show them how it is really done. The new men start to be accepted.",
+     "effects": {
+      "trust": 1,
+      "morale": 0.5,
+      "drill": 2
+     },
+     "risk": {
+      "chance": 0.0,
+      "hurt": 0,
+      "kia": 0,
+      "text": ""
+     }
+    },
+    {
+     "id": "light",
+     "label": "Go easy, let them settle in",
+     "text": "The new men get a day to find their feet. Nobody is any better at his job.",
+     "effects": {
+      "morale": 2.5,
+      "drill": 0.6
+     },
+     "risk": {
+      "chance": 0.0,
+      "hurt": 0,
+      "kia": 0,
+      "text": ""
+     }
+    }
+   ]
+  },
+  "wire": {
+   "intro": "The inspection is in two days. How do you run the work?",
+   "choices": [
+    {
+     "id": "all",
+     "label": "Everyone on the wire until it is done",
+     "text": "Every spare man works until dark. The wire is up.",
+     "effects": {
+      "standing": 3,
+      "morale": -2.5,
+      "stress": 0.5,
+      "labor": 22
+     },
+     "risk": {
+      "chance": 0.0,
+      "hurt": 0,
+      "kia": 0,
+      "text": ""
+     }
+    },
+    {
+     "id": "rotate",
+     "label": "Work in rotation, rest between",
+     "text": "The work goes more slowly but the men are not dead on their feet.",
+     "effects": {
+      "standing": 1,
+      "morale": -0.5,
+      "labor": 14
+     },
+     "risk": {
+      "chance": 0.0,
+      "hurt": 0,
+      "kia": 0,
+      "text": ""
+     }
+    },
+    {
+     "id": "cut",
+     "label": "Do the minimum that will pass inspection",
+     "text": "The wire looks fine from the road. The first sergeant says nothing, which is a comment of its own.",
+     "effects": {
+      "standing": -1,
+      "trust": -1,
+      "labor": 6
+     },
+     "risk": {
+      "chance": 0.0,
+      "hurt": 0,
+      "kia": 0,
+      "text": ""
+     }
+    }
+   ]
+  },
+  "medcap": {
+   "intro": "The villagers line up for the doctor. A few of them watch your men more than the doctor.",
+   "choices": [
+    {
+     "id": "friendly",
+     "label": "Relaxed: let the villagers mix with the men",
+     "text": "The children follow the men around. The doctor sees sixty people. The village headman invites you for tea.",
+     "effects": {
+      "trust": 2,
+      "standing": 2,
+      "morale": 1.5
+     },
+     "risk": {
+      "chance": 0.12,
+      "hurt": 1,
+      "kia": 0,
+      "text": "A grenade is thrown into the line from the hedge. Nobody saw who."
+     }
+    },
+    {
+     "id": "tight",
+     "label": "Tight: search everyone before they come in",
+     "text": "Nobody gets in without a search. The villagers do not like it. Nothing happens.",
+     "effects": {
+      "trust": -1,
+      "standing": -1,
+      "stress": 0.5
+     },
+     "risk": {
+      "chance": 0.02,
+      "hurt": 1,
+      "kia": 0,
+      "text": "A sniper fires from the tree line as the sick call ends."
+     }
+    },
+    {
+     "id": "balanced",
+     "label": "A perimeter, a search point, then friendly inside",
+     "text": "A perimeter outside, a search point at the gate, and the men relaxed inside it. The doctor gets his work done.",
+     "effects": {
+      "trust": 1,
+      "standing": 1,
+      "morale": 0.5
+     },
+     "risk": {
+      "chance": 0.05,
+      "hurt": 1,
+      "kia": 0,
+      "text": "A man steps on a trip wire at the edge of the paddy."
+     }
+    }
+   ]
+  }
+ },
+ "outcome": {
+  "quiet": "Nothing out of the ordinary happened.",
+  "hurt": "{who} was hurt and is evacuated.",
+  "dead": "{who} was killed."
+ }
+}

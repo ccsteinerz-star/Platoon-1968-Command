@@ -100,6 +100,109 @@
    "brief": "The enemy is attacking the firebase perimeter. Your platoon holds a sector. Fire support, the gunship and medevac are on the net.",
    "goal": "Hold the perimeter.",
    "fullPlatoon": true
+  },
+  {
+   "id": "road",
+   "mission": "mine_trail",
+   "pref": 0.45,
+   "weight": 0.9,
+   "light": true,
+   "title": "Road security and mine sweep",
+   "order": "{callsign}, this is {co}. The engineers are sweeping the road {dir} of the firebase for the battalion convoy. You are the security. Walk the sweep to the far culvert, watch the flanks and keep the engineers alive. Expect mines. Over.",
+   "brief": "Provide security for the road-clearing team on the road {dir} of the firebase. Mines are likely on the shoulders and at the culvert. Walk the road to the far culvert and keep the sweep moving.",
+   "goal": "Reach the far culvert with the sweep intact.",
+   "checkpointLabel": "CULVERT",
+   "arriveText": "The sweep reaches the far culvert. The road is open for the convoy. Engineers mark two more mines the platoon passed.",
+   "quiet": 0.5
+  },
+  {
+   "id": "bridge",
+   "mission": "ambush_set",
+   "pref": 0.5,
+   "weight": 0.7,
+   "title": "Bridge security",
+   "order": "{callsign}, this is {co}. Battalion wants the bridge {dir} of the firebase held through the night. Set up on the approaches, stop anything that tries to cross or to cut it, and be ready for sappers. Over.",
+   "brief": "Hold the approaches to the bridge until relieved. Sappers have tried to drop bridges in this province before. Watch the water as well as the road.",
+   "goal": "Keep the bridge standing and beat anything that comes for it.",
+   "quiet": 0.5
+  },
+  {
+   "id": "escort",
+   "mission": "sniper_patrol",
+   "pref": 0.45,
+   "weight": 0.8,
+   "title": "Convoy and engineer escort",
+   "order": "{callsign}, this is {co}. A resupply convoy and an engineer party have to get from the main road to the firebase {dir} of us. You are the escort on foot. Keep the road open and the trucks moving. There may be a sniper on the ridge. Over.",
+   "brief": "Escort the convoy and the engineer party up the road to the firebase. The road is narrow and the ridge overlooks it. Move the column and deal with whoever shoots at it.",
+   "goal": "Get the column through.",
+   "checkpointLabel": "ROAD END",
+   "arriveText": "The last truck rolls through. The escort reaches the end of the road. Not a shot after the first.",
+   "quiet": 0.5
+  },
+  {
+   "id": "cordon",
+   "mission": "bunker_complex",
+   "pref": 0.55,
+   "weight": 0.7,
+   "title": "Cordon and search",
+   "order": "{callsign}, this is {co}. Intelligence says a hamlet {dir} of the firebase is feeding a local-force squad. You cordon, the Vietnamese police and our interpreter search. Find the weapons, treat the civilians properly, and do not let anyone slip out. Over.",
+   "brief": "Cordon the hamlet and support the search. Expect a hidden bunker line near the treeline behind it. Civilians are in the area: watch your fire and your people.",
+   "goal": "Close the cordon and find what is hidden.",
+   "quiet": 0.7
+  },
+  {
+   "id": "carry",
+   "mission": "patrol_contact",
+   "kind": "detail",
+   "pref": 0.35,
+   "weight": 0.8,
+   "light": true,
+   "title": "Resupply run to the ridge outpost",
+   "order": "{callsign}, this is {co}. The outpost on the ridge is low on water and ammunition and the helicopters are busy. Your platoon carries it up the hill. It is a hard climb and nobody can tell you the trail is clean. Over.",
+   "brief": "Carry water, ammunition and mail up to the outpost on the ridge. It will take most of the day.",
+   "goal": "Get the loads there and back."
+  },
+  {
+   "id": "train",
+   "mission": "patrol_contact",
+   "kind": "detail",
+   "pref": 0.3,
+   "weight": 0.9,
+   "light": true,
+   "when": {
+    "minGreen": 2
+   },
+   "title": "Train the new men",
+   "order": "{callsign}, this is {co}. You have new men who have never been shot at. Battalion gives you a day on the range. Use it. Over.",
+   "brief": "A day on the range with the replacements. How hard you push them is your decision.",
+   "goal": "Bring the new men up to the platoon's standard."
+  },
+  {
+   "id": "wire",
+   "mission": "patrol_contact",
+   "kind": "detail",
+   "pref": 0.5,
+   "weight": 0.9,
+   "light": true,
+   "when": {
+    "maxDefense": 0.55
+   },
+   "title": "Finish the wire",
+   "order": "{callsign}, this is {co}. Battalion inspects the firebase in two days and the wire on your side is a disgrace. I want every man you can spare on it today. Over.",
+   "brief": "The company commander wants the perimeter finished before an inspection. Every squad that can be spared goes on the wire.",
+   "goal": "Get the perimeter in shape."
+  },
+  {
+   "id": "medcap",
+   "mission": "patrol_contact",
+   "kind": "detail",
+   "pref": 0.3,
+   "weight": 0.7,
+   "light": true,
+   "title": "Security for a medical civic action visit",
+   "order": "{callsign}, this is {co}. The battalion surgeon is holding a sick call in the village below the firebase for the civilians. Your platoon is the security. Be polite and be careful. Over.",
+   "brief": "Secure the village sick call. Be friendly to the villagers and keep your guard up. The line between the two is yours to draw.",
+   "goal": "Keep the surgeon safe and the village on side."
   }
  ],
  "debrief": {

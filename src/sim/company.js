@@ -20,13 +20,14 @@ export function strengthFrac(people) {
 export function pickTask(pack, state) {
   const C = pack.company, rng = makeRng((state.seed * 7919 + state.day * 104729) >>> 0);
   const weak = strengthFrac(state.people) < C.understrengthBelow;
-  let pool = C.tasks.filter((t) => !weak || t.light);
+  let pool = C.tasks.filter((t) => (!weak || t.light) && (!t.when || ((t.when.minGreen === undefined || (state.greens || 0) >= t.when.minGreen) && (t.when.maxDefense === undefined || (state.defense ?? 0) <= t.when.maxDefense))));
+  if (!pool.length) pool = C.tasks.filter((t) => !t.when);
   if (pool.length > 1) pool = pool.filter((t) => t.id !== state.lastTask); // not the same job twice running
   const w = pool.map((t) => t.weight * Math.exp(-Math.pow(state.intensity - t.pref, 2) / 0.07));
   const t = pool[rng.weighted(w)];
   // a quiet day: the enemy simply is not there (only for tasks that end at a checkpoint). Hot areas have fewer of them.
   const Q = C.quiet, qc = t.quiet && Q ? Math.max(0, Math.min(0.95, t.quiet - (state.intensity - Q.pivot) * Q.slope)) : 0, quiet = qc > 0 && rng.chance(qc);
-  return { quiet, id: t.id, mission: t.mission, title: t.title, order: fill(t.order, pack), override: { title: t.title, brief: fill(t.brief, pack), goal: t.goal, ...(t.checkpointLabel ? { checkpointLabel: t.checkpointLabel } : {}), ...(t.arriveText ? { arriveText: t.arriveText } : {}) }, weak };
+  return { quiet, kind: t.kind || 'mission', id: t.id, mission: t.mission, title: t.title, order: fill(t.order, pack), override: { title: t.title, brief: fill(t.brief, pack), goal: t.goal, ...(t.checkpointLabel ? { checkpointLabel: t.checkpointLabel } : {}), ...(t.arriveText ? { arriveText: t.arriveText } : {}) }, weak };
 }
 
 export function nextIntensity(pack, intensity, summary) {

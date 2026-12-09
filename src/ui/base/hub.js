@@ -44,7 +44,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   }
   const btns = [];
   if (pl.id === 'cp' && dy.open) {
-    const t = campaign.task(pack), go = () => showSquadPicker(ui, pack, campaign, actions);
+    const t = campaign.task(pack), go = () => (t.kind === 'detail' ? showDetailTask(ui, pack, campaign, actions, t) : showSquadPicker(ui, pack, campaign, actions));
     btns.push([dy.canGoOut ? `Go out: ${t.title} (${D.missionBlocks} blocks)` : `Go out: ${t.title} (needs ${D.missionBlocks} blocks, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
   }
   if (pl.id === 'cp' && campaign.canRR(pack)) btns.push([`Put in for R&R (${pack.base.rr.days} days away)`, () => { const l = campaign.takeRR(pack); actions.save(); showBase(ui, pack, campaign, actions); }]);
@@ -65,9 +65,10 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
 
 // Which squads go out. Headquarters always goes; the squads that stay hold the firebase and can be probed or attacked while the patrol is out.
 // (With no roster yet, the very first patrol, or a task that needs everyone, the whole platoon goes and there is no picker.)
-export function showSquadPicker(ui, pack, campaign, actions) {
+export function showSquadPicker(ui, pack, campaign, actions, onGo) {
+  const begin = onGo || (() => actions.begin());
   const t = campaign.task(pack);
-  if (!pack.locations || t.fullPlatoon || !campaign.squadList(pack).some((q) => q.men > 0)) { campaign.setSquads(pack, null); actions.save(); return actions.begin(); }
+  if (!pack.locations || t.fullPlatoon || !campaign.squadList(pack).some((q) => q.men > 0)) { campaign.setSquads(pack, null); actions.save(); return begin(); }
   const list = campaign.squadList(pack).filter((s) => s.men > 0);
   const state = {}; list.forEach((s) => (state[s.id] = true));
   // default: send everything the garrison rule allows (keep the biggest rifle squad home if needed)
@@ -78,7 +79,7 @@ export function showSquadPicker(ui, pack, campaign, actions) {
     ui.showModal(`<h2>Who goes?</h2><p class="sub">${t.title}. Headquarters (you, the radio, the medic) always goes. The squads that stay hold the firebase.</p>
       ${list.map((s) => `<label style="display:block;margin:4px 0"><input type="checkbox" data-sq="${s.id}"${state[s.id] ? ' checked' : ''}> <b>${s.name}</b> <span class="sub">${s.men} men</span></label>`).join('')}
       <p class="${g.ok ? 'sub' : 'bad'}">Going out: ${going} men besides headquarters. Staying on the perimeter: ${g.stay.length} (at least ${g.minMen} must stay).${g.ok ? '' : ' Keep another squad at home.'}</p>`,
-    [[g.ok && going > 0 ? 'Go out' : 'Go out (not allowed)', () => { if (g.ok && going > 0) { campaign.setSquads(pack, outOf()); actions.save(); actions.begin(); } else render(); }], ['Back', () => showBase(ui, pack, campaign, actions)]]);
+    [[g.ok && going > 0 ? 'Go out' : 'Go out (not allowed)', () => { if (g.ok && going > 0) { campaign.setSquads(pack, outOf()); actions.save(); begin(); } else render(); }], ['Back', () => showBase(ui, pack, campaign, actions)]]);
     ui.modal.querySelectorAll('input[data-sq]').forEach((b) => b.addEventListener('change', () => { state[b.dataset.sq] = b.checked; render(); }));
   };
   render();
@@ -98,4 +99,16 @@ export function showDayEnd(ui, pack, campaign, actions) {
   const go = () => { campaign.endDay(pack); actions.save(); actions.next(); };
   if (dy.open) ui.showModal(`<h2>End the day?</h2><p>Company has a tasking open and the platoon has not gone out. Ending the day now will be noticed at battalion.</p>`, [['End the day anyway', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
   else ui.showModal(`<h2>End the day?</h2><p>${dy.left ? `You have ${dy.left} block${dy.left === 1 ? '' : 's'} left.` : 'The day is used up.'} The platoon rests and the calendar moves on.</p>`, [['End the day', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
+}
+
+// A non-combat detail: pick the squads, make the decision, read what happened. No map fight.
+export function showDetailTask(ui, pack, campaign, actions, t) {
+  const D = pack.details.details[t.id], here = () => showBase(ui, pack, campaign, actions);
+  const decide = (squads) => ui.showModal(`${strip(pack, campaign)}<h2>${t.title}</h2><p>${t.override.brief}</p><p>${D.intro}</p>`, [...D.choices.map((c) => [c.label, () => {
+    const r = campaign.runDetail(pack, c.id, squads); actions.save();
+    ui.showModal(`${strip(pack, campaign)}<h2>${t.title}</h2><p>${r.text}</p>${r.notes.length ? li(r.notes) : ''}`, [['Back to the base', here]]);
+  }]), ['Not now', here]]);
+  const list = campaign.squadList(pack).filter((s) => s.men > 0);
+  if (!pack.locations || t.fullPlatoon || !list.length) return decide(null);
+  showSquadPicker(ui, pack, campaign, actions, () => decide(campaign.d.squads));
 }

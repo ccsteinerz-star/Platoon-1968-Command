@@ -8,7 +8,8 @@ import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, tr
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
-import { hasFb, startSite, dayFb, maybeRelocate } from './base/fbuild.js';
+import { resolveDetail } from './base/detail.js';
+import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
@@ -53,7 +54,7 @@ export class Campaign {
     if (this.d.rear) return { id: 'standdown', rear: true, title: `Stand-down at ${pack.rear.base.name}`, day: this.d.day };
     if (this.d.intensity === null) this.d.intensity = pack.company.intensity.start;
     if (!this.d.task || this.d.task.day !== this.d.day || !pack.missions[this.d.task.mission]) {
-      let t = pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask });
+      let t = pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask, greens: Object.values(this.d.people).filter((p) => p.status === 'active' && p.exp === 'green' && !p.lt).length, defense: this.d.fb ? defenseOf(pack, this.d.fb) : 0 });
       if (hasGen(pack)) t = generate(pack, { seed: this.d.seed, day: this.d.day, cal: this.d.cal, intensity: this.d.intensity, lastContact: this.d.lastContact }, t);
       this.d.task = { ...t, day: this.d.day };
     }
@@ -124,6 +125,18 @@ export class Campaign {
       if (hasTour(pack)) assignDeros(pack, this.d.seed, u.slot, p, this.d.cal, 'initial');
     }
     if (hasPersonnel(pack)) initVacancies(pack, this.d);
+  }
+  // A non-combat detail (details.json): the picked squads do it, a decision settles it, no map fight. It uses the blocks a mission would.
+  runDetail(pack, choiceId, squads) {
+    const t = this.task(pack), r = resolveDetail(pack, this.d, t.id, choiceId, squads);
+    spendMission(pack, this.d);
+    this.d.outCal = { cal: this.d.cal, squads: squads && squads.length ? squads.slice() : ['sq1', 'sq2', 'sq3', 'wpn'] };
+    const notes = [r.text, ...r.notes];
+    if (squads && squads.length && hasGarrison(pack)) notes.push(...garrisonCheck(pack, this.d, garrisonRule(pack, this.d.people, squads).stay.slice(), 1, false));
+    this.d.lastTask = t.id; this.d.task = null; this.d.squads = null;
+    this.d.done++; this.d.day++; this.d.log.push({ n: this.d.done, mission: t.title, kia: 0, down: 0, enemyKIA: 0, notes });
+    this.d.unread = (this.d.unread || 0) + 1; this.d.dayNotes = notes; this.d.notesSeen = false;
+    return { ...r, notes };
   }
   // ---- locations: rear base and firebase (locations.json), arrival, R&R, which squads go out
   loc(pack) { return locOf(pack, this.d); }

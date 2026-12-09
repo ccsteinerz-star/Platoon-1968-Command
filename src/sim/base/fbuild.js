@@ -36,7 +36,7 @@ export function defenseMult(pack, d, kind, garrisonSquads) {
 }
 // the next structure the labor goes to
 function nextOpen(pack, f) { for (const id of f.queue) if (!done(pack, f, id) && structDef(pack, id).needs.every((n) => done(pack, f, n))) return id; return null; }
-export function setDetail(d, sq, id) { if (d.fb) d.fb.details[sq] = id; }
+export function setDetail(d, sq, id) { const f = d.loc === 'rear' ? d.rb : d.fb; if (f) f.details[sq] = id; }
 export function moveInQueue(d, id, dir) { const q = d.fb.queue, i = q.indexOf(id); const j = i + dir; if (i < 0 || j < 0 || j >= q.length) return; [q[i], q[j]] = [q[j], q[i]]; }
 export function toTop(d, id) { const q = d.fb.queue, i = q.indexOf(id); if (i > 0) { q.splice(i, 1); q.unshift(id); } }
 
@@ -101,3 +101,15 @@ export function maybeRelocate(pack, d, notes) {
 // days a wounded man sits out less because the aid post is built
 export const recoverBonus = (pack, d) => { const f = d.fb; return f ? pack.fbuild.structures.reduce((a, s) => a + (s.recover || 0) * (done(pack, f, s.id) ? 1 : 0), 0) : 0; };
 export const lzDone = (pack, d) => !!(d.fb && done(pack, d.fb, 'lz'));
+
+// labor put in by something other than the daily work parties (a company detail): fills the queue the same way
+export function queueLabor(pack, d, pool) {
+  const f = d.fb, notes = []; if (!f) return notes;
+  while (pool > 0.01) {
+    const id = nextOpen(pack, f); if (!id) break;
+    const S = structDef(pack, id), put = Math.min(S.labor - (f.built[id] || 0), pool);
+    f.built[id] = (f.built[id] || 0) + put; pool -= put;
+    if (f.built[id] >= S.labor - 1e-6) notes.push(`Finished: ${S.name}. ${S.text}`);
+  }
+  return notes;
+}

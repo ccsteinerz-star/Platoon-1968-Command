@@ -166,7 +166,51 @@
     0.8,
     1.2
    ]
-  }
+  },
+  "road": {
+   "mines": [
+    2,
+    6
+   ],
+   "wobble": [
+    22,
+    34
+   ]
+  },
+  "bridge": {
+   "strength": [
+    0.7,
+    1.2
+   ]
+  },
+  "escort": {
+   "strength": [
+    0.8,
+    1.2
+   ],
+   "distToKillZone": [
+    115,
+    185
+   ],
+   "wobble": [
+    22,
+    34
+   ]
+  },
+  "cordon": {
+   "strength": [
+    0.7,
+    1.2
+   ],
+   "distToKillZone": [
+    115,
+    185
+   ]
+  },
+  "carry": {},
+  "train": {},
+  "wire": {},
+  "medcap": {}
  },
  "intelLine": "Intelligence: {source} ({rel}, information {info}). Grid {grid}, {time}.",
  "followUp": "Yesterday's contact has battalion nervous about that ground. Walk it again."
