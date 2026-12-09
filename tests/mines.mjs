@@ -40,5 +40,22 @@ ok(perms > 20, `some wounds are lasting (${perms} in ${n * 3} men)`);
   ok(!c.d.people[victim.slot].status.match(/active|recovering/), 'he does not come back');
 }
 // 5. marked mines are still found and not stepped on by the point man's squad (spotting still works)
-{ let marked = 0; for (let seed = 1; seed <= 8; seed++) { const w = new World({ pack, seed, missionId: 'mine_trail' }); w.elById.sq1.pointMan = w.elById.sq1.units[1]; const pm = w.elById.sq1.pointMan, m = w.mines[0]; pm.x = m.x - 5; pm.y = m.y; for (let k = 0; k < 400 && m.state === 'armed'; k++) { w.tick = 10 * (k + 1); w.updateMines(); } if (m.state === 'marked') marked++; } ok(marked >= 4, `a point man near a mine usually spots it (${marked}/8)`); }
+{ let marked = 0; for (let seed = 1; seed <= 8; seed++) { const w = new World({ pack, seed, missionId: 'mine_trail' }); w.elById.sq1.pointMan = w.elById.sq1.units[1]; const pm = w.elById.sq1.pointMan, m = w.mines[0]; pm.x = m.x - 5; pm.y = m.y; for (let k = 0; k < 400 && m.state === 'armed'; k++) { w.tick = 10 * (k + 1); w.updateMines(); } if (m.state !== 'armed') marked++; } ok(marked >= 4, `a point man near a mine usually spots it (${marked}/8)`); }
+// 6. the decision: halt, choose, resume
+function spotted(seed) {
+  const w = new World({ pack, seed, missionId: 'mine_trail' }); w.autoMine = false;
+  const el = w.elById.sq1, u = el.units[1], m = w.mines[0]; u.x = m.x - 6; u.y = m.y; u.mpx = u.x; u.mpy = u.y; el.pointMan = u;
+  for (let k = 1; k < 400 && m.state === 'armed'; k++) { w.tick = 10 * k; w.updateMines(); }
+  return { w, el, u, m };
+}
+{ const { w, el, m } = spotted(2); ok(m.state === 'spotted' && el.order.type === 'halt' && w.mineQueue.length === 1, 'a spotted mine halts the squad and asks the player');
+  const had = m.resume; ok(w.mineDecide(m, 'around') && m.state === 'marked' && el.order === had, 'going around marks it and the squad resumes its order'); }
+{ const { w, u, m } = spotted(3); w.mineDecide(m, 'blow'); ok(m.state === 'working', 'blowing it in place takes time'); w.time = m.doneAt + 1; w.updateMines(); ok(m.state === 'blown' && w.usUnits.every((x) => x.status === 'ok'), 'the charge clears it and nobody is hurt'); }
+{ let cleared = 0, blown = 0; for (let sd = 1; sd <= 60; sd++) { const { w, m } = spotted(sd); if (m.state !== 'spotted') continue; w.mineDecide(m, 'probe'); w.time = m.doneAt + 1; w.updateMines(); if (m.state === 'cleared') cleared++; if (m.state === 'blown') blown++; } ok(cleared > blown && blown >= 1, `probing usually works but sometimes sets it off (${cleared} cleared, ${blown} blown)`); }
+{ const { w, m } = spotted(4); w.mineDecide(m, 'engineers'); const t = w.engineersAt; ok(m.state === 'marked' && t > w.time + 200, 'engineers take minutes'); w.time = t + 1; w.updateMines(); ok(m.state === 'cleared', 'the engineers lift it'); }
+{ const { w, m } = spotted(5); w.radioDead = true; ok(w.mineDecide(m, 'engineers') === false, 'engineers cannot be called with a dead radio'); }
+// 7. headless runs decide by themselves (nobody is there to ask)
+{ const w = new World({ pack, seed: 2, missionId: 'mine_trail' }); ok(w.autoMine === true, 'simulations decide mines automatically'); }
+// 8. marked mines keep men away
+{ const w = new World({ pack, seed: 6, missionId: 'mine_trail' }); const m = w.mines[0], u = w.usUnits.find((x) => x.role === 'rifleman'); m.state = 'marked'; u.x = m.x + 0.5; u.y = m.y; u.mpx = u.x; u.mpy = u.y; w.updateMines(); ok(Math.hypot(u.x - m.x, u.y - m.y) >= pack.doctrine.mineHandling.avoidR - 0.01, 'men are pushed away from a marked mine'); }
 console.log(fails ? `${fails} FAILED` : 'all mine tests passed'); process.exit(fails ? 1 : 0);

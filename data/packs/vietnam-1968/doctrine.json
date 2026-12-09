@@ -139,5 +139,48 @@
  "morale": {
   "friendKilled": 8,
   "radius": 25
+ },
+ "mineHandling": {
+  "_note": "What happens when a man spots a mine. He halts the squad and reports; the player chooses (the game pauses). `expMult` scales the chance that an ordinary man (not the point man) spots one by experience. `probeTime` seconds, `probeRisk` the chance the probe sets it off (the prober takes the blast). `blowTime` seconds to place a charge and clear back. `engineerDelay` seconds until engineers arrive and lift every spotted mine. `avoidR` the distance men keep from a marked mine. `auto` is the decision when nobody is there to ask (tests and simulations).",
+  "expMult": {
+   "green": 0.7,
+   "seasoned": 1.6,
+   "veteran": 3.2
+  },
+  "probeTime": [
+   35,
+   70
+  ],
+  "probeRisk": 0.12,
+  "blowTime": 20,
+  "engineerDelay": [
+   300,
+   480
+  ],
+  "avoidR": 2.2,
+  "auto": "blow",
+  "options": [
+   {
+    "id": "around",
+    "label": "Mark it and go around",
+    "text": "You tell them to mark it and go around."
+   },
+   {
+    "id": "probe",
+    "label": "Probe it and lift it",
+    "text": "A man gets down with a bayonet and a probe."
+   },
+   {
+    "id": "blow",
+    "label": "Blow it in place",
+    "text": "The demolition man sets a charge. Everyone back."
+   },
+   {
+    "id": "engineers",
+    "label": "Call for engineers",
+    "text": "You call battalion for an engineer team. The squad holds."
+   }
+  ],
+  "reportText": "{who}: Hold up! Something here. Might be a mine."
  }
 }

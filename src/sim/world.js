@@ -143,7 +143,7 @@ export class World {
       for (const e of this.enemyUnits) if (e.role === 'nva_mg' || e.role === 'nva_ldr' || rng.chance(0.3)) for (const f of this.usUnits) if (Math.hypot(f.x - e.x, f.y - e.y) < e.wdef.range) e.known.set(f.id, { x: f.x + rng.gauss() * 7, y: f.y + rng.gauss() * 7, t: 0, seenT: -99, vis: false, unc: 9, unit: f });
     }
     // mines and booby traps along the trail
-    this.mines = [];
+    this.mines = []; this.autoMine = true; // the interactive game turns this off and asks the player
     const H = M.hazards;
     if (H && H.mines) {
       for (let k = 0, n = H.mines; k < n; k++) {
@@ -263,25 +263,63 @@ export class World {
   }
 
   // Every tick, with a swept test: a man who steps over a mine between two ticks still sets it off (running used to skip the trigger).
+  // A man can spot a mine (point man: likely, experienced men: sometimes). He halts the squad and reports "something here"; the game asks
+  // the player what to do (mineDecide). Headless runs decide by themselves (doctrine.mineHandling.auto).
   updateMines() {
-    const H = this.mission.hazards, R = this.pack.doctrine.wounds.blast.triggerRadius;
+    const H = this.mission.hazards, R = this.pack.doctrine.wounds.blast.triggerRadius, MH = this.pack.doctrine.mineHandling;
     for (const u of this.usUnits) {
       const px = u.mpx === undefined ? u.x : u.mpx, py = u.mpy === undefined ? u.y : u.mpy; u.mpx = u.x; u.mpy = u.y;
       if (!isActive(u)) continue;
       const sx = u.x - px, sy = u.y - py, len2 = sx * sx + sy * sy;
       for (const m of this.mines) {
-        if (m.state === 'blown') continue;
+        if (m.state === 'blown' || m.state === 'cleared') continue;
         const t = len2 > 1e-6 ? Math.max(0, Math.min(1, ((m.x - px) * sx + (m.y - py) * sy) / len2)) : 1, d = Math.hypot(px + sx * t - m.x, py + sy * t - m.y);
-        if (m.state === 'marked') continue;
+        if (m.state === 'marked') { // men keep their distance from a marked mine
+          const dd = Math.hypot(u.x - m.x, u.y - m.y);
+          if (dd < MH.avoidR && dd > 1e-6) { u.x = m.x + (u.x - m.x) / dd * MH.avoidR; u.y = m.y + (u.y - m.y) / dd * MH.avoidR; }
+          continue;
+        }
+        if (m.state !== 'armed') continue; // spotted or being worked on: nobody walks onto it, the squad is held
         const pm = this.elOf(u) && this.elOf(u).pointMan === u;
         if (d < R) { m.state = 'blown'; this.say(`MINE! ${this.label(u)} has stepped on a mine.`, 'alert'); mineBlast(this, m.x, m.y); break; }
-        if (this.tick % 10 === 0 && d < (pm ? 8 : 3) && this.rng.chance(pm ? H.findPoint : H.findOthers)) {
-          m.state = 'marked'; m.clearAt = this.time + 9; this.say(`${this.label(u)}: Mine! Stop, nobody move off the path. I'll mark it.`, 'alert');
-          const el = this.elOf(u); if (el) el.contactT = Math.max(el.contactT, -99); break;
-        }
+        const chance = pm ? H.findPoint : H.findOthers * (MH.expMult[u.exp] || 1);
+        if (this.tick % 10 === 0 && d < (pm ? 8 : 3) && this.rng.chance(chance)) { this.spotMine(m, u); break; }
       }
     }
-    for (const m of this.mines) if (m.state === 'marked' && this.time > m.clearAt) { m.state = 'blown'; this.booms.push({ x: m.x, y: m.y, t: this.time, r: 3, big: false }); this.say('The marked mine is blown in place.', 'info'); }
+    for (const m of this.mines) {
+      if (m.state === 'working' && this.time >= m.doneAt) {
+        const MHh = MH;
+        if (m.how === 'probe') {
+          if (this.rng.chance(MHh.probeRisk)) { m.state = 'blown'; this.say(`MINE! ${this.label(m.by)} sets it off while probing.`, 'alert'); mineBlast(this, m.x, m.y); }
+          else { m.state = 'cleared'; this.say('The mine is lifted and made safe.', 'info'); }
+        } else if (m.how === 'blow') { m.state = 'blown'; this.booms.push({ x: m.x, y: m.y, t: this.time, r: 3, big: false }); this.sound('boom', m.x, m.y, { big: false }); this.say('The charge goes off. The mine is gone.', 'info'); }
+        this.releaseMine(m);
+      }
+    }
+    if (this.engineersAt !== undefined && this.time >= this.engineersAt) { // the engineers have come and swept: every mine the platoon has found is lifted
+      this.engineersAt = undefined; let n = 0; for (const m of this.mines) if (m.state === 'marked' || m.state === 'spotted') { m.state = 'cleared'; n++; if (m.el) this.releaseMine(m); }
+      this.say(`The engineers arrive, sweep the trail and lift ${n} mine${n === 1 ? '' : 's'}.`, 'info');
+    }
+  }
+  spotMine(m, u) {
+    const el = this.elOf(u), MH = this.pack.doctrine.mineHandling;
+    m.state = 'spotted'; m.by = u; m.el = el;
+    if (el) { m.resume = el.order; el.order = { type: 'halt', t: this.time }; el.contactT = Math.max(el.contactT, -99); }
+    this.say(MH.reportText.replace('{who}', this.label(u)), 'alert');
+    if (this.autoMine) this.mineDecide(m, MH.auto); else (this.mineQueue = this.mineQueue || []).push(m);
+  }
+  releaseMine(m) { if (m.el && m.resume && !m.el.queue.length && m.el.order && m.el.order.type === 'halt') m.el.order = m.resume; m.resume = null; }
+  // choice: around | probe | blow | engineers. Returns false if the choice is not possible (the radio is dead).
+  mineDecide(m, choice) {
+    const MH = this.pack.doctrine.mineHandling;
+    if (m.state !== 'spotted') return false;
+    if (choice === 'engineers' && this.radioDead) return false;
+    this.mineQueue = (this.mineQueue || []).filter((x) => x !== m);
+    if (choice === 'around') { m.state = 'marked'; this.say('The mine is marked. The squad goes around it.', 'info'); this.releaseMine(m); }
+    else if (choice === 'probe') { m.state = 'working'; m.how = 'probe'; m.doneAt = this.time + this.rng.range(MH.probeTime[0], MH.probeTime[1]); this.say(`${this.label(m.by)} gets down and probes for it.`, 'info'); }
+    else if (choice === 'blow') { m.state = 'working'; m.how = 'blow'; m.doneAt = this.time + MH.blowTime; this.say('Charge going on. Everyone back.', 'info'); }
+    else if (choice === 'engineers') { m.state = 'marked'; this.engineersAt = this.time + this.rng.range(MH.engineerDelay[0], MH.engineerDelay[1]); this.say('Battalion is sending an engineer team. The squad marks the mine and goes around it.', 'info'); this.releaseMine(m); }
+    return true;
   }
 
   advanceQueue(el) {

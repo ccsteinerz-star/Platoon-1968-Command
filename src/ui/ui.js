@@ -29,7 +29,7 @@ export class UI {
   constructor(root, cam, getWorld, actions) {
     this.root = root; this.cam = cam; this.getWorld = getWorld; this.actions = actions;
     this.sel = null; this.targeting = null; this.hover = null; this.follow = true;
-    this.pace = 'normal'; this.fmt = 'file'; this.route = 'quick'; this.queueMode = false; this.inspect = null; this.radioOpen = false; this.supportCmd = null; this.radioSig = ''; this.speed = 0; this.logN = 0; this.shown = 0; this.rosterOpen = false;
+    this.pace = 'normal'; this.fmt = 'file'; this.route = 'quick'; this.queueMode = false; this.inspect = null; this.mineOpen = false; this.radioOpen = false; this.supportCmd = null; this.radioSig = ''; this.speed = 0; this.logN = 0; this.shown = 0; this.rosterOpen = false;
     this.build();
   }
   get w() { return this.getWorld(); }
@@ -74,6 +74,14 @@ export class UI {
     this.bindInput();
   }
 
+  // A man has spotted a mine and the squad is halted: pause and let the player decide.
+  askMine(m) {
+    const w = this.w, MH = w.pack.doctrine.mineHandling; this.mineOpen = true; const was = this.speed; this.setSpeed(0);
+    const label = w.label(m.by), el = m.el ? m.el.name : 'The squad';
+    const opts = MH.options.filter((o) => !(o.id === 'engineers' && w.radioDead));
+    this.showModal(`<h2>Mine?</h2><p><b>${label}</b> (${el}) stops and holds up a hand: <i>&ldquo;Something here.&rdquo;</i> It looks like a mine or a booby trap, a few metres ahead on the path.</p><p class="sub">The squad is halted. What do you want to do?</p>`,
+      opts.map((o) => [o.label, () => { this.mineOpen = false; if (!w.mineDecide(m, o.id)) w.say('That cannot be done now.', 'sys'); this.setSpeed(was || 1); }]));
+  }
   // Campaign only: break off the mission and walk the platoon home. Nothing is credited, battalion notices, the men are back at the base.
   confirmReturn() {
     if (!this.w || this.w.result || !(this.actions.inCampaign && this.actions.inCampaign())) return;
@@ -258,6 +266,7 @@ export class UI {
   // called every frame
   update() {
     const w = this.w;
+    if (w.mineQueue && w.mineQueue.length && !this.mineOpen && !w.result) this.askMine(w.mineQueue[0]);
     const camp = !!(this.actions.inCampaign && this.actions.inCampaign()); if (this.homeShown !== camp) { this.homeShown = camp; this.btnHome.style.display = camp ? '' : 'none'; }
     const t = Math.floor(w.time); this.clock.textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
     this.clock.title = `${w.missionId}, seed ${w.seed} (F8 copies debug info)`;
