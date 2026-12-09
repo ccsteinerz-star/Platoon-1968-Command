@@ -1,0 +1,25 @@
+{
+ "_note": "Tour clock. One campaign step is a field day, but calendar time runs faster: a mission stands for several days of routine around it. Every man has a DEROS (the day he rotates home). New arrivals serve `tourDays`; the men who start with the platoon are part way through theirs. Battalion can hold men on station longer than promised.",
+ "tourDays": 365,
+ "daysPerMission": 5,
+ "daysPerRestDay": 1,
+ "initialRemaining": [
+  40,
+  330
+ ],
+ "outprocessDays": 7,
+ "shortTimerDays": 30,
+ "hold": {
+  "chance": 0.14,
+  "cooldown": 45,
+  "window": 30,
+  "extra": 30,
+  "morale": -8,
+  "minIntensity": 0.4,
+  "text": "Word from battalion: because of the tempo of operations, DEROS dates are held. Everyone within {window} days of rotating goes {extra} days longer. The short-timers take it badly."
+ },
+ "ltStaff": {
+  "day": 180,
+  "text": "Battalion has a staff job open: you have commanded the platoon for six months, and officers are normally moved to the rear after that. You can take it (your tour in the field ends here) or stay with your men until your DEROS."
+ }
+}

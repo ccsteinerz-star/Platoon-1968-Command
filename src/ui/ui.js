@@ -320,8 +320,9 @@ export class UI {
     const last = d.log.length ? d.log[d.log.length - 1] : null;
     const notes = last ? last.notes.slice(0, 6).map((x) => `<li>${x}</li>`).join('') : '';
     this.showModal(`<h2>${C.firebase.name}</h2>
-      <p class="sub">${dateOf(pack, d.day)} · day ${d.day + 1} of the tour · the area is ${areaMood(d.intensity ?? C.intensity.start)}</p>
+      <p class="sub">${dateOf(pack, d.cal)} · ${pack.tour ? `day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS` : `day ${d.day + 1} of the tour`} · the area is ${areaMood(d.intensity ?? C.intensity.start)}</p>
       ${people.length ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${n('kia') ? `, replacements coming for <b>${n('kia')}</b> killed` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
+      ${pack.tour ? (() => { const st = people.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays); return st.length ? `<p class="sub">${st.length} short-timer${st.length === 1 ? '' : 's'} (30 days or less to DEROS): ${st.map((p) => p.name).join(', ')}.</p>` : ''; })() : ''}
       ${notes ? `<p class="sub">Since the last mission:</p><ul>${notes}</ul>` : ''}
       <p class="sub">${co.rank} ${co.name} (${co.callsign}) calls you to the command post:</p>
       <p><i>&ldquo;${t.order}&rdquo;</i></p>${t.weak ? '<p class="sub">The platoon is understrength, so the company commander has given you a lighter task.</p>' : ''}
@@ -330,7 +331,7 @@ export class UI {
   // Stand-down at the base camp: pick the men who go on leave (first day), then choose how to spend each day.
   showRear(pack, campaign, actions) {
     const R = pack.rear, r = campaign.d.rear, d = campaign.d;
-    const head = `<h2>${R.base.name}</h2><p class="sub">${dateOf(pack, d.day)} · stand-down, day ${r.day + 1} of ${r.of}</p>`;
+    const head = `<h2>${R.base.name}</h2><p class="sub">${dateOf(pack, d.cal)} · stand-down, day ${r.day + 1} of ${r.of}</p>`;
     if (!r.picked) {
       const o = campaign.leaveOffer(pack);
       this.showModal(`${head}<p>${o.text}</p><div class="leave">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}, morale ${Math.round(c.morale ?? R.morale.start)}</span></label>`).join('')}</div>`,
@@ -347,6 +348,18 @@ export class UI {
   showRearReport(pack, campaign, actions, lines) {
     actions.save();
     this.showModal(`<h2>${pack.rear.base.name}</h2><ul class="rl">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`, [[campaign.inRear() ? 'Next day' : 'Back to the firebase', () => actions.next()], ['Menu', () => actions.menu()]]);
+  }
+  showStaffOffer(pack, campaign, actions) {
+    this.showModal(`<h2>Battalion staff</h2><p class="sub">${dateOf(pack, campaign.d.cal)}</p><p>${pack.tour.ltStaff.text}</p>`,
+      [['Take the staff job (end the campaign)', () => { campaign.takeStaffJob(); actions.save(); actions.next(); }], ['Stay with the platoon', () => { campaign.declineStaffJob(); actions.save(); actions.next(); }]]);
+  }
+  showTourEnd(pack, campaign, actions) {
+    const d = campaign.d, staff = d.over.reason === 'staff', lost = d.log.reduce((a, l) => a + (l.kia || 0), 0), enemy = d.log.reduce((a, l) => a + (l.enemyKIA || 0), 0);
+    const people = Object.values(campaign.people);
+    this.showModal(`<h2>${staff ? 'Reassigned to battalion staff' : 'Your tour is over'}</h2><p class="sub">${dateOf(pack, d.cal)} · ${d.cal} days in country</p>
+      <p>${staff ? 'You hand the platoon to your platoon sergeant and report to the battalion staff. The men you led carry on without you.' : 'Your DEROS date has come. You hand over 2nd Platoon and fly home.'}</p>
+      <table class="aar"><tr><td>Missions led</td><td>${d.done}</td></tr><tr><td>Men killed in action under your command</td><td>${lost}</td></tr><tr><td>Enemy killed or put down</td><td>${enemy}</td></tr><tr><td>Men who completed their tours and went home</td><td>${people.filter((p) => p.status === 'rotated').length}</td></tr></table>`,
+      [['Menu', () => actions.menu()], ['Reset the campaign', () => actions.resetCampaign()]]);
   }
   showMissionPicker(pack, actions) {
     const ids = Object.keys(pack.missions);

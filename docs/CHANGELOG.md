@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v0.9.0 - 2026-12-09 - tour clock and rotation
+- New `tour.json`, `sim/tour.js`. 365-day tour; calendar runs 5 days per mission, 1 per stand-down day. Every man has a DEROS; rotation, out-processing, green replacements; holdovers ("held on station longer than promised"); staff job offer at six months; tour-end screen.
+- Tests: `tests/tour.mjs`. Test: PLAYTEST.md "Tour clock".
+
 ## v0.8.0 - 2026-12-09 - rear-area downtime and leave
 - New data file `rear.json`; new `sim/rear.js`. Stand-down of 3 days at Camp Evans after 4 field days or when the platoon is badly understrength.
 - Day choices (rest, drill, detail), seven random events including mortar shelling that can wound or kill, leave to Saigon for up to 3 men with six outcomes (some bring trouble, a few keep a man out of the next mission).

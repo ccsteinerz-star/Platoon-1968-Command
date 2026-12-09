@@ -40,6 +40,13 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - After the stand-down the firebase tasking returns. In the next mission, men with high morale should hold better under fire than a sour platoon. Hard to feel by eye; see the roster ("≡") for morale if you want it shown (not yet displayed there).
 - Screenshot-checked: leave pick list, day screen, day report. Not screenshot-checked: leaving the stand-down back to the firebase.
 
+## Tour clock (new in v0.9)
+- On the firebase screen the date jumps about 5 days per mission, and the header shows days left to your DEROS. Short-timers (30 days or less) are listed.
+- Over a long campaign: men go home when their tour is up and green replacements arrive; a man in his last week sits out missions. Sometimes battalion holds short-timers 30 days longer (their morale drops).
+- About six months in (day 180) you are offered a staff job: take it (campaign ends) or stay. At day 365 your own tour ends with a summary screen.
+- To see it quickly without playing 60 missions: ask Claude for a save near the end of a tour (a debug save generator is in `tests/tour.mjs`).
+- Screenshot-checked: the firebase header and short-timer line. Not screenshot-checked: staff offer and tour-end screens loaded by hand (they render without errors).
+
 ## Bug reports and campaign (new in v0.6.1)
 - Press F8 in a mission: a message says the info was copied; paste it somewhere to check. The mission and seed show next to the clock.
 - Campaign: start a New campaign, finish a mission, close the tab, reopen and Continue. You should be on the next mission, not a repeat.
