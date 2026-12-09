@@ -18,7 +18,7 @@ const want = Number(process.argv[2] || 4);
   const vis = () => p.evaluate(() => !document.querySelector('.card2').classList.contains('hidden'));
   const cardTest = async (n) => {
     const pos = (i) => p.evaluate((i) => { const g = window.__game, u = g.world.usUnits.filter((x) => x.status !== 'gone')[i], r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.left + g.cam.sx(u.x), y: r.top + g.cam.sy(u.y) }; }, i);
-    const open = async (i) => { const q = await pos(i); await p.mouse.click(q.x, q.y); await p.waitForTimeout(250); const v = await vis(); if (!v) console.log('DEBUG at', q, await p.evaluate((q) => { const e = document.elementFromPoint(q.x, q.y); const g = window.__game; return { el: e && (e.tagName + '.' + e.className), modalHidden: document.querySelector('.modal').classList.contains('hidden'), inspect: !!g.ui.inspect, tick: g.world.tick, cam: [g.cam.x, g.cam.y, g.cam.zoom], n: g.world.usUnits.length }; }, q)); return v; };
+    const open = async (i) => { const q = await pos(i); await p.mouse.click(q.x, q.y); await p.waitForTimeout(250); const v = await vis(); if (!v) console.log('DEBUG modal:', (await p.locator('.modal').first().innerText()).slice(0, 200), q, await p.evaluate((q) => { const e = document.elementFromPoint(q.x, q.y); const g = window.__game; return { el: e && (e.tagName + '.' + e.className), modalHidden: document.querySelector('.modal').classList.contains('hidden'), inspect: !!g.ui.inspect, tick: g.world.tick, cam: [g.cam.x, g.cam.y, g.cam.zoom], n: g.world.usUnits.length }; }, q)); return v; };
     ok(await open(5), `mission ${n}: clicking a man opens his card`);
     await p.locator('#cx').click(); await p.waitForTimeout(200); ok(!(await vis()), `mission ${n}: the X closes it`);
     await open(5); await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok(!(await vis()), `mission ${n}: Esc closes it`);
@@ -31,7 +31,7 @@ const want = Number(process.argv[2] || 4);
     await open(5); await p.locator('#cx').click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(200); ok(!(await vis()), `mission ${n}: the X closes it at its corner too`);
   };
   const btnTexts = () => p.locator('.modal button').allInnerTexts();
-  for (let i = 0; i < 260 && missions < want; i++) {
+  for (let i = 0; i < 700 && missions < want; i++) {
     const btns = await btnTexts();
     if (btns.some((t) => /Company CP/.test(t))) {
       await p.getByRole('button', { name: 'Company CP' }).click(); await p.waitForTimeout(100);
@@ -39,6 +39,7 @@ const want = Number(process.argv[2] || 4);
       if (await go.count()) {
         await go.click(); await p.waitForTimeout(300);
         if (await p.locator('.modal').first().innerText().then((t) => /Who goes/.test(t)).catch(() => false)) await p.getByRole('button', { name: /^Go out/ }).first().click();
+        if (await p.getByRole('button', { name: 'Not now' }).count()) { await p.locator('.modal .btns button').first().click(); await p.waitForTimeout(200); await p.getByRole('button', { name: 'Back to the base' }).click(); await p.waitForTimeout(200); continue; } // a non-combat detail: no map fight
         await p.getByRole('button', { name: 'Begin' }).click().catch(() => {}); await p.waitForTimeout(300);
         missions++; await cardTest(missions);
         await p.evaluate(() => { const g = window.__game; g.ui.setSpeed(0); for (let k = 0; k < 26000 && !g.world.result; k++) g.world.step(); });
