@@ -27,6 +27,10 @@
 | `sim/tour.js` | tour clock: calendar days, each man's DEROS, out-processing, rotation, holdovers; data in `tour.json` |
 | `sim/personality.js` | traits as a pure function of (seed, name, slot); `mult`/`sum`/`has` helpers over a man's traits |
 | `sim/supply.js` | item-level supply: stock, needs, loadouts (`makeIssue`), consumption, routine resupply, requisitions with fill rates, late and lost convoys; data in `supply.json` |
+| `sim/base/fbuild.js` | the firebase as built ground: structures, work details, priority queue, defense and readiness, relocation (data `fbuild.json`); also squad details at the rear |
+| `sim/base/detail.js` | non-combat details resolved off screen with a decision (data `details.json`) |
+| `sim/base/events.js` | event cards: draw, conditions, effects, answer, expire (data `cards.json`; guide `docs/WRITING.md`) |
+| `ui/base/fbui.js` | status strip, roster, "Yourself", requisition tracker, in-tray, work details, decision cards |
 | `sim/base/personnel.js` | per-slot vacancies, replacement trickle, recovery return days, invalided |
 | `sim/base/gen.js` | mission generation from the situation (data: `gen.json`) |
 | `sim/base/garrison.js` | the firebase perimeter garrison and off-screen probe resolution |

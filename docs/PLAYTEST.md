@@ -72,7 +72,14 @@ Test in this order. Build with `node tools/build.mjs`, open `index.html`.
 8. **Generated missions:** two campaigns should not get the same sequence of taskings. Tasking text should change if the CO is forward or hearing from battalion.
 9. **R&R and radio tasking:** the CP offers R&R; while forward a radio tasking can come in after a mission.
 10. **Soldier card:** click a man, the X closes it; click empty ground to deselect.
-- Not checked by eye: the arrival scenes beyond the first, the garrison probe text, the return ambush look and sound, the extraction lift, the engineer arrival. Tests cover the logic only. The firebase attack and hot LZ balance are unverified by hand. Return-leg chances (18 percent and 12 percent) and the extraction wait (2 to 3 minutes) are my guesses, not researched.
+**Addendum tests (v1.5.0)**
+11. **Strip and screens:** every base screen has a strip at the top. Open "The platoon (roster)", "Yourself", "Requisitions", "In-tray". Put in a requisition at the supply point, end a day, and watch its status change in the tracker.
+12. **Firebase building:** after the company moves forward open "Work details and building". Everything starts bare. Give squads work party and end days; watch the bars fill. Leave one squad on "Nothing assigned" for three days and see the first sergeant's note and the standing cost.
+13. **The rear:** during the days at the rear open "Squad details" and try club, sports, inspection. A club night sometimes ends in a fight.
+14. **New taskings:** play several days; you should see road security, bridge security, escort, cordon and search, and non-combat details (resupply run, train the new men, finish the wire, medical civic action) as well as the old ones.
+15. **Event cards:** end days and watch for "Decisions waiting" on the hub. Answer some, leave one until the deadline and read what it costs.
+- Not checked by eye: the squad-details screen at the rear and the cards were only screenshot-checked in part; the road, bridge, escort and cordon maps reuse existing maps and have not been played by hand; the balance of the new details is a guess.
+- Not checked by eye (earlier): the arrival scenes beyond the first, the garrison probe text, the return ambush look and sound, the extraction lift, the engineer arrival. Tests cover the logic only. The firebase attack and hot LZ balance are unverified by hand. Return-leg chances (18 percent and 12 percent) and the extraction wait (2 to 3 minutes) are my guesses, not researched.
 
 ## The base day (new in v1.4)
 Start a campaign and you land in a menu of places instead of the old single screen.

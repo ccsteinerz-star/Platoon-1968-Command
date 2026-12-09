@@ -18,6 +18,12 @@ Newest first. Each entry: date, version, what changed, what Dylan should test.
 - **Return leg (E):** reaching the objective starts the trip home: walk back down the trail to the wire, or helicopter extraction (lift missions). An ambush on the way is possible (18 percent walking, 12 percent at a pickup; data in `doctrine.json` `returnLeg`). `tests/return.mjs`.
 - **Mines and booby traps (G):** the point man and experienced men may spot a mine. The squad stops, the game pauses, "Something here". You choose: mark it and go around, probe, blow it, or call engineers. Green men spot fewer.
 - R&R is offered from the company CP.
+**Addendum (same version)**
+- Firebase construction (fbuild.json): bare ground, structures, work details, build queue, defense that changes how the off-screen garrison fights, relocation after a stay. Squad details at the rear (club, sports and mail, inspection, guard, training, cleaning) with effects on morale, stress, drill and readiness.
+- Status strip on every base screen; roster, "Yourself", requisition tracker (submitted, in transit, delayed, filled, partly filled, lost, denied) and in-tray screens. The platoon's men now exist from day one, not after the first patrol.
+- New taskings: road security and mine sweep, bridge security, convoy and engineer escort, cordon and search (map fights), and non-combat details with decisions: resupply run, train the new men, finish the wire, medical civic action security.
+- Stage 1c: event cards (engine `src/sim/base/events.js`, 31 cards in `cards.json`), decisions with deadlines, costs for ignoring them, flag chains, `docs/WRITING.md`.
+- Esc and click-outside close the man's card. New tests: `fbuild`, `details`, `cards`, `browser_card_campaign.cjs`.
 **Not done in this version:** a clickable map for the bases; wounded-return timing tuned from real data; the stand-down screen is still the old one and is not folded into the rear base hub.
 
 ## v1.4.0 - 2026-12-09 - Stage 1b: the three-block day and the base hub
