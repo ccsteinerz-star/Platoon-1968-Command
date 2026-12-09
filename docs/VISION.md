@@ -35,5 +35,5 @@ A radio system covering medevac, transport and air support (mortars, artillery, 
 - Keep the project easy for Claude to parse: small modules, data separate from code, docs kept current.
 - Dylan plays builds and gives feedback; tune from play, and keep the headless tests (`tests/`) passing.
 
-## What exists today (v0.5)
-Five missions, a persistent-platoon campaign layer, radio with fire support and medevac, tactical orders, fog of war and sound. See `README.md` and `docs/ROADMAP.md`. The firebase loop, tour clock, requisition and personalities from the lists above are not built yet.
+## What exists today (v0.6)
+Six missions (including your own ambush on a marching column), a persistent-platoon campaign layer, radio with fire support and medevac, tactical orders, fog of war and sound. See `README.md` and `docs/ROADMAP.md`. The firebase loop, tour clock, requisition and personalities from the lists above are not built yet.

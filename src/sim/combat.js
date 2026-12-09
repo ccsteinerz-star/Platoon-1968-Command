@@ -61,7 +61,7 @@ function sigmaFor(w, u, tgtDist, mult) {
 // Fire one round from u toward aim point (ax, ay). `mult` widens spread (area/blind fire).
 export function fireRound(w, u, ax, ay, mult = 1) {
   const wd = u.wdef;
-  u.mag--; u.shots++; u.firedT = w.time;
+  u.mag--; u.shots++; u.firedT = w.time; if (u.side === 'us') w.usFiredT = w.time;
   emitSound(w, u);
   w.sound('shot', u.x, u.y, { w: u.wkey });
   const dx = ax - u.x, dy = ay - u.y, d = Math.hypot(dx, dy) || 1;
@@ -111,7 +111,7 @@ export function fireRound(w, u, ax, ay, mult = 1) {
 // M79: lobbed round, ignores trunks, lands near aim point with error growing with range.
 export function fireGrenade(w, u, ax, ay) {
   const wd = u.wdef, ex = wd.explosive;
-  u.mag--; u.shots++; u.firedT = w.time;
+  u.mag--; u.shots++; u.firedT = w.time; if (u.side === 'us') w.usFiredT = w.time;
   emitSound(w, u);
   w.sound('shot', u.x, u.y, { w: u.wkey });
   const dx = ax - u.x, dy = ay - u.y, d = Math.hypot(dx, dy) || 1;

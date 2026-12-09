@@ -125,6 +125,13 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
     ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 7, y + 5); ctx.lineTo(x - 7, y + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#000'; ctx.font = '700 9px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText('!', x, y + 4);
   }
+  // suggested kill zone (the player's own ambush)
+  if (w.kzMark) {
+    ctx.strokeStyle = 'rgba(255,120,60,.55)'; ctx.lineWidth = Math.max(8, 14 * zoom); ctx.lineCap = 'round'; ctx.beginPath();
+    w.kzMark.forEach((p, i) => (i ? ctx.lineTo(cam.sx(p.x), cam.sy(p.y)) : ctx.moveTo(cam.sx(p.x), cam.sy(p.y)))); ctx.stroke(); ctx.lineCap = 'butt';
+    const m = w.kzMark[Math.floor(w.kzMark.length / 2)];
+    ctx.fillStyle = '#ff9a60'; ctx.font = '700 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText('KILL ZONE', cam.sx(m.x), cam.sy(m.y) - Math.max(10, 9 * zoom));
+  }
   // patrol checkpoint
   if (w.checkpoint) {
     const c = w.checkpoint, x = cam.sx(c.x), y = cam.sy(c.y), r = c.r * zoom;

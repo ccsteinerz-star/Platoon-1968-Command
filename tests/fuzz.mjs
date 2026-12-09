@@ -14,7 +14,7 @@ for (let seed = 1; seed <= N; seed++) {
       if (i % 100 === 0 && Math.random() < 0.6) {
         const el = w.elements[Math.floor(Math.random() * w.elements.length)], type = TYPES[Math.floor(Math.random() * TYPES.length)];
         const tgt = { x: w.lt.x + rnd(-120, 120), y: w.lt.y + rnd(-120, 120) };
-        w.order(el.id, { type, x: tgt.x, y: tgt.y, pace: ['cautious', 'normal', 'fast'][Math.floor(Math.random() * 3)], route: ['quick', 'trail', 'direct'][Math.floor(Math.random() * 3)], formation: 'file', mode: ['free', 'return', 'hold'][Math.floor(Math.random() * 3)], point: Math.random() < 0.5 }, Math.random() < 0.3);
+        w.order(el.id, { type, x: tgt.x, y: tgt.y, pace: ['cautious', 'normal', 'fast'][Math.floor(Math.random() * 3)], route: ['quick', 'trail', 'direct'][Math.floor(Math.random() * 3)], formation: 'file', mode: ['free', 'return', 'hold', 'signal'][Math.floor(Math.random() * 4)], point: Math.random() < 0.5 }, Math.random() < 0.3);
       }
       if (i % 150 === 0 && Math.random() < 0.5) {
         const a = S.assets[Math.floor(Math.random() * S.assets.length)], cmds = S.commands(a), c = cmds[Math.floor(Math.random() * cmds.length)];

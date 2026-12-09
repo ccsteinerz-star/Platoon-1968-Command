@@ -205,26 +205,64 @@ function driveBound(w, el, act, L, o, retreat) {
 }
 
 // ------------------------------------------------------------------ enemy elements
+// A marching column: the head walks the trail to the destination, everyone else keeps a set gap behind the man in front.
+export function driveColumn(w, dt) {
+  const C = w.column;
+  const act = C.order.filter(isActive);
+  for (const u of act) u.holdFire = true;
+  if (w.time < C.delay) { for (const u of act) stay(u, 'stand'); return; }
+  if (!C.started) {
+    C.started = true;
+    const h = act[0];
+    if (h) w.say(`Recon: enemy column on the trail, lead man at ${w.bearing(h.x, h.y)}, about ${act.length} men, moving your way.`, 'alert');
+  }
+  act.forEach((u, i) => {
+    if (i === 0) {
+      if (Math.hypot(u.x - C.dest.x, u.y - C.dest.y) < 6) { u.status = 'gone'; w.escaped++; return; }
+      go(u, C.dest.x, C.dest.y, 'normal', { post: 'stand', tol: 3, route: 'trail' });
+      return;
+    }
+    const p = pointBehind(act[i - 1], u.gap || 5), d = Math.hypot(p.x - u.x, p.y - u.y);
+    if (d > 1.5) go(u, p.x, p.y, d > 9 ? 'fast' : 'normal', { post: 'stand', tol: 1.0 });
+    else stay(u, 'stand');
+  });
+}
+
+// An enemy soldier caught on a trail drops off it toward the nearest trunk away from the nearest of our men.
+function enemyCover(w, u) {
+  if (!u.cover || w.time - u.coverT > 20) {
+    let th = null, bd = 1e9;
+    for (const f of w.usUnits) if (isActive(f)) { const d = Math.hypot(f.x - u.x, f.y - u.y); if (d < bd) { bd = d; th = f; } }
+    u.coverT = w.time; u.cover = th ? coverSpot(w, u, th, 12) : null;
+  }
+  if (u.cover && Math.hypot(u.cover.x - u.x, u.cover.y - u.y) > 0.7) go(u, u.cover.x, u.cover.y, 'fast', { post: 'crouch', tol: 0.6 });
+  else stay(u, u.supp > 25 ? 'prone' : 'crouch');
+}
+
 export function driveEnemy(w, el, dt) {
   const act = el.units.filter(isActive);
   if (!act.length) return;
   const A = w.ambush;
+  if (w.column && A.mode === 'hidden') return; // driven by driveColumn
   if (A.mode === 'hidden') { for (const u of act) { u.holdFire = true; stay(u, 'prone'); } return; }
   if (A.mode === 'engaged') {
     for (const u of act) {
       u.holdFire = false;
+      if (w.column && u.breaks) { enemyBreak(w, el, u); continue; }
+      if (w.column) { enemyCover(w, u); continue; }
       // pressed units in the open crawl to nearest trunk; otherwise hold
       stay(u, u.supp > 25 ? 'prone' : 'crouch');
     }
     return;
   }
   // withdraw: fall back to exfil point, fighting only when pressed
+  for (const u of act) { u.holdFire = false; enemyBreak(w, el, u); }
+}
+
+function enemyBreak(w, el, u) {
   const ex = el.exfil;
-  for (const u of act) {
-    u.holdFire = false;
-    if (Math.hypot(u.x - ex.x, u.y - ex.y) < 6) { u.status = 'gone'; w.escaped++; continue; }
-    go(u, ex.x, ex.y, 'fast', { post: 'stand', tol: 3 });
-  }
+  if (Math.hypot(u.x - ex.x, u.y - ex.y) < 6) { u.status = 'gone'; w.escaped++; return; }
+  go(u, ex.x, ex.y, 'fast', { post: 'stand', tol: 3, route: w.column ? 'trail' : 'direct' });
 }
 
 // ------------------------------------------------------------------ single unit tick
@@ -315,6 +353,8 @@ function fireControl(w, u, dt, el, pinned) {
   if (u.holdFire) return;
   const fm = u.side === 'us' && el ? el.fireMode || 'free' : 'free';
   if (fm === 'return' && !(el.contactT > w.time - 20)) return;
+  // 'signal': hold fire until somebody else opens up (or we are shot at), then everyone joins in. The ambush trigger.
+  if (fm === 'signal' && !(w.time - w.usFiredT < 25 || u.supp > 10 || w.time - u.hitT < 5)) { u.burstLeft = 0; return; }
   if (fm === 'hold' && !(el.contactT > w.time - 6 && u.target && u.target.vis && Math.hypot(u.target.k.x - u.x, u.target.k.y - u.y) < 15)) { u.burstLeft = 0; return; }
   if (u.fireHold > 0) { u.fireHold -= dt; return; }
   const wd = u.wdef;

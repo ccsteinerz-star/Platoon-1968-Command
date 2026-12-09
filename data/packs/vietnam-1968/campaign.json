@@ -3,6 +3,7 @@
  "sequence": [
   "patrol_contact",
   "sniper_patrol",
+  "ambush_set",
   "mine_trail",
   "bunker_complex",
   "hot_lz"

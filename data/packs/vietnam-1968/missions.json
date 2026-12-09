@@ -286,5 +286,75 @@
   "brief": "The platoon has just been air-assaulted into a clearing and the treeline is shooting. Get your men off the open ground, find the fire, and win the fight. The medevac, gunship, mortars and artillery are on the net.",
   "startMessage": "Slicks are lifting out. The treeline opens up. Contact!",
   "goal": "Win the fight for the landing zone."
+ },
+ "ambush_set": {
+  "name": "Ambush",
+  "map": {
+   "size": 420,
+   "cell": 2
+  },
+  "trail": {
+   "width": 3,
+   "wobble": 28
+  },
+  "start": {
+   "distToKillZone": 20,
+   "type": "ambush"
+  },
+  "friendly": {
+   "fill": 0.9,
+   "expMix": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "enemy": {
+   "force": "nva_column",
+   "strength": 1.0,
+   "placement": "column",
+   "ambush": {
+    "killZoneLen": 50,
+    "offset": [
+     8,
+     16
+    ],
+    "triggerRange": 1,
+    "duration": [
+     30,
+     55
+    ],
+    "withdrawCasualtyFrac": 0.3,
+    "column": {
+     "delay": [
+      170,
+      230
+     ],
+     "pointGap": 25,
+     "squadGap": 30,
+     "spacing": 5,
+     "marchDetect": 0.3,
+     "shock": [
+      2,
+      6
+     ],
+     "breakDist": 90
+    }
+   }
+  },
+  "end": {
+   "afterClearSeconds": 20
+  },
+  "support": [
+   "mortar_81",
+   "arty_105",
+   "gunship",
+   "medevac",
+   "smoke"
+  ],
+  "title": "Ambush",
+  "brief": "Recon has an NVA column walking this trail toward you. Set an ambush. Put your squads in cover on the side of the marked kill zone, tell them to hold fire, and open up when the column is inside it. Put the machine guns where they cover the length of the zone. The column will not wait politely: if its point man spots one of your men, the ambush is blown. Prone men in foliage are hard to see; men standing on the trail are not.",
+  "startMessage": "2nd Platoon has reached the ambush site. Recon says the column is on its way. Get set.",
+  "goal": "Destroy or break the column in the kill zone."
  }
 }

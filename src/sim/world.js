@@ -3,7 +3,7 @@ import { makeRng } from '../core/rng.js';
 import { generateMap } from './mapgen.js';
 import { buildFriendly, buildEnemy } from './oob.js';
 import { isActive } from './units.js';
-import { driveElement, driveEnemy, updateUnit, leaderOf, tailOf } from './ai.js';
+import { driveElement, driveEnemy, driveColumn, updateUnit, leaderOf, tailOf } from './ai.js';
 import { kill as killUnit, damage, explode } from './combat.js';
 import { separate } from './movement.js';
 import { SupportNet } from './support.js';
@@ -19,7 +19,7 @@ export class World {
     this.queue = []; this.pendingOrders = [];
     this.smokes = []; this.fires = []; this.craters = []; this.sfx = []; this.sfxId = 0;
     this.contacts = new Map(); this.threat = null; this.platContactT = -99; this.lastContactMsg = -99; this.lastFireMsg = -99;
-    this.escaped = 0; this.result = null; this.clearT = null; this.startUs = 0;
+    this.escaped = 0; this.usFiredT = -99; this.result = null; this.clearT = null; this.startUs = 0;
     this.map = generateMap({ terrain: pack.terrain, mission: this.mission, rng: this.rng });
     buildFriendly(this, this.mission);
     buildEnemy(this, this.mission);
@@ -58,6 +58,8 @@ export class World {
     const kzStart = headS + M.start.distToKillZone, kzLen = M.enemy.ambush.killZoneLen;
     if (kzStart + kzLen + 40 > map.trailLen) throw new Error('trail too short for scenario');
     this.kz = { s0: kzStart, s1: kzStart + kzLen };
+    this.kzMark = null; // the suggested kill zone, drawn on the map for the player's own ambush
+    if (M.start.type === 'ambush') { this.kzMark = []; for (let q = this.kz.s0; q <= this.kz.s1; q += 5) { const p = map.trailAt(q); this.kzMark.push({ x: p.x, y: p.y }); } }
     const lzStart = !!(M.start && M.start.type === 'lz' && map.lz);
     if (lzStart) {
       // air assault: the platoon is bunched in the clearing, squads in their own corners
@@ -80,9 +82,10 @@ export class World {
       });
       // orders: lead squad walks the trail, the rest follow the element in front
       const endP = map.trailAt(map.trailLen - 12);
-      this.checkpoint = { x: endP.x, y: endP.y, r: 14 };
+      this.checkpoint = M.start.type === 'ambush' ? null : { x: endP.x, y: endP.y, r: 14 };
       col.forEach((e, i) => {
         e.formation = 'file';
+        if (M.start.type === 'ambush') { e.order = { type: 'halt', t: 0 }; return; } // the platoon is already at the ambush site, halted
         e.order = i === 0 ? { type: 'move', x: endP.x, y: endP.y, pace: 'normal', route: 'trail', formation: 'file', t: 0, ignoreContact: false } : { type: 'follow', targetEl: col[i - 1].id, gap: 5, pace: 'normal', t: 0, ignoreContact: false };
       });
     }
@@ -97,7 +100,8 @@ export class World {
       this.complex = { x: C.x, y: C.y, r: 22 };
     } else if (style === 'ring' && map.lz) C = { x: map.lz.x, y: map.lz.y };
     const dugIn = style === 'bunker';
-    this.enemyEls.forEach((el, k) => {
+    if (style === 'column') this.setupColumn(A);
+    else this.enemyEls.forEach((el, k) => {
       const side = k % 2 ? 1 : -1;
       el.units.forEach((u, i) => {
         for (let tries = 0; tries < 120; tries++) {
@@ -143,6 +147,30 @@ export class World {
     }
   }
 
+  // The enemy marches down the trail in file toward the platoon: a point man well ahead of the main body, then
+  // squad after squad with a gap between them. Nobody is hiding; they react only when they spot us or are hit.
+  setupColumn(A) {
+    const map = this.map, rng = this.rng, C = A.column;
+    const seq = [];
+    this.enemyEls.forEach((el, k) => {
+      const us = el.units, ordered = k === 0 ? [us[us.length - 1], ...us.slice(0, -1)] : us.slice(); // lead squad: a rifleman walks point
+      ordered.forEach((u, i) => { u.gap = seq.length === 0 ? 0 : seq.length === 1 ? C.pointGap : i === 0 ? C.squadGap : C.spacing; seq.push(u); });
+    });
+    let total = 0; for (const u of seq) total += u.gap;
+    let s = map.trailLen - 14 - total;
+    seq.forEach((u, i) => {
+      s += u.gap;
+      const p = map.trailAt(s), lat = i % 2 ? 0.8 : -0.8;
+      u.x = p.x - Math.sin(p.heading) * lat; u.y = p.y + Math.cos(p.heading) * lat; u.heading = p.heading + Math.PI;
+      u.posture = 'stand'; u.holdFire = true; u.crumbs = [];
+      u.detect *= C.marchDetect; // men on the march are watching their feet and the man ahead, not the treeline
+      for (let b = s + 130; b > s + 1; b -= 1.5) { const q = map.trailAt(b); u.crumbs.push([q.x, q.y]); }
+    });
+    const dest = map.trailAt(4), far = map.trailAt(map.trailLen - 6);
+    this.column = { marchDetect: C.marchDetect, order: seq, delay: rng.range(C.delay[0], C.delay[1]), dest: { x: dest.x, y: dest.y }, started: false };
+    for (const el of this.enemyEls) el.exfil = { x: far.x, y: far.y };
+  }
+
   // ---------------------------------------------------------------- orders
   order(elId, spec, queued = false) {
     const el = this.elById[elId];
@@ -170,7 +198,7 @@ export class World {
     el.pending = Math.max(0, (el.pending || 0) - 1);
     if (!leaderOf(el)) return;
     const names = { move: 'Moving out', follow: 'Following', halt: 'Halting', hold: 'Holding position', assault: 'Assaulting', suppress: 'Opening fire on the area', withdraw: 'Breaking contact', casevac: 'Carrying the casualties to the LZ', overwatch: 'Taking up overwatch', flankL: 'Flanking left', flankR: 'Flanking right' };
-    if (spec.type === 'firemode') { el.fireMode = spec.mode; this.say(`${el.name}: ${{ free: 'Weapons free', return: 'Return fire only', hold: 'Hold your fire' }[spec.mode]}.`, 'radio'); return; }
+    if (spec.type === 'firemode') { el.fireMode = spec.mode; this.say(`${el.name}: ${{ free: 'Weapons free', return: 'Return fire only', hold: 'Hold your fire', signal: 'Hold fire until the shooting starts' }[spec.mode]}.`, 'radio'); return; }
     const busy = el.order && ['move', 'assault', 'withdraw', 'suppress', 'casevac'].includes(el.order.type);
     if (queued && busy) { el.queue.push(spec); this.say(`${el.name}: Roger, next: ${(names[spec.type] || spec.type).toLowerCase()}. (${el.queue.length} queued)`, 'radio'); return; }
     let keepQueue = false;
@@ -273,6 +301,7 @@ export class World {
     this.updateAmbush();
     this.support.update(dt); this.updateHazards(dt);
     for (const el of this.elements) driveElement(this, el, dt);
+    if (this.column && this.ambush.mode === 'hidden') driveColumn(this, dt);
     for (const el of this.enemyEls) driveEnemy(this, el, dt);
     for (const u of this.units) updateUnit(this, u, dt);
     separate(this, this.usUnits.filter(isActive)); separate(this, this.enemyUnits.filter(isActive));
@@ -286,7 +315,15 @@ export class World {
     const en = this.enemyUnits;
     if (A.mode === 'hidden') {
       let trig = null;
-      for (const e of en) {
+      if (this.column) {
+        // a marching column reacts to what it actually sees or suffers, not to proximity
+        for (const e of en) {
+          if (e.status === 'gone') continue;
+          if (e.status !== 'ok' || e.supp > 8 || e.hitT > -50) { trig = 'ambushed'; break; }
+          for (const k of e.known.values()) if (k.unit && k.unit.side === 'us' && k.vis && this.time - k.seenT < 2) { trig = 'spotted'; break; }
+          if (trig) break;
+        }
+      } else for (const e of en) {
         if (!isActive(e)) continue;
         if (e.supp > 8 || e.hitT > -50) { trig = 'fired on'; break; }
         for (const f of this.usUnits) {
@@ -300,10 +337,19 @@ export class World {
       }
       if (trig) {
         A.mode = 'engaged'; A.t0 = this.time; A.why = trig;
-        for (const e of en) { e.holdFire = false; e.fireT = this.rng.range(0, 0.5); }
+        if (this.column) for (const e of en) {
+          e.detect /= this.column.marchDetect; // alert now
+          // the tail of a long column is nowhere near the fight: those men break contact and go back the way they came
+          let near = 1e9; for (const f of this.usUnits) if (isActive(f)) near = Math.min(near, Math.hypot(f.x - e.x, f.y - e.y));
+          e.breaks = near > this.mission.enemy.ambush.column.breakDist;
+        }
+        // caught strung out on a trail, men need a moment to understand what is happening; a spotted column reacts at once
+        const shock = this.column && trig === 'ambushed' ? this.mission.enemy.ambush.column.shock : [0, 0.5];
+        for (const e of en) { e.holdFire = false; e.fireT = this.rng.range(shock[0], shock[1]); }
       }
     } else if (A.mode === 'engaged') {
-      const total = en.length, out = en.filter((e) => !isActive(e)).length;
+      const fighters = this.column ? en.filter((e) => !e.breaks) : en;
+      const total = fighters.length, out = fighters.filter((e) => !isActive(e)).length;
       const frac = out / total;
       let pressed = false;
       if (frac > 0.2) for (const e of en) { if (!isActive(e)) continue; for (const f of this.usUnits) if (isActive(f) && Math.hypot(f.x - e.x, f.y - e.y) < 15) { pressed = true; break; } if (pressed) break; }
@@ -342,6 +388,7 @@ export class World {
       if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.finish('held', 'The ambush is over and the platoon holds the ground.'); }
       else this.clearT = null;
     }
+    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.finish('missed', 'The column has marched out of the area without contact. The ambush caught nothing.');
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
     const cp = this.checkpoint;

@@ -53,7 +53,7 @@ export class UI {
     this.fmtBtns = ['file', 'wedge', 'line'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('formation', p); }; return b; });
     this.routeBtns = ['quick', 'trail', 'direct'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('route', p); }; return b; });
     this.btnQueue = el('button', 'btn sm', 'Queue: off'); this.btnQueue.title = 'Add orders to a squad plan (or hold Shift)'; this.btnQueue.onclick = () => { this.queueMode = !this.queueMode; this.refreshOpts(); this.updateHint(); };
-    this.fireBtns = [['free', 'Weapons free'], ['return', 'Return fire'], ['hold', 'Hold fire']].map(([m, t]) => { const b = el('button', 'btn sm', t); b.dataset.m = m; b.onclick = () => { if (!this.sel) return; const d = this.w.order(this.sel.id, { type: 'firemode', mode: m }); if (d !== false) this.w.say(`Order to ${this.sel.name}: ${t}. (reaches them in ~${d.toFixed(0)}s)`, 'order'); this.sel.fireModeUI = m; this.refreshOpts(); }; return b; });
+    this.fireBtns = [['free', 'Weapons free'], ['return', 'Return fire'], ['hold', 'Hold fire'], ['signal', 'On signal']].map(([m, t]) => { const b = el('button', 'btn sm', t); b.dataset.m = m; b.onclick = () => { if (!this.sel) return; const d = this.w.order(this.sel.id, { type: 'firemode', mode: m }); if (d !== false) this.w.say(`Order to ${this.sel.name}: ${t}. (reaches them in ~${d.toFixed(0)}s)`, 'order'); this.sel.fireModeUI = m; this.refreshOpts(); }; return b; });
     this.btnPoint = el('button', 'btn sm', 'Point man: off'); this.btnPoint.onclick = () => { if (!this.sel) return; this.point = !this.point; this.sel.settings = { ...this.sel.settings, point: this.point }; this.refreshOpts(); };
     this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint);
     this.oob = el('div', 'oob');
@@ -317,7 +317,7 @@ export class UI {
   }
   showResult() {
     const r = this.w.result, w = this.w;
-    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time' }[r.outcome] || 'After action';
+    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time' }[r.outcome] || 'After action';
     this.setSpeed(0); this.inspect = null; this.renderCard();
     const camp = this.actions.inCampaign && this.actions.inCampaign(), notes = camp ? this.actions.finish(r) : null;
     const men = r.men;

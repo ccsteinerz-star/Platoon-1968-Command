@@ -56,6 +56,24 @@
     0.3,
     0.7
    ]
+  },
+  "nva_column": {
+   "squadsPerStrength": 3,
+   "squad": [
+    "nva_ldr",
+    "nva_mg",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle"
+   ],
+   "expMix": [
+    0.15,
+    0.5,
+    0.35
+   ]
   }
  }
 }
