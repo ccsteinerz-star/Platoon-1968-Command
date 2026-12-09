@@ -8,7 +8,14 @@ export class Campaign {
   static from(json) { try { const d = JSON.parse(json); return d && d.people ? new Campaign(d) : null; } catch { return null; } }
   toJSON() { return JSON.stringify(this.d); }
   get people() { return this.d.people; }
-  missionId(pack) { const seq = pack.campaign.sequence; return seq[this.d.index % seq.length]; }
+  // The next mission is stored by id, so adding or reordering missions in the pack never sends a saved campaign to the wrong one.
+  // Old saves only had a number: it is read once against the pack's `legacySequence` (the order at that time).
+  missionId(pack) {
+    const seq = pack.campaign.sequence;
+    if (!this.d.next) { const old = pack.campaign.legacySequence || seq; this.d.next = old[(this.d.index || 0) % old.length]; }
+    if (!seq.includes(this.d.next)) this.d.next = seq[0];
+    return this.d.next;
+  }
   rosterView() { return { people: this.d.people }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
@@ -31,7 +38,8 @@ export class Campaign {
       if (i === 0 && (p.contact >= rules.greenToSeasoned.minContactMissions || p.kills >= rules.greenToSeasoned.orKills) && summary.contact) { p.exp = 'seasoned'; notes.push(`${m.rank} ${m.name} is no longer green.`); }
       else if (i === 1 && (p.contact >= rules.seasonedToVeteran.minContactMissions || p.kills >= rules.seasonedToVeteran.orKills) && summary.contact) { p.exp = 'veteran'; notes.push(`${m.rank} ${m.name} has become a veteran.`); }
     }
-    this.d.done++; this.d.index++;
+    const seq = pack.campaign.sequence, cur = this.missionId(pack);
+    this.d.done++; this.d.index++; this.d.next = seq[(seq.indexOf(cur) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;
   }

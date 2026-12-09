@@ -22,5 +22,12 @@
  "replacement": {
   "exp": "green",
   "arriveAfterKIA": true
- }
+ },
+ "legacySequence": [
+  "patrol_contact",
+  "sniper_patrol",
+  "mine_trail",
+  "bunker_complex",
+  "hot_lz"
+ ]
 }

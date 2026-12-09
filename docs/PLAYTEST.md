@@ -1,0 +1,31 @@
+# Play-test checklist
+
+Open the game: `npm start` (or `npm run ambush`), or open `index.html` in a browser. Jump to any mission with `index.html?mission=<id>` (ids: patrol_contact, sniper_patrol, ambush_set, mine_trail, bunker_complex, hot_lz). Press **F8** any time to copy debug info for a bug report (see `docs/BUGS.md`).
+
+Headless browser screenshot checks are listed per feature below. Anything marked "not screenshot-checked" has only been tested by the headless simulation, so look at it first.
+
+## Basics (every mission)
+- Click a squad, pick an order (Move, Hold, Assault...), click the map. Watch the order arrive after a delay.
+- Press Space to pause; give orders while paused.
+- Open the radio (R) and call a mortar on a spot, then smoke.
+- Click a wounded man to inspect him.
+
+## Patrol into contact
+- Walk the column along the trail. When contact comes, hold the lead squad, send the weapons squad to suppress, flank with another squad.
+
+## Sniper, mined trail, bunker complex, hot LZ
+- Sniper: find where the shots come from; try Overwatch plus a flank.
+- Mined trail: turn on Point man for the lead squad; see if he spots mines.
+- Bunker complex: call mortars or the gunship on it before assaulting.
+- Hot LZ: get men off the open ground, then call the medevac.
+
+## Ambush (new in v0.6)
+- Select each squad and Move it to the side of the orange KILL ZONE, about 10 m off the trail. Keep the Lieutenant and radio operator behind the line.
+- Set the machine gun squad (weapons) to "Hold fire" and the rifle squads to "On signal".
+- Wait. About 3 to 4 minutes in a radio message gives the column's bearing.
+- When the main body is in the zone, set the weapons squad to "Weapons free". The others should join in at once.
+- Also try: standing on the trail (should get spotted), moving far away (the column should walk past: "Column slipped past").
+
+## Bug reports and campaign (new in v0.6.1)
+- Press F8 in a mission: a message says the info was copied; paste it somewhere to check. The mission and seed show next to the clock.
+- Campaign: start a New campaign, finish a mission, close the tab, reopen and Continue. You should be on the next mission, not a repeat.

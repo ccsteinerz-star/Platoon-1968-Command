@@ -333,7 +333,7 @@
      "pointGap": 25,
      "squadGap": 30,
      "spacing": 5,
-     "marchDetect": 0.3,
+     "marchDetect": 0.2,
      "shock": [
       2,
       6

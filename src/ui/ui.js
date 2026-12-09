@@ -191,6 +191,7 @@ export class UI {
       if (k === ' ') { e.preventDefault(); this.setSpeed(this.speed === 0 ? (this.lastSpeed || 1) : 0); }
       else if (k === '1') this.setSpeed(1); else if (k === '2') this.setSpeed(2); else if (k === '3' || k === '4') this.setSpeed(4);
       else if (k === 'escape') { this.targeting = null; this.supportCmd = null; this.updateHint(); }
+      else if (k === 'f8') { e.preventDefault(); this.copyDebug(); }
       else if (k === 'u') this.toggleSound();
       else if (k === 'g') this.toggleFog();
       else if (k === 'r') { this.radioOpen = !this.radioOpen; this.radioSig = ''; this.renderRadio(); }
@@ -238,6 +239,9 @@ export class UI {
   update() {
     const w = this.w;
     const t = Math.floor(w.time); this.clock.textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    this.clock.title = `${w.missionId}, seed ${w.seed} (F8 copies debug info)`;
+    if (!this.seedTag) { this.seedTag = el('span', 'seedtag'); this.seedTag.style.cssText = 'margin-left:8px;opacity:.6;font-size:11px'; this.clock.after(this.seedTag); }
+    this.seedTag.textContent = `${w.missionId} #${w.seed}`;
     // log
     while (this.shown < w.events.length) {
       const ev = w.events[this.shown++];
@@ -286,6 +290,19 @@ export class UI {
     const bx = this.modal.querySelector('.btns');
     for (const [label, fn] of buttons) { const b = el('button', 'btn big', label); b.onclick = () => { this.modal.classList.add('hidden'); fn(); }; bx.appendChild(b); }
     this.modal.classList.remove('hidden');
+  }
+  // F8: mission id, seed, time and the last ~30 log lines, on the clipboard (and in the console) so a bug can be pasted to Claude
+  debugInfo() {
+    const w = this.w, t = Math.floor(w.time);
+    const lines = w.events.slice(-30).map((e) => `${Math.floor(e.t / 60)}:${String(Math.floor(e.t % 60)).padStart(2, '0')} [${e.kind}] ${e.text}`);
+    return [`Platoon Command debug info`, `mission: ${w.missionId}`, `seed: ${w.seed}`, `time: T+${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} (${w.time.toFixed(1)} s)`, `ambush: ${w.ambush.mode}${w.ambush.why ? ' (' + w.ambush.why + ')' : ''}`, `result: ${w.result ? w.result.outcome : 'running'}`, `url: ${globalThis.location ? location.pathname.split('/').pop() : ''}?mission=${w.missionId}&seed=${w.seed}`, `--- last log lines ---`, ...lines].join('\n');
+  }
+  copyDebug() {
+    const txt = this.debugInfo();
+    console.log(txt);
+    const done = (ok) => this.w.say(ok ? 'Debug info copied to the clipboard. Paste it into your bug report.' : 'Could not reach the clipboard. The debug info is in the browser console (F12).', 'sys');
+    const fallback = () => { try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); done(ok); } catch { done(false); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), fallback); else fallback();
   }
   showMenu(pack, saved, actions) {
     const s = pack.meta.setting, btns = [['New campaign', () => actions.newCampaign()]];
