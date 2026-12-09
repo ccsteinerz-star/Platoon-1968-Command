@@ -11,9 +11,10 @@ import { SupportNet } from './support.js';
 export const DT = 0.05;
 
 export class World {
-  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null }) {
+  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null }) {
     this.roster = roster; this.pack = pack; this.seed = seed; this.rng = makeRng(seed);
-    this.mission = pack.missions[missionId]; this.missionId = missionId;
+    this.task = task; // the company commander's tasking: same map and enemy, different words (title, brief, goal, labels)
+    this.mission = task ? { ...pack.missions[missionId], ...task.override } : pack.missions[missionId]; this.missionId = missionId;
     this.time = 0; this.tick = 0; this.units = [];
     this.events = []; this.tracers = []; this.booms = [];
     this.queue = []; this.pendingOrders = [];
@@ -392,7 +393,7 @@ export class World {
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
     const cp = this.checkpoint;
-    if (cp && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.finish('no_contact', 'The patrol reached its checkpoint without contact.');
+    if (cp && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.finish('no_contact', this.mission.arriveText || 'The patrol reached its checkpoint without contact.');
   }
 
   finish(outcome, text) {

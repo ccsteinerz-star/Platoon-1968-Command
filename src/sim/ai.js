@@ -248,6 +248,11 @@ export function driveEnemy(w, el, dt) {
   if (A.mode === 'engaged') {
     for (const u of act) {
       u.holdFire = false;
+      const adv = w.mission.enemy.ambush.advance; // an attacking force closes on our men until it can see someone, then fights from where it is
+      if (adv && !(u.target && u.target.vis && w.time - u.target.k.seenT < 3)) {
+        let near = null, nd = 1e9; for (const f of w.usUnits) if (isActive(f)) { const d = Math.hypot(f.x - u.x, f.y - u.y); if (d < nd) { nd = d; near = f; } }
+        if (near && nd > adv) { go(u, near.x, near.y, 'normal', { post: 'crouch', tol: 2 }); continue; }
+      }
       if (w.column && u.breaks) { enemyBreak(w, el, u); continue; }
       if (w.column) { enemyCover(w, u); continue; }
       // pressed units in the open crawl to nearest trunk; otherwise hold

@@ -3,6 +3,7 @@ import { isActive } from '../sim/units.js';
 import { EL_COLORS } from '../render/draw.js';
 import { leaderOf } from '../sim/ai.js';
 import { lzScore } from '../sim/support.js';
+import { dateOf, areaMood } from '../sim/company.js';
 
 const CMDS = [
   { id: 'move', label: 'Move', key: 'm', pt: true },
@@ -312,6 +313,20 @@ export class UI {
       <p>You are the Lieutenant of a rifle platoon in a company of the 1st Cavalry Division (Airmobile). A <b>campaign</b> runs a chain of missions with the same men: experience, wounds and losses carry over, the dead are replaced by green troops and the evacuated sit the next one out. A <b>single mission</b> is a one-off.</p>
       ${saved ? `<p class="sub">Saved campaign: ${saved.d.done} mission${saved.d.done === 1 ? '' : 's'} complete.</p>` : ''}`, btns);
   }
+  // The firebase between missions: the day, the platoon's state, and the company commander's tasking.
+  showFirebase(pack, campaign, actions) {
+    const C = pack.company, co = C.commander, t = campaign.task(pack), d = campaign.d;
+    const people = Object.values(campaign.people), n = (st) => people.filter((p) => p.status === st).length;
+    const last = d.log.length ? d.log[d.log.length - 1] : null;
+    const notes = last ? last.notes.slice(0, 6).map((x) => `<li>${x}</li>`).join('') : '';
+    this.showModal(`<h2>${C.firebase.name}</h2>
+      <p class="sub">${dateOf(pack, d.day)} · day ${d.day + 1} of the tour · the area is ${areaMood(d.intensity ?? C.intensity.start)}</p>
+      ${people.length ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${n('kia') ? `, replacements coming for <b>${n('kia')}</b> killed` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
+      ${notes ? `<p class="sub">Since the last mission:</p><ul>${notes}</ul>` : ''}
+      <p class="sub">${co.rank} ${co.name} (${co.callsign}) calls you to the command post:</p>
+      <p><i>&ldquo;${t.order}&rdquo;</i></p>${t.weak ? '<p class="sub">The platoon is understrength, so the company commander has given you a lighter task.</p>' : ''}
+      <p><b>Tasking:</b> ${t.title}</p>`, [['Accept the tasking', () => actions.begin()], ['Menu', () => actions.menu()]]);
+  }
   showMissionPicker(pack, actions) {
     const ids = Object.keys(pack.missions);
     this.showModal(`<h2>Single mission</h2>${ids.map((id) => `<p><b>${pack.missions[id].title}</b><br><span class="sub">${pack.missions[id].goal}</span></p>`).join('')}`,
@@ -364,6 +379,6 @@ export class UI {
       ${notes ? `<h3>Campaign</h3>${notes.length ? `<ul class="rl">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : '<p class="sub">No changes to the roster.</p>'}` : ''}
       <h3>By squad</h3><table class="aar">${Object.entries(sq).map(([n, s]) => `<tr><td>${n}</td><td>${s.n} men · ${s.kia} KIA · ${s.wia} WIA · ${s.kills} kills</td></tr>`).join('')}</table>
       <h3>Kills</h3>${list(killers.slice(0, 6), (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}</span> ${m.kills} kill${m.kills > 1 ? 's' : ''} <i>(${m.shots} rounds, ${m.hits} hits)</i></li>`)}`,
-      camp ? [['Next mission', () => this.actions.next()], ['Menu', () => this.actions.menu()]] : [['New patrol', () => this.actions.restart(false)], ['Same ground again', () => this.actions.restart(true)], ['Menu', () => this.actions.menu()]]);
+      camp ? [['Back to the firebase', () => this.actions.next()], ['Menu', () => this.actions.menu()]] : [['New patrol', () => this.actions.restart(false)], ['Same ground again', () => this.actions.restart(true)], ['Menu', () => this.actions.menu()]]);
   }
 }

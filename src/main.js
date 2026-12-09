@@ -21,24 +21,26 @@ const store = {
 
 function newWorld(sameSeed) {
   if (!sameSeed) seed = (Math.random() * 1e9) | 0;
-  world = new World({ pack, seed, missionId, roster: mode === 'campaign' ? campaign.rosterView() : null });
+  world = new World({ pack, seed, missionId, roster: mode === 'campaign' ? campaign.rosterView() : null, task: mode === 'campaign' ? campaign.task(pack) : null });
   mapCv = prerenderMap(world);
   const lt = world.lt; cam.x = lt.x; cam.y = lt.y; cam.zoom = 4;
   ui.shown = 0; ui.log.innerHTML = ''; ui.shownResult = false; ui.sel = null; ui.inspect = null; ui.renderCard(); ui.chips = {}; ui.oob.innerHTML = '';
 }
-const begin = () => { newWorld(false); ui.showBriefing(pack, pack.missions[missionId], mode === 'campaign' ? campaign : null); ui.setSpeed(0); };
+const firebase = () => { if (pack.company) ui.showFirebase(pack, campaign, actions); else begin(); };
+const begin = () => { newWorld(false); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); };
 const actions = {
-  restart: (same) => { newWorld(same); ui.showBriefing(pack, pack.missions[missionId], mode === 'campaign' ? campaign : null); ui.setSpeed(0); },
+  restart: (same) => { newWorld(same); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); },
   menu: () => ui.showMenu(pack, store.load(), actions),
-  newCampaign: () => { campaign = Campaign.fresh(); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); begin(); },
-  continueCampaign: (c) => { campaign = c; mode = 'campaign'; missionId = campaign.missionId(pack); begin(); },
+  newCampaign: () => { campaign = Campaign.fresh((Math.random() * 1e6 | 0) + 1); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
+  continueCampaign: (c) => { campaign = c; mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
+  begin: () => begin(),
   single: (id) => { mode = 'single'; campaign = null; missionId = id; begin(); },
   // called once when a campaign mission ends: fold the result into the roster
   finish: (result) => {
     if (mode !== 'campaign' || result.campaignNotes) return result.campaignNotes || null;
     result.campaignNotes = campaign.apply(pack, result, pack.missions[missionId].title); store.save(); return result.campaignNotes;
   },
-  next: () => { missionId = campaign.missionId(pack); begin(); },
+  next: () => { missionId = campaign.missionId(pack); store.save(); firebase(); },
   inCampaign: () => mode === 'campaign',
   resetCampaign: () => { store.clear(); actions.menu(); },
 };

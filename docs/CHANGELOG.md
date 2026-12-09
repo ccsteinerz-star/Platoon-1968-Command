@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v0.7.0 - 2026-12-09 - firebase loop and company commander tasking
+- New data file `company.json`: the firebase, Captain Hollis (Blackjack Six), seven task types (patrol, cache check, ambush, sniper, bunkers, air assault, perimeter defence), area intensity rules and debrief lines.
+- Campaign mode now starts each day at the firebase screen with the CO's tasking; tasks come from a seeded draw steered by area intensity, never the same twice running, light tasks only when the platoon is understrength. Day counter and real calendar dates (starts 24 Jan 1968).
+- New mission `firebase_attack` (enemy force closes on the perimeter). `ambush.advance` makes any enemy ring advance.
+- Cache check uses its own checkpoint label and arrival text. Tests: `tests/firebase.mjs`.
+- Test: play 3 or 4 campaign days; see PLAYTEST.md "Firebase and tasking".
+
 ## v0.6.1 - 2026-12-09 - housekeeping, launchers, bug-report tools
 - `main` now holds everything (branch merged, work goes straight to `main` from here).
 - Saved campaigns now store the next mission by id, so adding or reordering missions never sends a save to the wrong mission. Old saves are converted once. (`tests/campaign.mjs`)

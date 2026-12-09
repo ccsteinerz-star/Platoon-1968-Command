@@ -26,6 +26,13 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - When the main body is in the zone, set the weapons squad to "Weapons free". The others should join in at once.
 - Also try: standing on the trail (should get spotted), moving far away (the column should walk past: "Column slipped past").
 
+## Firebase and tasking (new in v0.7)
+- Menu > New campaign. You should see the firebase screen: date, platoon state, the Captain's radio order and a tasking title. Press "Accept the tasking".
+- Play or quickly finish the mission, then "Back to the firebase". The next day should show a debrief line, a new date and (usually) a different task. Casualties should show as men in the aid station or replacements.
+- Try several days: you should see the cache check (checkpoint says CACHE), ambush, sniper, bunker, LZ and "Firebase under attack" tasks come up, and quieter days after quiet missions.
+- Firebase under attack: a small enemy force advances on your bunched men from all sides. Get men to cover and call mortars. Its balance is untested by hand (hard in simulation: about 8 KIA with a passive bot).
+- Screenshot-checked: the firebase screen and the briefing after it. Not screenshot-checked: the later days.
+
 ## Bug reports and campaign (new in v0.6.1)
 - Press F8 in a mission: a message says the info was copied; paste it somewhere to check. The mission and seed show next to the clock.
 - Campaign: start a New campaign, finish a mission, close the tab, reopen and Continue. You should be on the next mission, not a repeat.

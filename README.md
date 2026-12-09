@@ -3,7 +3,7 @@
 Real-time-with-pause platoon command sim. You are the Lieutenant; you command through your NCOs.
 First scenario: Vietnam, a fictional company of the 1st Cavalry Division (Airmobile), Quang Tri / Thua Thien foothills near Camp Evans, Jan 1968 (Operation Jeb Stuart).
 
-Status: v0.6. Six missions (patrol into contact, sniper, your own ambush, mined trail, bunker complex, hot LZ), a persistent-platoon campaign, radio with mortars/artillery/gunship/air strike/medevac, tactical orders, fog of war and synthesized sound. See `docs/ROADMAP.md`.
+Status: v0.7. Campaign days at a firebase with company commander tasking. Seven missions (patrol into contact, sniper, your own ambush, mined trail, bunker complex, hot LZ, firebase attack), a persistent-platoon campaign, radio with mortars/artillery/gunship/air strike/medevac, tactical orders, fog of war and synthesized sound. See `docs/ROADMAP.md`.
 
 ## Run
 - Easiest: `npm start` (or `node tools/play.mjs`) rebuilds, starts a tiny local server and opens the game. `npm run ambush` (or `node tools/play.mjs ambush_set`) jumps straight to the ambush briefing.

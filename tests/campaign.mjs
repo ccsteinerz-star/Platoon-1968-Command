@@ -1,7 +1,8 @@
 // Saved campaigns must keep pointing at the right mission when the mission list changes.
 import { loadPack } from './loadpack.mjs';
 import { Campaign } from '../src/sim/campaign.js';
-const pack = loadPack(); let fails = 0;
+const full = loadPack(); let fails = 0;
+const pack = { ...full, company: null }; // these checks are about the plain mission sequence; tasking is tested in firebase.mjs
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const fake = { men: [], contact: false, usKIA: 0, usDown: 0, enemyKIA: 0 };
 // a v0.5 save: only a number, 2 missions done, so mission 3 of the OLD list (mine_trail) is next

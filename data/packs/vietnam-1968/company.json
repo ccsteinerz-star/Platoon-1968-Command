@@ -1,0 +1,103 @@
+{
+ "_note": "The firebase and the company commander. Each campaign day the CO hands the platoon a task. A task = a mission (map and enemy from missions.json) plus the words around it. `pref` is the area intensity (0 quiet .. 1 hot) where the task is most likely. `light` tasks are the only ones given when the platoon is understrength.",
+ "firebase": {
+  "name": "Firebase Ripcord Two",
+  "note": "fictional"
+ },
+ "commander": {
+  "rank": "Captain",
+  "name": "Hollis",
+  "callsign": "Blackjack Six",
+  "platoonCallsign": "Blackjack Two-Six"
+ },
+ "intensity": {
+  "start": 0.35,
+  "min": 0.1,
+  "max": 0.9,
+  "contact": 0.08,
+  "heavy": 0.06,
+  "quiet": -0.06
+ },
+ "understrengthBelow": 0.65,
+ "tasks": [
+  {
+   "id": "patrol",
+   "mission": "patrol_contact",
+   "pref": 0.35,
+   "weight": 1.0,
+   "light": true,
+   "title": "Reconnaissance patrol",
+   "order": "{callsign}, this is {co}. Battalion wants eyes on the trail north of the firebase. Walk it to the checkpoint and report what you find. Expect nothing, plan for something. Over.",
+   "brief": "The company commander wants the trail north of the firebase checked for movement. Walk the platoon to the checkpoint and stay alive. Nothing says the trail is empty.",
+   "goal": "Reach the checkpoint, or beat whatever is waiting on the way."
+  },
+  {
+   "id": "cache",
+   "mission": "mine_trail",
+   "pref": 0.4,
+   "weight": 1.0,
+   "light": true,
+   "title": "Check the air-recon cache",
+   "order": "{callsign}, this is {co}. An air observer saw what looks like a rice cache off an old trail, marked on your map. Go and check it. The trail is old and the engineers say it may be wired. Use a point man. Over.",
+   "brief": "An air observer spotted what looks like an enemy cache beside an old trail that has been used for months. Engineers say it is wired with mines and booby traps, and the far end may be covered. Reach the cache and search it.",
+   "goal": "Reach the cache without losing men to mines, or beat what covers it.",
+   "checkpointLabel": "CACHE",
+   "arriveText": "The patrol reaches the cache: sacks of rice, a few crates, and fresh boot prints. Someone was here not long ago. Report it and bring it back."
+  },
+  {
+   "id": "ambush",
+   "mission": "ambush_set",
+   "pref": 0.5,
+   "weight": 1.0,
+   "title": "Ambush the trail",
+   "order": "{callsign}, this is {co}. A Kit Carson scout says a column uses the trail west of here at this time of day. Set an ambush on it and hit them when they are in the zone. Break contact before they can react in force. Over.",
+   "brief": "A scout reports an enemy column on this trail today. Set an ambush: squads in cover beside the marked kill zone, fire discipline on signal, machine guns to open.",
+   "goal": "Destroy or break the column in the kill zone."
+  },
+  {
+   "id": "sniper",
+   "mission": "sniper_patrol",
+   "pref": 0.45,
+   "weight": 0.8,
+   "title": "Clear the sniper",
+   "order": "{callsign}, this is {co}. Resupply convoys keep losing men on the ridge trail to a single shooter. Walk it, find him and kill him, or at least run him off. Over.",
+   "brief": "A scoped rifle has been killing men on this trail. You will not see him. Find where the shots come from and decide whether to push on, flank or call in fire.",
+   "goal": "Reach the checkpoint, or find and kill the snipers."
+  },
+  {
+   "id": "bunkers",
+   "mission": "bunker_complex",
+   "pref": 0.65,
+   "weight": 0.8,
+   "title": "Find and clear the bunkers",
+   "order": "{callsign}, this is {co}. Aerial recon marked a dug-in position in the draw east of the trail. Find it and clear it. Use your fire support, do not walk into it blind. Over.",
+   "brief": "Aerial recon spotted a dug-in position: bunkers and spider holes, probably an NVA company element. Occupants hold fire until you are close.",
+   "goal": "Clear the bunker complex."
+  },
+  {
+   "id": "lzsecure",
+   "mission": "hot_lz",
+   "pref": 0.75,
+   "weight": 0.6,
+   "title": "Air assault to relieve a unit",
+   "order": "{callsign}, this is {co}. Another platoon is pinned a few klicks out. Lift is inbound in ten minutes. You go in on their LZ, secure it and take the fight to the treeline. Over.",
+   "brief": "The platoon is air-assaulted into a clearing and the treeline is shooting. Get your men off the open ground, find the fire, win the fight.",
+   "goal": "Win the fight for the landing zone."
+  },
+  {
+   "id": "perimeter",
+   "mission": "firebase_attack",
+   "pref": 0.85,
+   "weight": 0.7,
+   "title": "Firebase under attack",
+   "order": "{callsign}, this is {co}. Sappers and infantry are probing the wire. Get your men on the line and hold the firebase. Mortars and the guns are yours. Over.",
+   "brief": "The enemy is attacking the firebase perimeter. Your platoon holds a sector. Fire support, the gunship and medevac are on the net.",
+   "goal": "Hold the perimeter."
+  }
+ ],
+ "debrief": {
+  "good": "{callsign}, this is {co}. Good work. I'll pass it up to battalion.",
+  "bad": "{callsign}, this is {co}. That cost us more than it should have. Get your people sorted out and be ready for the next one.",
+  "none": "{callsign}, this is {co}. Nothing found, but nothing lost either. Good enough for today."
+ }
+}

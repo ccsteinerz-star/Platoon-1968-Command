@@ -356,5 +356,67 @@
   "brief": "Recon has an NVA column walking this trail toward you. Set an ambush. Put your squads in cover on the side of the marked kill zone, tell them to hold fire, and open up when the column is inside it. Put the machine guns where they cover the length of the zone. The column will not wait politely: if its point man spots one of your men, the ambush is blown. Prone men in foliage are hard to see; men standing on the trail are not.",
   "startMessage": "2nd Platoon has reached the ambush site. Recon says the column is on its way. Get set.",
   "goal": "Destroy or break the column in the kill zone."
+ },
+ "firebase_attack": {
+  "name": "Patrol into contact",
+  "map": {
+   "size": 420,
+   "cell": 2,
+   "lz": true
+  },
+  "trail": {
+   "width": 3,
+   "wobble": 28
+  },
+  "start": {
+   "distToKillZone": 150,
+   "type": "lz"
+  },
+  "friendly": {
+   "fill": 0.9,
+   "expMix": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "enemy": {
+   "force": "nva_ambush",
+   "strength": 0.5,
+   "ambush": {
+    "killZoneLen": 40,
+    "offset": [
+     8,
+     16
+    ],
+    "triggerRange": 1,
+    "duration": [
+     80,
+     130
+    ],
+    "withdrawCasualtyFrac": 0.45,
+    "ring": [
+     60,
+     95
+    ],
+    "advance": 35
+   },
+   "placement": "ring"
+  },
+  "end": {
+   "afterClearSeconds": 20
+  },
+  "support": [
+   "mortar_81",
+   "arty_105",
+   "gunship",
+   "airstrike",
+   "medevac",
+   "smoke"
+  ],
+  "title": "Firebase under attack",
+  "brief": "The enemy is attacking the firebase perimeter. Your platoon holds a sector. Fire support, the gunship and medevac are on the net.",
+  "startMessage": "Incoming! The perimeter is under attack.",
+  "goal": "Hold the perimeter."
  }
 }
