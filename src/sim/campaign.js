@@ -4,8 +4,9 @@ import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver,
 import { hasPersonality, profileFor } from './personality.js';
 import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
-import { addTrust, addStanding, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
-import { hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
+import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
+import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
+import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
@@ -26,6 +27,10 @@ export class Campaign {
     const m = makeLt(pack, this.d.seed, spec);
     this.d.people['hq:plt_ldr:1'] = m.person; this.d.meters = m.meters; this.d.lt = m.lt;
     if (hasTour(pack)) assignDeros(pack, this.d.seed, 'hq:plt_ldr:1', m.person, this.d.cal, 'lt');
+    if (pack.locations) { // a new game starts at the rear base: arrival, in-processing, assignment, then the company moves forward
+      const r = makeRng(((this.d.seed * 43 + 5) >>> 0) || 1), A = pack.locations.arrivalDays;
+      this.d.loc = 'rear'; this.d.arrival = true; this.d.rearUntil = this.d.cal + r.int(A[0], A[1]);
+    }
     return m.person;
   }
   static fresh(seed = 1) { const c = new Campaign(null); c.d.seed = seed; return c; }
@@ -104,6 +109,48 @@ export class Campaign {
     if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
     return lines;
   }
+  // ---- locations: rear base and firebase (locations.json), arrival, R&R, which squads go out
+  loc(pack) { return locOf(pack, this.d); }
+  places(pack) { return placesFor(pack, this.d); }
+  locName(pack) { const L = pack.locations && pack.locations[this.loc(pack)]; return L ? L.name : pack.company.firebase.name; }
+  arrivalSteps(pack) { return this.d.arrival ? pack.base.arrival.steps : []; }
+  // effects of an arrival or scene choice: { trust, standing, stress } (stress goes to the Lieutenant)
+  sceneEffects(pack, e) {
+    if (!e) return; if (e.trust) addTrust(pack, this.d, e.trust); if (e.standing) addStanding(pack, this.d, e.standing);
+    if (e.stress) { const lt = Object.values(this.d.people).find((p) => p.lt); if (lt) addStress(pack, lt, e.stress); }
+  }
+  endArrival() { this.d.arrival = false; }
+  moveForward(pack, notes) {
+    const L = pack.locations, r = makeRng(((this.d.seed * 47 + this.d.cal * 13) >>> 0) || 1);
+    this.d.loc = 'firebase'; this.d.arrival = false; this.d.coForward = r.chance(L.forwardChance); this.d.pending = true; this.d.lastTaskCal = undefined;
+    notes.push(`The company is ordered to ${L.firebase.name}. The platoon lifts forward by helicopter. ${this.d.coForward ? 'The captain comes with the company and sets up the CP.' : 'The captain stays at battalion: tasking will come to you by radio.'}`);
+  }
+  canRR(pack) { const R = pack.base && pack.base.rr; return !!R && this.loc(pack) === 'firebase' && !this.d.rrTaken && this.d.cal >= R.from && !this.d.over && !this.d.rear; }
+  // R&R: the Lieutenant goes back through the rear base and away for a few days. The platoon sergeant runs the platoon.
+  takeRR(pack) {
+    if (!this.canRR(pack)) return null;
+    const R = pack.base.rr, dest = pack.base.rrPlaces[makeRng(((this.d.seed * 59 + this.d.cal) >>> 0) || 1).int(0, pack.base.rrPlaces.length - 1)], notes = [`You go through R&R processing at ${pack.locations.rear.name} and fly to ${dest}.`];
+    this.d.rrTaken = true; this.d.pending = false; this.d.lastTaskCal = this.d.cal + R.days; this.d.coForward = this.d.coForward;
+    const lt = Object.values(this.d.people).find((p) => p.lt); if (lt) addStress(pack, lt, R.stress);
+    const men = Object.entries(this.d.people).filter(([, p]) => p.status === 'active' && !p.lt).map(([k]) => k);
+    if (hasGarrison(pack)) notes.push(...garrisonCheck(pack, this.d, men, R.days, false));
+    stressRecover(pack, this.d.people, R.days, true);
+    if (hasTour(pack)) this.advanceCalendar(pack, R.days, notes); else this.d.cal += R.days;
+    if (hasSupply(pack)) this.supplyStep(pack, R.days, notes);
+    notes.push(`You are back at ${pack.locations.firebase.name}.`);
+    this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d); this.d.dayNotes = notes; return notes;
+  }
+  // squads: which elements of the platoon exist and how many men each has (for the picker)
+  squadList(pack) {
+    return pack.oob.platoon.elements.filter((e) => e.kind !== 'hq').map((e) => ({ id: e.id, name: e.name, men: Object.entries(this.d.people).filter(([k, p]) => k.startsWith(e.id + ':') && p.status === 'active').length }));
+  }
+  garrison(pack, out) { return hasGarrison(pack) ? garrisonRule(pack, this.d.people, out) : { stay: [], minMen: 0, ok: true }; }
+  setSquads(pack, ids) { this.d.squads = ids && ids.length ? ids.slice() : null; }
+  squadsOut(pack) {
+    const t = hasCompany(pack) ? this.task(pack) : null; if (!hasGarrison(pack) || !t || t.fullPlatoon || this.loc(pack) !== 'firebase') return null;
+    return this.d.squads || null;
+  }
+
   // ---- the base day (base.json days/places)
   dayOn(pack) { return hasDays(pack) && hasCompany(pack); }
   day(pack) { const s = ensureDay(pack, this.d); return s ? { cal: s.cal, left: blocksLeft(pack, this.d), block: blockName(pack, this.d), open: taskOpen(pack, this.d), canGoOut: canGoOut(pack, this.d), did: s.did, flags: s.flags, went: !!s.went } : null; }
@@ -113,10 +160,11 @@ export class Campaign {
   endDay(pack) {
     if (!this.dayOn(pack)) return [];
     const notes = [], s = ensureDay(pack, this.d), D = pack.base.days;
-    if (this.d.pending) { addStanding(pack, this.d, D.ignoredStanding); notes.push('Company wanted to know why the platoon did not go out. Battalion heard about it.'); }
+    if (this.d.pending && this.loc(pack) === 'firebase') { addStanding(pack, this.d, D.ignoredStanding); notes.push('Company wanted to know why the platoon did not go out. Battalion heard about it.'); }
     if (pack.base) stressRecover(pack, this.d.people, 1, false);
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
+    if (this.loc(pack) === 'rear' && !this.d.rear && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) this.moveForward(pack, notes);
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; return notes;
   }
@@ -178,6 +226,10 @@ export class Campaign {
     if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);
     if (hasSupply(pack) && tk) this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerMission : 1, notes);
     if (tk) spendMission(pack, this.d);
+    if (tk && this.d.squads && hasGarrison(pack)) { // the men left behind held the firebase while the patrol was out
+      const stay = garrisonRule(pack, this.d.people, this.d.squads).stay; const gn = garrisonCheck(pack, this.d, stay.slice(), 1, !!(this.d.flags && this.d.flags.perimeter && this.d.flags.perimeter.v === 'tight' && this.d.cal - this.d.flags.perimeter.cal <= 2)); notes.push(...gn);
+    }
+    if (tk) this.d.squads = null;
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;

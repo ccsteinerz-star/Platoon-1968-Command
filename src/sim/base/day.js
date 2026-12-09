@@ -7,6 +7,9 @@ import { dateOf } from '../company.js';
 
 export const hasDays = (pack) => !!(pack.base && pack.base.days);
 const clamp = (x) => Math.max(0, Math.min(100, x));
+// where the platoon is: 'rear' (battalion base camp) or 'firebase'. Packs without locations (and old saves) are always at the firebase.
+export const locOf = (pack, d) => (pack.locations && d.loc) || 'firebase';
+export const placesFor = (pack, d) => { const L = pack.locations && pack.locations[locOf(pack, d)]; return L ? L.places.map((id) => pack.base.places.find((p) => p.id === id)).filter(Boolean) : pack.base.places; };
 
 // Make sure d.dayState describes today (d.cal). A new day may open a tasking; one that is open stays open until it is done.
 export function ensureDay(pack, d) {
@@ -14,7 +17,7 @@ export function ensureDay(pack, d) {
   const D = pack.base.days;
   if (!d.dayState || d.dayState.cal !== d.cal) {
     d.dayState = { cal: d.cal, used: 0, did: {}, flags: {} };
-    if (!d.pending) {
+    if (!d.pending && locOf(pack, d) === 'firebase') {
       const rng = makeRng(((d.seed * 131 + d.cal * 7907) >>> 0) || 1), inten = d.intensity ?? (pack.company ? pack.company.intensity.start : 0.4);
       if (d.lastTaskCal === undefined || d.cal - d.lastTaskCal >= D.maxGap || rng.chance(D.taskChance + D.taskIntensity * inten)) d.pending = true;
     }
@@ -23,8 +26,8 @@ export function ensureDay(pack, d) {
 }
 export const blocksLeft = (pack, d) => { const s = ensureDay(pack, d); return s ? Math.max(0, pack.base.days.blocks - s.used) : 0; };
 export const blockName = (pack, d) => { const s = ensureDay(pack, d), n = pack.base.days.blockNames; return s && s.used < n.length ? n[s.used] : 'Night'; };
-export const taskOpen = (pack, d) => (hasDays(pack) ? (ensureDay(pack, d), !!d.pending) : true);
-export const canGoOut = (pack, d) => !hasDays(pack) || (taskOpen(pack, d) && blocksLeft(pack, d) >= pack.base.days.missionBlocks);
+export const taskOpen = (pack, d) => (hasDays(pack) ? (ensureDay(pack, d), !!d.pending && locOf(pack, d) === 'firebase') : true);
+export const canGoOut = (pack, d) => !hasDays(pack) || (taskOpen(pack, d) && blocksLeft(pack, d) >= pack.base.days.missionBlocks && locOf(pack, d) === 'firebase');
 // a mission was flown: it uses its blocks and closes the open tasking
 export function spendMission(pack, d) {
   if (!hasDays(pack)) return;
@@ -56,6 +59,7 @@ export const choiceState = (pack, d, ch, placeId) => {
 // Do one place choice. Returns { ok, text } (text is the line the player reads). Nothing is spent on a refusal.
 export function visitPlace(pack, d, placeId, choiceId, arg) {
   const s = ensureDay(pack, d), pl = placeById(pack, placeId), ch = pl && pl.choices.find((c) => c.id === choiceId);
+  if (pl && !placesFor(pack, d).some((x) => x.id === placeId)) return { ok: false, text: 'You are not there.' };
   if (!ch || ch.info) return { ok: false, text: 'Nothing to do there.' };
   const st = choiceState(pack, d, ch, placeId);
   if (st === 'done') return { ok: false, text: 'You have already done that today.' };
@@ -66,9 +70,15 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   if (E.trust) addTrust(pack, d, E.trust);
   if (E.standing) addStanding(pack, d, E.standing);
   for (const p of who) { if (E.stress) addStress(pack, p, E.stress); if (E.morale && pack.rear) addMorale(pack, p, E.morale); }
-  if (ch.flag) s.flags[ch.flag[0]] = ch.flag[1];
+  if (ch.flag) { s.flags[ch.flag[0]] = ch.flag[1]; (d.flags = d.flags || {})[ch.flag[0]] = { v: ch.flag[1], cal: d.cal }; }
   const squad = (pack.base.days.squadNames || {})[arg] || '';
-  return { ok: true, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) };
+  let extra = '';
+  const R = pack.base.radio;
+  if (R && ch.cost && locOf(pack, d) === 'firebase' && d.coForward && !d.pending && blocksLeft(pack, d) >= pack.base.days.missionBlocks) { // the company commander is forward: new tasking can come over the radio in the middle of the day
+    const rr = makeRng(((d.seed * 61 + d.cal * 811 + s.used * 17) >>> 0) || 1);
+    if (rr.chance(R.chance + R.heatScale * R.chance * (d.intensity ?? 0.4))) { d.pending = true; extra = ' ' + R.text.replace('{callsign}', pack.company.commander.platoonCallsign).replace('{co_rank}', pack.company.commander.rank).replace('{co_name}', pack.company.commander.name); d.radioDay = d.cal; }
+  }
+  return { ok: true, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + extra };
 }
 
 // Free information choices: lines of plain text.
@@ -78,6 +88,7 @@ export function infoLines(pack, d, kind, task) {
     const l = active(d).map(([, p]) => ({ p, s: symptomOf(pack, p) })).filter((x) => x.s && !x.p.lt).sort((a, b) => stressOf(pack, b.p) - stressOf(pack, a.p)).slice(0, 5);
     return l.length ? ['The medic tells you who worries him:', ...l.map((x) => `${x.p.rank ? x.p.rank + ' ' : ''}${x.p.name} (${x.p.role}): ${x.s.text}`)] : ['The medic says nobody is giving him cause to worry.'];
   }
+  if (kind === 'mail') { const M = pack.base.mail, rr = makeRng(((d.seed * 29 + d.cal * 131) >>> 0) || 1); return [M[rr.int(0, M.length - 1)]]; }
   if (kind === 'board') {
     const P = Object.values(d.people), out = [];
     const dead = P.filter((p) => p.status === 'kia'), rec = P.filter((p) => p.status === 'recovering'), short = P.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays && !p.lt);

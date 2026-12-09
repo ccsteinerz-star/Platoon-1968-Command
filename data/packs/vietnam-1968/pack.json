@@ -29,6 +29,7 @@
     "personality",
     "lt",
     "base",
-    "gen"
+    "gen",
+    "locations"
   ]
 }

@@ -11,7 +11,8 @@ import { SupportNet } from './support.js';
 export const DT = 0.05;
 
 export class World {
-  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null, issue = null }) {
+  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null, issue = null, squads = null }) {
+    this.squads = squads; // campaign: the squads that went out (null = the whole platoon); the others hold the firebase
     this.roster = roster; this.pack = pack; this.seed = seed; this.rng = makeRng(seed);
     this.issue = issue; this.radioDead = !!(issue && !issue.batteryOk); // no spare battery: the radio is dead
     this.task = task; // the company commander's tasking: same map and enemy, different words (title, brief, goal, labels)
@@ -54,7 +55,7 @@ export class World {
   // ---------------------------------------------------------------- setup
   setupPatrol() {
     const M = this.mission, map = this.map, rng = this.rng;
-    const col = ['sq1', 'hq', 'wpn', 'sq2', 'sq3'].map((id) => this.elById[id]);
+    const col = ['sq1', 'hq', 'wpn', 'sq2', 'sq3'].map((id) => this.elById[id]).filter(Boolean);
     const units = col.flatMap((e) => e.units);
     const spacing = 4.5;
     const headS = units.length * spacing + 25;

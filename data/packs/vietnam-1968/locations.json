@@ -1,0 +1,64 @@
+{
+ "_note": "Where the platoon can be. Each location lists the `places` (base.json) you can visit there. Firebase `defendable` areas are the sectors a garrison holds; the model is data so a clickable map can use it later. `garrison.minMen` is the fewest men that must stay on the perimeter when the platoon is the firebase's only defence.",
+ "rear": {
+  "id": "rear",
+  "name": "Camp Evans",
+  "kind": "rear",
+  "note": "Battalion base camp.",
+  "places": [
+   "bn_hq",
+   "orderly",
+   "club",
+   "officers_club",
+   "px",
+   "chaplain",
+   "finance",
+   "rr",
+   "supply_rear"
+  ]
+ },
+ "firebase": {
+  "id": "firebase",
+  "name": "Firebase Ripcord Two",
+  "kind": "firebase",
+  "places": [
+   "cp",
+   "aid",
+   "supply",
+   "perimeter",
+   "tents",
+   "mortar"
+  ],
+  "defendable": [
+   {
+    "id": "north",
+    "name": "North sector",
+    "bunkers": 3
+   },
+   {
+    "id": "east",
+    "name": "East sector",
+    "bunkers": 2
+   },
+   {
+    "id": "south",
+    "name": "South sector",
+    "bunkers": 3
+   },
+   {
+    "id": "west",
+    "name": "West sector",
+    "bunkers": 2
+   }
+  ],
+  "garrison": {
+   "minMen": 6,
+   "perSquadCover": 1
+  }
+ },
+ "arrivalDays": [
+  3,
+  5
+ ],
+ "forwardChance": 0.7
+}

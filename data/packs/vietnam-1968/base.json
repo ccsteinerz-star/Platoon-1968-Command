@@ -157,9 +157,9 @@
  },
  "places": [
   {
-   "id": "toc",
-   "name": "Tactical operations center",
-   "blurb": "Company's tasking and the radio net.",
+   "id": "cp",
+   "name": "Company CP",
+   "blurb": "The captain's tasking and the radio net.",
    "choices": [
     {
      "id": "read",
@@ -206,14 +206,14 @@
   },
   {
    "id": "supply",
-   "name": "Supply room",
-   "blurb": "Stock, loadout, requisitions.",
+   "name": "Supply point",
+   "blurb": "A small stock under a tarpaulin. Requisitions go to the rear.",
    "special": "supply",
    "choices": []
   },
   {
    "id": "perimeter",
-   "name": "Perimeter",
+   "name": "Bunkers and perimeter",
    "blurb": "Wire, bunkers and the night's guard.",
    "choices": [
     {
@@ -242,9 +242,9 @@
    ]
   },
   {
-   "id": "hooch",
-   "name": "Your hooch",
-   "blurb": "A cot, a footlocker and a lamp.",
+   "id": "tents",
+   "name": "Platoon tents",
+   "blurb": "Your cot, the squads' tents and a lamp.",
    "choices": [
     {
      "id": "rest",
@@ -265,6 +265,40 @@
       "to": "lt"
      },
      "text": "You write two pages and leave out most of it."
+    },
+    {
+     "id": "sit",
+     "label": "Sit with a squad",
+     "cost": 1,
+     "pick": "squad",
+     "effects": {
+      "trust": 1.5,
+      "morale": 3,
+      "stress": -2,
+      "to": "squad"
+     },
+     "text": "You spend the evening with {squad}. They talk about home and not about the patrol."
+    }
+   ]
+  },
+  {
+   "id": "mortar",
+   "name": "Mortar pit",
+   "blurb": "The 81mm pit and its sandbags.",
+   "choices": [
+    {
+     "id": "check",
+     "label": "Check the crew and the ammunition",
+     "cost": 1,
+     "effects": {
+      "standing": 0.5,
+      "trust": 0.5
+     },
+     "flag": [
+      "mortar",
+      "checked"
+     ],
+     "text": "The crew has its fire plan on a board and the rounds are dry and sorted. You tell them so."
     }
    ]
   },
@@ -301,17 +335,145 @@
    ]
   },
   {
-   "id": "office",
-   "name": "Company office",
-   "blurb": "The first sergeant's tent: the board and the files.",
+   "id": "bn_hq",
+   "name": "Battalion headquarters",
+   "blurb": "S-1, S-2, S-3 and a lot of typewriters.",
+   "choices": [
+    {
+     "id": "s2",
+     "label": "Ask the S-2 what is going on in the area",
+     "cost": 1,
+     "effects": {
+      "standing": 1
+     },
+     "text": "The S-2 gives you ten minutes and a map. You are not told everything."
+    }
+   ]
+  },
+  {
+   "id": "orderly",
+   "name": "Company orderly room",
+   "blurb": "The first sergeant's tent: the board, the files and the mail.",
    "choices": [
     {
      "id": "board",
      "label": "Look at the casualty board",
      "cost": 0,
      "info": "board"
+    },
+    {
+     "id": "mail",
+     "label": "Read the mail",
+     "cost": 0,
+     "info": "mail"
     }
    ]
+  },
+  {
+   "id": "officers_club",
+   "name": "Officers' club",
+   "blurb": "Lieutenants and captains and a ceiling fan that does not work.",
+   "choices": [
+    {
+     "id": "drink",
+     "label": "Drink with the other lieutenants",
+     "cost": 1,
+     "effects": {
+      "standing": 1,
+      "stress": -4,
+      "trust": -0.5,
+      "to": "lt"
+     },
+     "text": "The other platoon leaders swap stories. You learn which of the captains can be argued with."
+    },
+    {
+     "id": "s3",
+     "label": "Ask the S-3 about the area",
+     "cost": 1,
+     "effects": {
+      "standing": 1.5
+     },
+     "text": "The S-3 shows you the map. He is guarded, but he tells you where the pressure is going to be."
+    }
+   ]
+  },
+  {
+   "id": "px",
+   "name": "PX",
+   "blurb": "Cigarettes, film, soap, a warm soda.",
+   "choices": [
+    {
+     "id": "buy",
+     "label": "Buy cigarettes and soap for the platoon",
+     "cost": 1,
+     "effects": {
+      "morale": 3,
+      "trust": 1,
+      "to": "platoon"
+     },
+     "text": "You pay out of your own pocket. The sergeants hand it out without saying where it came from."
+    }
+   ]
+  },
+  {
+   "id": "chaplain",
+   "name": "Chaplain",
+   "blurb": "A tent with a field altar.",
+   "choices": [
+    {
+     "id": "talk",
+     "label": "Talk to the chaplain",
+     "cost": 1,
+     "effects": {
+      "stress": -8,
+      "to": "lt"
+     },
+     "text": "He does not offer answers. He lets you say what you came to say."
+    },
+    {
+     "id": "visit",
+     "label": "Ask him to visit the platoon",
+     "cost": 1,
+     "effects": {
+      "morale": 3,
+      "trust": 0.5,
+      "to": "platoon"
+     },
+     "text": "He says he will go out on the next lift. The men notice."
+    }
+   ]
+  },
+  {
+   "id": "finance",
+   "name": "Finance",
+   "blurb": "Pay records and allotments.",
+   "choices": [
+    {
+     "id": "pay",
+     "label": "Sort out a man's pay problem",
+     "cost": 1,
+     "effects": {
+      "trust": 1,
+      "standing": -0.2,
+      "to": "platoon"
+     },
+     "text": "It takes the whole block and three forms. A rifleman's pay will be right next month."
+    }
+   ]
+  },
+  {
+   "id": "rr",
+   "name": "R&R processing",
+   "blurb": "A clerk, a list of cities and a roster.",
+   "special": "rr",
+   "choices": []
+  },
+  {
+   "id": "supply_rear",
+   "name": "Supply room (battalion)",
+   "blurb": "Stock, loadout, requisitions.",
+   "special": "supply",
+   "choices": []
   }
  ],
  "personnel": {
@@ -341,5 +503,136 @@
   "luckyNote": "{who} reports to the platoon as a replacement. He has already been in the bush with another unit.",
   "backNote": "{who} is back from the hospital.",
   "minWait": 2
- }
+ },
+ "arrival": {
+  "_note": "New game: reception and in-processing at the rear base, then assignment to company and platoon. Each step is a short scene with a few choices (effects as in places). The player may skip the whole sequence. Then the platoon waits at the rear for `locations.arrivalDays` days (orientation, supply, the clubs) until the company is tasked to a region and lifts forward to man a firebase. (How real platoons moved between base camps and firebases is not verified: see ROADMAP.)",
+  "steps": [
+   {
+    "title": "Reception",
+    "text": "The helicopter sets you down at {rear}, the battalion base camp. A specialist with a clipboard takes your orders and checks them against a list. Nobody looks up. Your duffel bag is somewhere behind you.",
+    "choices": [
+     {
+      "label": "Report to the S-1 at once, in a clean uniform",
+      "text": "The S-1 notes that the new lieutenant was on time. It costs you an hour of sweat.",
+      "effects": {
+       "standing": 1.5
+      }
+     },
+     {
+      "label": "Find your bag first, then report",
+      "text": "You are twenty minutes late. The captain on duty remarks on it and does nothing more.",
+      "effects": {
+       "standing": -0.5,
+       "stress": -2
+      }
+     }
+    ]
+   },
+   {
+    "title": "In-processing",
+    "text": "Issue of web gear, steel pot, a poncho liner and a set of jungle fatigues two sizes too large. A sergeant in supply asks whether you want the standard issue or want to argue for more.",
+    "choices": [
+     {
+      "label": "Take the standard issue",
+      "text": "You sign for it and leave. Nothing about it is remarkable.",
+      "effects": {}
+     },
+     {
+      "label": "Ask for an extra bandoleer and two more canteens",
+      "text": "The sergeant gives you a long look and a signature. He will remember you asked.",
+      "effects": {
+       "standing": -0.5,
+       "trust": 0.5
+      }
+     }
+    ]
+   },
+   {
+    "title": "The company",
+    "text": "You are assigned to Company, 2nd Platoon. The company commander, {co_rank} {co_name}, gives you ten minutes: the platoon is short of men, the area is quiet one week and not the next, and he expects you to learn fast.",
+    "choices": [
+     {
+      "label": "Say little and listen",
+      "text": "He tells you who in the company to watch and who to trust. You leave with a list in your head.",
+      "effects": {
+       "standing": 1
+      }
+     },
+     {
+      "label": "Ask him what he wants from the platoon",
+      "text": "He seems to like the question. He answers it plainly.",
+      "effects": {
+       "standing": 1.5
+      }
+     }
+    ]
+   },
+   {
+    "title": "The platoon",
+    "text": "Your platoon sergeant, a man who has been here longer than you have been in the Army, meets you at the edge of the company area. He does not salute first.",
+    "choices": [
+     {
+      "label": "Ask for his advice",
+      "text": "He tells you three things about the platoon and one about yourself. The men hear you did it.",
+      "effects": {
+       "trust": 2
+      }
+     },
+     {
+      "label": "Tell him you will be running things from the first day",
+      "text": "He says, \"Yes, sir.\" Nobody in the platoon is surprised.",
+      "effects": {
+       "trust": -1.5,
+       "standing": 0.5
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "mail": [
+  "A letter from your mother: the weather is cold, and the neighbour's boy is now in the Navy.",
+  "A letter from a girl you knew at school. It is kind and a little careful.",
+  "No mail for you today. The sergeant says the lift was late.",
+  "A package from home, mostly socks, with a note to share them out.",
+  "A letter from your brother. He asks what it is like and does not wait for the answer."
+ ],
+ "radio": {
+  "chance": 0.08,
+  "heatScale": 0.5,
+  "text": "Radio: {callsign} is calling. {co_rank} {co_name} has something new for the platoon."
+ },
+ "rr": {
+  "from": 15,
+  "days": 5,
+  "stress": -40,
+  "text": "R&R processing puts you on a list. In five days you will be somewhere with clean sheets. Your platoon sergeant will run the platoon while you are gone."
+ },
+ "garrison": {
+  "_note": "Off-screen resolution of the firebase while patrols are out (per day). attack/probe are base chances plus heat x the area's intensity. An attack's size is rolled against the garrison size (menPerUnit men per 'unit' of defence); a bad ratio means more hits. `tightFactor` applies if the Lieutenant walked the wire recently.",
+  "attack": 0.03,
+  "attackHeat": 0.12,
+  "probe": 0.1,
+  "probeHeat": 0.25,
+  "attackForce": [
+   1,
+   3
+  ],
+  "menPerUnit": 6,
+  "attackHits": 0.8,
+  "killShare": 0.35,
+  "tightFactor": 0.7,
+  "probeHurt": 0.08,
+  "probeText": "While you were out, someone probed the wire. The garrison fired a few rounds and nothing more came of it.",
+  "attackText": "While you were out, the firebase was attacked. The garrison held: {dead} killed, {hurt} wounded."
+ },
+ "rrPlaces": [
+  "Bangkok",
+  "Hong Kong",
+  "Taipei",
+  "Tokyo",
+  "Sydney",
+  "Honolulu",
+  "Kuala Lumpur"
+ ]
 }

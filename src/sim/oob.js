@@ -19,6 +19,7 @@ export function buildFriendly(w, mission) {
   };
   const els = [];
   for (const ed of oob.platoon.elements) {
+    if (w.squads && ed.kind !== 'hq' && !w.squads.includes(ed.id)) continue; // this squad stayed at the firebase
     const el = { id: ed.id, side: 'us', name: ed.name, kind: ed.kind, units: [], teams: [], order: null, formation: 'file', pace: 'normal', crumbsOn: true, bound: null, contactT: -99, lastOrderT: -99, ignoreContact: false, pending: 0 };
     let seq = 0; const nth = {};
     const makeOne = (roleId, teamId, isLeader) => {

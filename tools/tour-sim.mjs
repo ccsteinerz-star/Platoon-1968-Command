@@ -35,7 +35,9 @@ for (let s = 1; s <= N; s++) {
     // requisition what the platoon needs so supply is not what decides the numbers
     const need = c.need(pack), st = c.stock(pack), want = {}; for (const [k, q] of Object.entries(need)) if ((st[k] || 0) < q * 2) want[k] = q * 2 - (st[k] || 0); c.placeOrder(pack, want);
     { const all = Object.entries(c.d.people).filter(([k]) => !k.startsWith('hq:plt_ldr')); const act = all.filter(([, q]) => q.status === 'active').length; tot.strSum = (tot.strSum || 0) + act / 34; tot.strN = (tot.strN || 0) + 1; if (act >= 33) tot.fullN = (tot.fullN || 0) + 1; }
-    const tk = c.task(pack), w = new World({ pack, seed: 1000 * s + c.d.index, missionId: c.missionId(pack), roster: c.rosterView(), task: tk, issue: c.issue(pack) });
+    const tk = c.task(pack);
+    { const list = c.squadList(pack).filter((q) => q.men > 0), st = new Set(list.map((q) => q.id)); while (!tk.fullPlatoon && st.size && !c.garrison(pack, [...st]).ok) { const big = list.filter((q) => st.has(q.id)).sort((a, b) => b.men - a.men)[0]; st.delete(big.id); } c.setSquads(pack, tk.fullPlatoon ? null : [...st]); }
+    const w = new World({ pack, seed: 1000 * s + c.d.index, missionId: c.missionId(pack), roster: c.rosterView(), task: tk, issue: c.issue(pack), squads: c.squadsOut(pack) });
     const b = {}; while (!w.result && w.time < 1300) { w.step(); if (w.tick % 10 === 0) bot(w, b); }
     if (!w.result) w.finish('timeout', 'Time limit reached.');
     const r = w.result;

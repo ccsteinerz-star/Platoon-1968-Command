@@ -98,7 +98,8 @@
    "title": "Firebase under attack",
    "order": "{callsign}, this is {co}. Sappers and infantry are probing the wire. Get your men on the line and hold the firebase. Mortars and the guns are yours. Over.",
    "brief": "The enemy is attacking the firebase perimeter. Your platoon holds a sector. Fire support, the gunship and medevac are on the net.",
-   "goal": "Hold the perimeter."
+   "goal": "Hold the perimeter.",
+   "fullPlatoon": true
   }
  ],
  "debrief": {

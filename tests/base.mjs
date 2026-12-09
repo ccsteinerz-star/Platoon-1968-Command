@@ -4,7 +4,8 @@ import { Campaign } from '../src/sim/campaign.js';
 const pack = loadPack(); let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const c = Campaign.fresh(5); c.setLt(pack, { name: 'Test Lt', hometown: 'Dayton', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, pack.lt.pick.strengths).map((x) => x.id), flaws: pack.lt.flaws.slice(0, pack.lt.pick.flaws).map((x) => x.id), statement: pack.lt.statements[0] });
-ok(c.dayOn(pack), 'the base day is on in the beta pack');
+ok(c.dayOn(pack) && c.loc(pack) === 'rear', 'a new game starts at the rear base');
+c.endArrival(); { const n = []; c.moveForward(pack, n); ok(c.loc(pack) === 'firebase' && n.length === 1, 'the company moves forward to the firebase'); }
 let d = c.day(pack);
 ok(d.left === 3 && d.block === 'Morning' && d.open, 'day 1: three blocks and a tasking open');
 // give the platoon a roster: fold in one quiet mission
@@ -20,8 +21,8 @@ const t0 = c.d.meters.trust;
 const free = c.visit(pack, 'perimeter', 'nco');
 ok(free.ok && c.day(pack).left === 1, 'a free choice uses no block');
 ok(!c.visit(pack, 'perimeter', 'nco').ok, 'the same choice twice in a day is refused');
-const r = c.visit(pack, 'club', 'round');
-ok(r.ok && c.day(pack).left === 0 && c.d.meters.trust > t0, 'buying a round uses the last block and lifts trust');
+const r = c.visit(pack, 'tents', 'sit', 'sq1');
+ok(r.ok && c.day(pack).left === 0 && c.d.meters.trust > t0, 'sitting with a squad uses the last block and lifts trust');
 ok(!c.visit(pack, 'hooch', 'rest').ok && c.day(pack).left === 0, 'nothing is done with no blocks left');
 // sit with a squad needs a real squad
 const people = Object.values(c.d.people);
@@ -42,7 +43,7 @@ ok(pr.ok && rich[2].stress < before && pr.text.includes(rich[2].name), 'the medi
 ok(c.info(pack, 'symptoms').length > 0 && c.info(pack, 'board').length > 0 && c.info(pack, 'tasking').length > 0, 'the free information choices return text');
 // sit with a squad
 c.endDay(pack);
-const sq = c.visit(pack, 'club', 'sit', 'sq1');
+c.endDay(pack); const sq = c.visit(pack, 'tents', 'sit', 'sq1');
 ok(sq.ok && /1st Squad/.test(sq.text), 'sit with a squad names the squad');
 ok(!c.visit(pack, 'aid', 'visit').ok || true, 'visit refuses cleanly when nobody is in the cots');
 // the whole pack: every place choice is well-formed

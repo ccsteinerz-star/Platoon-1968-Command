@@ -1,28 +1,30 @@
-// The base hub: places to go, blocks of the day, and the day's report. Menus only (data: base.json).
+// The base hub (rear base or firebase): places to go, blocks of the day, the squad picker for a patrol, and the arrival scenes. Menus only (data: base.json, locations.json).
 import { dateOf, areaMood } from '../../sim/company.js';
 import { wordFor } from '../../sim/base/meters.js';
 import { choiceState, squadChoices } from '../../sim/base/day.js';
 import { vacancies } from '../../sim/base/personnel.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const fill = (t, pack) => t.replace(/\{rear\}/g, pack.locations ? pack.locations.rear.name : 'the rear').replace(/\{co_rank\}/g, pack.company.commander.rank).replace(/\{co_name\}/g, pack.company.commander.name).replace(/\{callsign\}/g, pack.company.commander.callsign);
 
 export function showBase(ui, pack, campaign, actions) {
-  const C = pack.company, d = campaign.d, dy = campaign.day(pack), D = pack.base.days;
+  if (campaign.d.arrival) return showArrival(ui, pack, campaign, actions, 0);
+  const C = pack.company, d = campaign.d, dy = campaign.day(pack), D = pack.base.days, rear = campaign.loc(pack) === 'rear';
   const people = Object.values(d.people), n = (st) => people.filter((p) => p.status === st).length;
   const last = d.log.length ? d.log[d.log.length - 1] : null;
   const notes = [...(d.dayNotes || []), ...(last ? last.notes.slice(0, 5) : [])];
   const short = people.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays);
   const blocks = D.blockNames.map((b, i) => `<span style="margin-right:10px;${i < D.blocks - dy.left ? 'opacity:.4;text-decoration:line-through' : i === D.blocks - dy.left ? 'font-weight:bold' : ''}">${b}</span>`).join('');
   const t = dy.open ? campaign.task(pack) : null;
-  ui.showModal(`<h2>${C.firebase.name}</h2>
-    <p class="sub">${dateOf(pack, d.cal)} · day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS · the area is ${areaMood(d.intensity ?? C.intensity.start)}</p>
+  ui.showModal(`<h2>${campaign.locName(pack)}</h2>
+    <p class="sub">${dateOf(pack, d.cal)} · day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS${rear ? ' · battalion base camp' : ` · the area is ${areaMood(d.intensity ?? C.intensity.start)}`}</p>
     <p>${blocks}<span class="sub">${dy.left ? `${dy.left} of ${D.blocks} left` : 'the day is used up'}</span></p>
-    ${people.length > 1 ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${vacancies(d.people, d.vacant).length ? `, <b>${vacancies(d.people, d.vacant).length}</b> slot${vacancies(d.people, d.vacant).length === 1 ? '' : 's'} empty (replacements come in slowly)` : ''}.</p>` : '<p>2nd Platoon has just arrived at the firebase.</p>'}
+    ${people.length > 1 ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${vacancies(d.people, d.vacant).length ? `, <b>${vacancies(d.people, d.vacant).length}</b> slot${vacancies(d.people, d.vacant).length === 1 ? '' : 's'} empty (replacements come in slowly)` : ''}.</p>` : '<p>2nd Platoon is at the base camp.</p>'}
     <p class="sub">${wordFor(pack.base.meters.trustWords, d.meters.trust)} ${wordFor(pack.base.meters.standingWords, d.meters.standing)}</p>
     ${short.length ? `<p class="sub">${short.length} short-timer${short.length === 1 ? '' : 's'}: ${short.map((p) => p.name).join(', ')}.</p>` : ''}
     ${notes.length ? `<p class="sub">Since yesterday:</p>${li(notes)}` : ''}
-    ${t ? `<p class="sub">${C.commander.rank} ${C.commander.name} has a tasking for you. Read it at the TOC.</p>` : `<p class="sub">${D.quietDay}</p>`}`,
-  [...pack.base.places.map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
+    ${rear ? '<p class="sub">The company has not been tasked yet. Word is that it will be sent forward to a firebase soon.</p>' : t ? `<p class="sub">${C.commander.rank} ${C.commander.name} has a tasking for you. ${d.coForward ? 'Read it at the company CP.' : 'It came over the radio from battalion.'}</p>` : `<p class="sub">${D.quietDay}</p>`}`,
+  [...campaign.places(pack).map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
     [dy.left || dy.open ? 'End the day' : 'Turn in for the night', () => showDayEnd(ui, pack, campaign, actions)], ['Menu', () => actions.menu()]]);
 }
 
@@ -32,14 +34,16 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   const back = ['Back to the base', () => showBase(ui, pack, campaign, actions)];
   const head = `<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} block${dy.left === 1 ? '' : 's'} left.</p>`;
   const body = msg ? (Array.isArray(msg) ? li(msg) : `<p>${msg}</p>`) : '';
+  if (pl.special === 'rr') return ui.showModal(`${head}<p>${pack.base.rr.text}</p><p class="sub">You are eligible from day ${pack.base.rr.from + 1}. You put in for it at the company CP when you are at the firebase.</p>`, [back]);
   if (pickFor) { // which squad?
     return ui.showModal(`${head}<p>${pickFor.label}: which squad?</p>`, [...squadChoices(pack, campaign.d).map((s) => [s.name, () => showPlace(ui, pack, campaign, actions, placeId, campaign.visit(pack, placeId, pickFor.id, s.id).text)]), ['Never mind', () => showPlace(ui, pack, campaign, actions, placeId)]]);
   }
   const btns = [];
-  if (pl.id === 'toc' && dy.open) {
-    const t = campaign.task(pack);
-    btns.push([dy.canGoOut ? `Go out: ${t.title} (${D.missionBlocks} blocks)` : `Go out: ${t.title} (needs ${D.missionBlocks} blocks, ${dy.left} left)`, dy.canGoOut ? () => actions.begin() : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
+  if (pl.id === 'cp' && dy.open) {
+    const t = campaign.task(pack), go = () => showSquadPicker(ui, pack, campaign, actions);
+    btns.push([dy.canGoOut ? `Go out: ${t.title} (${D.missionBlocks} blocks)` : `Go out: ${t.title} (needs ${D.missionBlocks} blocks, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
   }
+  if (pl.id === 'cp' && campaign.canRR(pack)) btns.push([`Put in for R&R (${pack.base.rr.days} days away)`, () => { const l = campaign.takeRR(pack); actions.save(); showBase(ui, pack, campaign, actions); }]);
   for (const ch of pl.choices) {
     const st = ch.info ? 'ok' : choiceState(pack, campaign.d, ch, pl.id), tag = ch.cost ? ` (${ch.cost} block)` : '';
     const label = st === 'done' ? `${ch.label} (done today)` : st === 'noblock' ? `${ch.label} (no time left)` : ch.label + tag;
@@ -51,12 +55,43 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
     }]);
   }
   btns.push(back);
-  ui.showModal(head + (pl.id === 'toc' && dy.open && !msg ? `<p><i>&ldquo;${campaign.task(pack).order}&rdquo;</i></p>` : '') + body, btns);
+  const cpText = pl.id === 'cp' && dy.open && !msg ? `<p><i>&ldquo;${campaign.task(pack).order}&rdquo;</i></p>${campaign.task(pack).intel ? `<p class="sub">${campaign.task(pack).override.brief.split('Intelligence:').pop().trim() ? 'Intelligence:' + campaign.task(pack).override.brief.split('Intelligence:').pop() : ''}</p>` : ''}` : '';
+  ui.showModal(head + cpText + body, btns);
+}
+
+// Which squads go out. Headquarters always goes; the squads that stay hold the firebase and can be probed or attacked while the patrol is out.
+// (With no roster yet, the very first patrol, or a task that needs everyone, the whole platoon goes and there is no picker.)
+export function showSquadPicker(ui, pack, campaign, actions) {
+  const t = campaign.task(pack);
+  if (!pack.locations || t.fullPlatoon || !campaign.squadList(pack).some((q) => q.men > 0)) { campaign.setSquads(pack, null); actions.save(); return actions.begin(); }
+  const list = campaign.squadList(pack).filter((s) => s.men > 0);
+  const state = {}; list.forEach((s) => (state[s.id] = true));
+  // default: send everything the garrison rule allows (keep the biggest rifle squad home if needed)
+  const outOf = () => list.filter((s) => state[s.id]).map((s) => s.id);
+  while (!campaign.garrison(pack, outOf()).ok && list.some((s) => state[s.id])) { const stay = list.filter((s) => state[s.id]).sort((a, b) => b.men - a.men)[0]; state[stay.id] = false; }
+  const render = () => {
+    const g = campaign.garrison(pack, outOf()), going = list.filter((s) => state[s.id]).reduce((a, s) => a + s.men, 0);
+    ui.showModal(`<h2>Who goes?</h2><p class="sub">${t.title}. Headquarters (you, the radio, the medic) always goes. The squads that stay hold the firebase.</p>
+      ${list.map((s) => `<label style="display:block;margin:4px 0"><input type="checkbox" data-sq="${s.id}"${state[s.id] ? ' checked' : ''}> <b>${s.name}</b> <span class="sub">${s.men} men</span></label>`).join('')}
+      <p class="${g.ok ? 'sub' : 'bad'}">Going out: ${going} men besides headquarters. Staying on the perimeter: ${g.stay.length} (at least ${g.minMen} must stay).${g.ok ? '' : ' Keep another squad at home.'}</p>`,
+    [[g.ok && going > 0 ? 'Go out' : 'Go out (not allowed)', () => { if (g.ok && going > 0) { campaign.setSquads(pack, outOf()); actions.save(); actions.begin(); } else render(); }], ['Back', () => showBase(ui, pack, campaign, actions)]]);
+    ui.modal.querySelectorAll('input[data-sq]').forEach((b) => b.addEventListener('change', () => { state[b.dataset.sq] = b.checked; render(); }));
+  };
+  render();
+}
+
+// New game: reception, in-processing, assignment. Skippable. Choices have small effects on trust and standing.
+export function showArrival(ui, pack, campaign, actions, i) {
+  const steps = pack.base.arrival.steps, st = steps[i];
+  if (!st) { campaign.endArrival(); actions.save(); return showBase(ui, pack, campaign, actions); }
+  ui.showModal(`<h2>${st.title}</h2><p class="sub">${campaign.locName(pack)} · ${dateOf(pack, campaign.d.cal)} · step ${i + 1} of ${steps.length}</p><p>${fill(st.text, pack)}</p>`,
+    [...st.choices.map((c) => [c.label, () => { campaign.sceneEffects(pack, c.effects); actions.save(); ui.showModal(`<h2>${st.title}</h2><p>${fill(c.text, pack)}</p>`, [[i + 1 < steps.length ? 'Continue' : 'Finish in-processing', () => showArrival(ui, pack, campaign, actions, i + 1)]]); }]),
+      ['Skip the arrival', () => { campaign.endArrival(); actions.save(); showBase(ui, pack, campaign, actions); }]]);
 }
 
 export function showDayEnd(ui, pack, campaign, actions) {
   const dy = campaign.day(pack);
-  const go = () => { const lines = campaign.endDay(pack); actions.save(); actions.next(); };
+  const go = () => { campaign.endDay(pack); actions.save(); actions.next(); };
   if (dy.open) ui.showModal(`<h2>End the day?</h2><p>Company has a tasking open and the platoon has not gone out. Ending the day now will be noticed at battalion.</p>`, [['End the day anyway', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
   else ui.showModal(`<h2>End the day?</h2><p>${dy.left ? `You have ${dy.left} block${dy.left === 1 ? '' : 's'} left.` : 'The day is used up.'} The platoon rests and the calendar moves on.</p>`, [['End the day', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
 }
