@@ -183,7 +183,7 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
     if (el.fmtShown && zoom > 1.2) { // the formation, drawn: links between neighbours, and each man's sector of fire
       const act = el.units.filter(isActive);
       ctx.strokeStyle = col; ctx.globalAlpha = selected ? 0.5 : 0.22; ctx.lineWidth = 1; ctx.beginPath();
-      act.forEach((u, i) => { const p = act[Math.max(0, el.fmtShown === 'file' || el.fmtShown === 'stagger' ? i - 1 : 0)]; ctx.moveTo(cam.sx(p.x), cam.sy(p.y)); ctx.lineTo(cam.sx(u.x), cam.sy(u.y)); }); ctx.stroke();
+      if (el.fmtShown === 'file' || el.fmtShown === 'stagger') act.forEach((u, i) => { const p = act[Math.max(0, i - 1)]; ctx.moveTo(cam.sx(p.x), cam.sy(p.y)); ctx.lineTo(cam.sx(u.x), cam.sy(u.y)); }); ctx.stroke();
       if (selected || zoom > 4) for (const u of act) {
         if (!u.sector) continue; const R = (u.sector.kind === 'overwatch' ? 16 : 8) * zoom, x = cam.sx(u.x), y = cam.sy(u.y);
         ctx.fillStyle = col; ctx.globalAlpha = selected ? 0.16 : 0.08; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, u.sector.dir - 0.45, u.sector.dir + 0.45); ctx.closePath(); ctx.fill();
