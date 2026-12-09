@@ -41,7 +41,8 @@ Base art, more scenarios and period packs, port to Godot if warranted. Move to C
 
 ## Beta Stage 1 progress
 - 1a done (v1.3.0): character creation, trust and standing meters, hidden stress with symptoms, Lieutenant death and epilogue (basic).
-- Next: 1b the three-block day and the base hub with its places; 1c the event card engine and about 30 cards; 1d paperwork forms (morning report, AAR, letters to families, requisitions, awards and promotions, leave and R&R, Article 15, equipment loss); 1e the Captain's personality and bad orders; 1f the 9-line medevac with autopause; 1g settings and the hotkey sheet.
+- 1b done (v1.4.0): three-block day, base hub with places, tasking not offered every day, free quick visits. Not yet: the Office has only the casualty board (paperwork arrives in 1d); the TOC has no radio net or intel yet; the perimeter posture is only recorded (`dayState.flags.perimeter`) for event cards in 1c; the mission cost of 2 blocks, 5-day gap and effect sizes are my guesses (assumptions: change them in `base.json` `days`/`places`). Loadout locking (day 2 of an operation) waits for Stage 3.
+- Next: 1c the event card engine and about 30 cards; 1d paperwork forms (morning report, AAR, letters to families, requisitions, awards and promotions, leave and R&R, Article 15, equipment loss); 1e the Captain's personality and bad orders; 1f the 9-line medevac with autopause; 1g settings and the hotkey sheet.
 - Gaps in 1a to revisit: the Lieutenant's traits do not yet change relations with the Captain (no Captain personality yet); `navigation` on `mapreader` is stored and unused until Stage 2; the epilogue has no medals or letters yet (those come with 1d); stress has no visible effect in the NCO or medic reports yet (needs the aid station menu).
 
 ## Beta plan (docs/BETA_DESIGN.md): what the code already does, and where it disagrees

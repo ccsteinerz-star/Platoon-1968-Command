@@ -8,6 +8,7 @@ import { shortages } from '../sim/supply.js';
 import { traitNames, traitTexts } from '../sim/personality.js';
 import { showLtCreation } from './base/creation.js';
 import { showEpilogue } from './base/epilogue.js';
+import { showBase } from './base/hub.js';
 import { wordFor, stressOf } from '../sim/base/meters.js';
 
 const CMDS = [
@@ -322,6 +323,7 @@ export class UI {
       ${saved ? `<p class="sub">Saved campaign: ${saved.d.done} mission${saved.d.done === 1 ? '' : 's'} complete.</p>` : ''}`, btns);
   }
   // The firebase between missions: the day, the platoon's state, and the company commander's tasking.
+  showHome(pack, campaign, actions) { return campaign.dayOn(pack) ? showBase(this, pack, campaign, actions) : this.showFirebase(pack, campaign, actions); }
   showFirebase(pack, campaign, actions) {
     const C = pack.company, co = C.commander, t = campaign.task(pack), d = campaign.d;
     const people = Object.values(campaign.people), n = (st) => people.filter((p) => p.status === st).length;
@@ -371,7 +373,7 @@ export class UI {
         ${sel('ammo', S.loadouts.ammo)}${sel('water', S.loadouts.water)}${sel('meals', S.loadouts.meals)}
         <table class="aar"><tr><td><b>Item</b></td><td><b>Stock</b></td><td><b>Need</b></td><td><b>On order</b></td><td><b>Order more</b></td></tr>${rows}</table>
         <p class="sub">Heavier ammunition loads slow the men down. Short water and rations wear down speed and nerve. Requisitions take ${S.requisition.delayDays} days and may arrive short or late.</p>`,
-        [['Send the requisition', () => { const o = campaign.placeOrder(pack, draft); this.reqDraft = {}; actions.save(); this.w.say(o ? 'Requisition sent to battalion supply.' : 'Nothing requested.', 'sys'); this.showFirebase(pack, campaign, actions); }], ['Back', () => { this.reqDraft = {}; this.showFirebase(pack, campaign, actions); }]]);
+        [['Send the requisition', () => { const o = campaign.placeOrder(pack, draft); this.reqDraft = {}; actions.save(); this.w.say(o ? 'Requisition sent to battalion supply.' : 'Nothing requested.', 'sys'); this.showHome(pack, campaign, actions); }], ['Back', () => { this.reqDraft = {}; this.showHome(pack, campaign, actions); }]]);
       this.modal.querySelectorAll('[data-lo]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [k, v] = b.dataset.lo.split(':'); campaign.setLoadout(pack, k, v); actions.save(); render(); }; });
       this.modal.querySelectorAll('[data-rq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [k, dir] = b.dataset.rq.split(':'), it = S.items[k]; draft[k] = Math.max(0, Math.min(it.maxOrder, (draft[k] || 0) + Number(dir) * it.step)); render(); }; });
     };

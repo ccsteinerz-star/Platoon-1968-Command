@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.4.0 - 2026-12-09 - Stage 1b: the three-block day and the base hub
+- The base is now a menu of places (TOC, aid station, supply room, perimeter, your hooch, EM club, company office) instead of one screen. Data: `base.json` `places` and `days`.
+- A day has three blocks (morning, afternoon, evening). A mission takes two. Quick looks (read the tasking, ask the medic, the casualty board) are free and use no block.
+- Company does not hand out a tasking every day: it is offered on some days (more likely when the area is hot, always after 5 quiet days) and stays open until you go out. Ending a day with a tasking still open costs standing.
+- Time now moves by the day, not by the mission: the calendar advances only when you end a day (or on a stand-down day). The beta profile has `daysPerMission: 0`.
+- Place choices change trust, standing, morale and stress: sit with a squad, buy a round, visit the aid station, keep the worst-off man in the aid station for a night, walk the wire, sleep or write home (this one is for the Lieutenant's own stress).
+- New: `src/sim/base/day.js`, `src/ui/base/hub.js`, `tests/base.mjs`; `tools/tour-sim.mjs` plays days.
+
 ## v1.3.0 - 2026-12-09 - Stage 1a: your own Lieutenant, trust and standing, stress, death ends the tour
 - **Character creation** (New campaign): name, hometown, commission (OCS, ROTC, West Point), prior service (none, enlisted first, Guard or Reserve), two strengths, one flaw, and a line you tell yourself. All data in `lt.json`. Enlisted-first makes him seasoned. Nothing is generated for him.
 - **Two separate meters**, `trust` (what the men think of you) and `standing` (what battalion thinks), 0 to 100, shown in words on the firebase screen. Your traits set where they start, how fast they rise, and which kinds of men like you (a veteran, a joker, a straight arrow...). Missions move them: losses cost trust, a held fight or a quiet day earns a little, enemy killed and clean results raise standing. Trust moves each man's nerve a few percent; standing moves how fast requisitions arrive.

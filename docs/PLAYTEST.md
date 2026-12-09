@@ -60,6 +60,14 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - Fight a few missions. Losing men should cost trust; clean results and quiet days raise it a little. Click a man after a bad fight: a symptom line ("His hands shake...") can appear. A stand-down day lowers stress.
 - Get the Lieutenant killed (stand him in the open): the campaign ends with the "Killed in action" screen listing the men you led. If he is only down, the debrief says you were evacuated but came back, or the campaign ends. Not screenshot-checked: the symptom line on a man's card.
 
+## The base day (new in v1.4)
+Start a campaign and you land in a menu of places instead of the old single screen.
+- **Blocks:** Morning, Afternoon, Evening are shown at the top; used ones are struck out. A mission takes two blocks. Try going out in the morning and then using the evening at the EM club.
+- **Free vs paid:** reading the tasking at the TOC, asking the medic and the casualty board cost nothing. Most other things cost one block, and the button says so.
+- **No tasking some days:** try ending the day with no tasking: the calendar moves one day. Try ending the day with a tasking open: you should be asked, and standing drops.
+- **Places to try:** EM club (sit with a squad, it asks which), aid station (the medic's worry list; keep the worst-off man in), hooch (sleep or write home, this helps the Lieutenant's own stress), perimeter (walk the wire).
+- Not checked: the hub was screenshot-checked with a brand-new campaign only; the squad picker, the medic's list and the casualty board with a played roster were checked by test but not by eye. Whether three blocks feels right, and whether the effects are big enough to be worth a block, is for you to judge.
+
 ## Stage 0 clean-up (new in v1.2.1)
 - Hot LZ (`?mission=hot_lz`): within seconds the treeline fires. Get squads off the open ground and call the medevac. It is hard; tell me if it is unfair.
 - Cache check: campaign tasking "Check the air-recon cache". The map shows only a circle labelled "CACHE (search area)". Walk in, spread out; when a man is close the cache is marked and you walk to it. Mines on the trail, a small guard.

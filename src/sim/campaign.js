@@ -5,6 +5,7 @@ import { hasPersonality, profileFor } from './personality.js';
 import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
+import { hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
@@ -96,6 +97,22 @@ export class Campaign {
     if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
     return lines;
   }
+  // ---- the base day (base.json days/places)
+  dayOn(pack) { return hasDays(pack) && hasCompany(pack); }
+  day(pack) { const s = ensureDay(pack, this.d); return s ? { cal: s.cal, left: blocksLeft(pack, this.d), block: blockName(pack, this.d), open: taskOpen(pack, this.d), canGoOut: canGoOut(pack, this.d), did: s.did, flags: s.flags, went: !!s.went } : null; }
+  visit(pack, placeId, choiceId, arg) { return visitPlace(pack, this.d, placeId, choiceId, arg); }
+  info(pack, kind) { return infoLines(pack, this.d, kind, kind === 'tasking' && this.d.pending ? this.task(pack) : null); }
+  // End the day: nobody left to go out today, so the calendar moves on one day. An open tasking that was not carried out costs standing.
+  endDay(pack) {
+    if (!this.dayOn(pack)) return [];
+    const notes = [], s = ensureDay(pack, this.d), D = pack.base.days;
+    if (this.d.pending) { addStanding(pack, this.d, D.ignoredStanding); notes.push('Company wanted to know why the platoon did not go out. Battalion heard about it.'); }
+    if (pack.base) stressRecover(pack, this.d.people, 1, false);
+    if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
+    if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
+    this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
+    this.d.dayNotes = notes; return notes;
+  }
   rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
@@ -143,6 +160,7 @@ export class Campaign {
     if (hasSupply(pack) && tk) consume(pack, this.stock(pack), summary.supplyUse);
     if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);
     if (hasSupply(pack) && tk) this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerMission : 1, notes);
+    if (tk) spendMission(pack, this.d);
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;

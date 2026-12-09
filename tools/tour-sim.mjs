@@ -28,9 +28,10 @@ const tot = { camps: 0, missions: 0, kia: 0, down: 0, wnd: 0, contact: 0, enemy:
 for (let s = 1; s <= N; s++) {
   const c = Campaign.fresh(100 + s); let guard = 0, kia = 0;
   const start = new Set();
-  while (!c.d.over && guard++ < 200) {
+  while (!c.d.over && guard++ < 600) {
     if (c.d.staffOffer) c.declineStaffJob();
     if (c.inRear()) { tot.standdowns++; c.setLeave(pack, []); while (c.inRear()) c.restDay(pack, 'rest'); continue; }
+    if (c.dayOn(pack) && !c.day(pack).canGoOut) { c.endDay(pack); continue; } // no tasking today (or the day is used up)
     // requisition what the platoon needs so supply is not what decides the numbers
     const need = c.need(pack), st = c.stock(pack), want = {}; for (const [k, q] of Object.entries(need)) if ((st[k] || 0) < q * 2) want[k] = q * 2 - (st[k] || 0); c.placeOrder(pack, want);
     const tk = c.task(pack), w = new World({ pack, seed: 1000 * s + c.d.index, missionId: c.missionId(pack), roster: c.rosterView(), task: tk, issue: c.issue(pack) });

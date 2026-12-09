@@ -131,5 +131,185 @@
   "unstabilized": 0.4,
   "stabilized": 0.07,
   "_note": "Chance the Lieutenant dies of wounds when a mission ends with him down (the medic had not reached him / had stabilised him)."
- }
+ },
+ "days": {
+  "_note": "The base day. A day has `blocks` blocks (names in `blockNames`). Company only hands out a tasking on some days: each day it is offered with chance `taskChance` plus `taskIntensity` x the area's intensity, and always after `maxGap` days without one. An offered tasking stays open until it is done. A mission takes `missionBlocks` blocks. Ending a day with a tasking still open costs `ignoredStanding` standing. Free choices (cost 0) are quick visits and do not use a block.",
+  "blocks": 3,
+  "blockNames": [
+   "Morning",
+   "Afternoon",
+   "Evening"
+  ],
+  "missionBlocks": 2,
+  "taskChance": 0.1,
+  "taskIntensity": 0.25,
+  "maxGap": 5,
+  "ignoredStanding": -3,
+  "quietDay": "No tasking from company today. The platoon is yours until dark.",
+  "squadNames": {
+   "hq": "Platoon headquarters",
+   "sq1": "1st Squad",
+   "sq2": "2nd Squad",
+   "sq3": "3rd Squad"
+  }
+ },
+ "places": [
+  {
+   "id": "toc",
+   "name": "Tactical operations center",
+   "blurb": "Company's tasking and the radio net.",
+   "choices": [
+    {
+     "id": "read",
+     "label": "Read the tasking board",
+     "cost": 0,
+     "info": "tasking"
+    }
+   ]
+  },
+  {
+   "id": "aid",
+   "name": "Aid station",
+   "blurb": "The battalion medics, and whoever is in the cots.",
+   "choices": [
+    {
+     "id": "ask",
+     "label": "Ask the medic how the men look",
+     "cost": 0,
+     "info": "symptoms"
+    },
+    {
+     "id": "visit",
+     "label": "Sit with the men in the cots",
+     "cost": 1,
+     "effects": {
+      "trust": 1.5,
+      "morale": 2,
+      "to": "recovering"
+     },
+     "text": "You spend the hour at the aid station. Most of them do not say much. They notice you came."
+    },
+    {
+     "id": "pullOff",
+     "label": "Have the medic keep the worst-off man in for a night",
+     "cost": 1,
+     "effects": {
+      "stress": -15,
+      "trust": 0.5,
+      "to": "worst"
+     },
+     "text": "{who} sleeps on a cot with a roof over it. The medic says he needed it."
+    }
+   ]
+  },
+  {
+   "id": "supply",
+   "name": "Supply room",
+   "blurb": "Stock, loadout, requisitions.",
+   "special": "supply",
+   "choices": []
+  },
+  {
+   "id": "perimeter",
+   "name": "Perimeter",
+   "blurb": "Wire, bunkers and the night's guard.",
+   "choices": [
+    {
+     "id": "walk",
+     "label": "Walk the wire and check the bunkers",
+     "cost": 1,
+     "effects": {
+      "standing": 0.5
+     },
+     "flag": [
+      "perimeter",
+      "tight"
+     ],
+     "text": "You check fields of fire and the claymores. Two things get fixed. The men on the bunkers see you did it yourself."
+    },
+    {
+     "id": "nco",
+     "label": "Leave the guard to the platoon sergeant",
+     "cost": 0,
+     "flag": [
+      "perimeter",
+      "routine"
+     ],
+     "text": "The guard is posted the usual way."
+    }
+   ]
+  },
+  {
+   "id": "hooch",
+   "name": "Your hooch",
+   "blurb": "A cot, a footlocker and a lamp.",
+   "choices": [
+    {
+     "id": "rest",
+     "label": "Sleep",
+     "cost": 1,
+     "effects": {
+      "stress": -12,
+      "to": "lt"
+     },
+     "text": "You sleep through the heat of the day. It is the first time in a while."
+    },
+    {
+     "id": "letter",
+     "label": "Write home",
+     "cost": 1,
+     "effects": {
+      "stress": -6,
+      "to": "lt"
+     },
+     "text": "You write two pages and leave out most of it."
+    }
+   ]
+  },
+  {
+   "id": "club",
+   "name": "EM club",
+   "blurb": "A tent with a bar made of ammunition crates.",
+   "choices": [
+    {
+     "id": "sit",
+     "label": "Sit with a squad",
+     "cost": 1,
+     "pick": "squad",
+     "effects": {
+      "trust": 2,
+      "morale": 4,
+      "stress": -3,
+      "to": "squad"
+     },
+     "text": "You have a beer with {squad}. Nobody salutes. They talk about home and not about the patrol."
+    },
+    {
+     "id": "round",
+     "label": "Buy the room a round",
+     "cost": 1,
+     "effects": {
+      "trust": 1.5,
+      "morale": 3,
+      "standing": -0.5,
+      "to": "platoon"
+     },
+     "text": "The room is glad of it. Word reaches battalion that the lieutenant was in the enlisted club."
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "name": "Company office",
+   "blurb": "The first sergeant's tent: the board and the files.",
+   "choices": [
+    {
+     "id": "board",
+     "label": "Look at the casualty board",
+     "cost": 0,
+     "info": "board"
+    }
+   ]
+  }
+ ]
 }
