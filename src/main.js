@@ -73,4 +73,10 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-ui.showMenu(pack, store.load(), actions);
+// shortcut: index.html?mission=ambush_set (optionally &seed=123) skips the menu and goes straight to that briefing
+const qs = new URLSearchParams(globalThis.location ? location.search : '');
+if (qs.get('mission') && pack.missions[qs.get('mission')]) {
+  if (qs.get('seed')) seed = Number(qs.get('seed')) || seed;
+  mode = 'single'; missionId = qs.get('mission'); world = null;
+  newWorld(!!qs.get('seed')); ui.showBriefing(pack, pack.missions[missionId], null); ui.setSpeed(0);
+} else ui.showMenu(pack, store.load(), actions);

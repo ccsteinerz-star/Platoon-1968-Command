@@ -7,6 +7,8 @@
     "test": "node tests/smoke.mjs",
     "sim": "node tests/batch.mjs",
     "fuzz": "node tests/fuzz.mjs 40",
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "start": "node tools/play.mjs",
+    "ambush": "node tools/play.mjs ambush_set"
   }
 }

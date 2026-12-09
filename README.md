@@ -6,6 +6,8 @@ First scenario: Vietnam, a fictional company of the 1st Cavalry Division (Airmob
 Status: v0.6. Six missions (patrol into contact, sniper, your own ambush, mined trail, bunker complex, hot LZ), a persistent-platoon campaign, radio with mortars/artillery/gunship/air strike/medevac, tactical orders, fog of war and synthesized sound. See `docs/ROADMAP.md`.
 
 ## Run
+- Easiest: `npm start` (or `node tools/play.mjs`) rebuilds, starts a tiny local server and opens the game. `npm run ambush` (or `node tools/play.mjs ambush_set`) jumps straight to the ambush briefing.
+- Without Node tools: open `index.html?mission=ambush_set` in a browser to skip the menu (any mission id from `data/packs/vietnam-1968/missions.json`; add `&seed=7` for a repeatable map).
 - Play: open `index.html` (it loads `dist/game.js`). Serve the folder (`python3 -m http.server`) or publish it as is.
 - Rebuild after editing `src/` or `data/`: `node tools/build.mjs`
 - Headless tests: `node tests/smoke.mjs [seed]`, balance runs: `node tests/batch.mjs 16 assault|passive [mission_id]`, the player's ambush: `node tests/ambush.mjs 8 good|lazy|loud`, fuzz: `node tests/fuzz.mjs 40`
