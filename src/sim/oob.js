@@ -30,6 +30,11 @@ export function buildFriendly(w, mission) {
       const isLt = roleId === 'plt_ldr';
       if (keep) used.add(saved.name);
       const u = makeUnit(w, { side: 'us', name: keep ? saved.name : nm(), rank: r.rank, role: roleId, roleName: r.name, elId: el.id, teamId, order: seq++, exp, weapon: r.weapon, mags: r.mags, radio: r.radio, medic: r.medic, isLt });
+      if (keep && w.pack.rear) { // stand-down effects carried into the field: morale becomes nerve, drill sharpens aim
+        const R = w.pack.rear, mo = saved.morale === undefined ? R.morale.start : saved.morale;
+        u.nerve *= R.moraleNerve[0] + (R.moraleNerve[1] - R.moraleNerve[0]) * mo / 100;
+        if (saved.drill) u.aim *= 1 - R.drill.aimPerDrill * Math.min(R.drill.max, saved.drill);
+      }
       u.slot = slot; u.replacement = replacement; u.career = keep ? { kills: saved.kills, wounds: saved.wounds, missions: saved.missions } : null;
       el.units.push(u);
       return u;

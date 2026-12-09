@@ -1,0 +1,144 @@
+{
+ "_note": "Rear-area downtime. After `everyMissions` field days (or when the platoon is badly understrength) the company pulls 2nd Platoon back to the base camp for `days` days. Each day: choose how to spend it, one random event, and leave passes (quota) to men you pick. Morale (0-100) carries into the field as nerve.",
+ "base": {
+  "name": "Camp Evans"
+ },
+ "everyMissions": 4,
+ "orWhenStrengthBelow": 0.5,
+ "days": 3,
+ "morale": {
+  "start": 70,
+  "contactLoss": 4,
+  "killLoss": 2,
+  "killLossMax": 10,
+  "woundedLoss": 5,
+  "quietGain": 1
+ },
+ "moraleNerve": [
+  0.85,
+  1.15
+ ],
+ "drill": {
+  "max": 3,
+  "aimPerDrill": 0.03
+ },
+ "choices": [
+  {
+   "id": "rest",
+   "label": "Rest and clean up",
+   "text": "The platoon sleeps, writes letters and eats hot food.",
+   "morale": 8
+  },
+  {
+   "id": "train",
+   "label": "Drill and weapons cleaning",
+   "text": "Squad leaders run drills and the men clean and zero their weapons.",
+   "morale": -1,
+   "drill": 1
+  },
+  {
+   "id": "detail",
+   "label": "Take the first sergeant's detail",
+   "text": "You take the detail the first sergeant offers: sandbags, burning latrines, guard mount. Nobody likes it; the battalion notices.",
+   "morale": -4,
+   "standing": 1
+  }
+ ],
+ "events": [
+  {
+   "id": "mail",
+   "weight": 3,
+   "text": "Mail call. Letters and a few packages from home.",
+   "morale": 5
+  },
+  {
+   "id": "hot_meal",
+   "weight": 3,
+   "text": "The mess hall serves a real hot meal and cold soda.",
+   "morale": 4
+  },
+  {
+   "id": "movie",
+   "weight": 1.5,
+   "text": "A battered projector and a Western on a bedsheet. The whole platoon turns up.",
+   "morale": 5
+  },
+  {
+   "id": "inspection",
+   "weight": 2,
+   "text": "A surprise inspection by the battalion sergeant major. Dust, rust and haircuts.",
+   "morale": -3
+  },
+  {
+   "id": "false_alarm",
+   "weight": 2.5,
+   "text": "Stand-to in the middle of the night: trip flares on the wire, everyone in the bunkers for two hours. Nothing was there.",
+   "morale": -3
+  },
+  {
+   "id": "shelling",
+   "weight": 2,
+   "text": "Incoming! Mortar rounds walk across the company area before dawn. Everyone dives for the bunkers.",
+   "morale": -3,
+   "casualtyChance": 0.45,
+   "killChance": 0.08,
+   "woundText": "{name} caught fragments in the shelling and is in the aid station.",
+   "killText": "{name} was killed by a mortar round in the shelling."
+  },
+  {
+   "id": "quiet",
+   "weight": 2,
+   "text": "A quiet day. Nothing happens, and that is its own kind of luxury.",
+   "morale": 2
+  }
+ ],
+ "leave": {
+  "quota": 3,
+  "place": "Saigon",
+  "offer": "Battalion has given 2nd Platoon {quota} three-day passes to Saigon. Pick the men who go. They leave today and return on the last day of the stand-down.",
+  "outcomes": [
+   {
+    "id": "rested",
+    "weight": 5,
+    "text": "{name} came back from Saigon rested, sunburnt and broke.",
+    "morale": 18
+   },
+   {
+    "id": "drunk",
+    "weight": 3,
+    "text": "{name} came back with a hangover and a story he will not tell.",
+    "morale": 10
+   },
+   {
+    "id": "fight",
+    "weight": 1.5,
+    "trouble": true,
+    "text": "{name} was in a bar fight and the MPs brought him back. The company commander gave him an Article 15.",
+    "morale": -4
+   },
+   {
+    "id": "late",
+    "weight": 0.8,
+    "trouble": true,
+    "text": "{name} came back two days late. The first sergeant has words for him.",
+    "morale": 2
+   },
+   {
+    "id": "clap",
+    "weight": 0.9,
+    "trouble": true,
+    "text": "{name} came back with a souvenir the aid station has to treat. He sits out the next mission.",
+    "morale": 6,
+    "missNext": true
+   },
+   {
+    "id": "stockade",
+    "weight": 0.4,
+    "trouble": true,
+    "text": "{name} was picked up by the MPs and is in the stockade. He sits out the next mission.",
+    "morale": -10,
+    "missNext": true
+   }
+  ]
+ }
+}

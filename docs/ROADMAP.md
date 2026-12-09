@@ -12,7 +12,7 @@ Still to do:
 - Mines are only found by proximity; add a probe/engineer order and booby-trap variety.
 
 ## Phase 2: campaign layer
-v0.7 done: firebase screen, company commander tasking (7 task types, intensity-steered), firebase attack mission, day counter and calendar. Still to do in this phase: a drawn firebase map you can walk around, bunker/perimeter building, the CO tasking other attached platoons (see below).
+v0.7 done: firebase screen, company commander tasking (7 task types, intensity-steered), firebase attack mission, day counter and calendar. v0.8 done: stand-down at base camp with day choices, events, leave to Saigon and morale into the field. Still to do in this phase: make shelling and false alarms playable (take cover on a base map), men's trouble tied to personalities (Phase 4), a drawn firebase map you can walk around, bunker/perimeter building, the CO tasking other attached platoons (see below).
  (next: firebase loop and company commander tasking)
 Firebase loop: orders from the company commander, patrol/ambush/recon-by-assignment, rest and menial details, shelling and false alarms, leave. Tour clock (12 months, rotation, extensions). Dynamic area intensity.
 

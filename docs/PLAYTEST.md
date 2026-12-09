@@ -33,6 +33,13 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - Firebase under attack: a small enemy force advances on your bunched men from all sides. Get men to cover and call mortars. Its balance is untested by hand (hard in simulation: about 8 KIA with a passive bot).
 - Screenshot-checked: the firebase screen and the briefing after it. Not screenshot-checked: the later days.
 
+## Stand-down and leave (new in v0.8)
+- Play (or skip through) four campaign days. After the fourth mission a message says the platoon is pulled back to Camp Evans. The firebase screen is replaced by the stand-down screen.
+- Day 1: tick up to three men for leave (the checkboxes lock once three are ticked). The Lieutenant is not in the list. Press "Send them on leave".
+- Pick Rest, Drill or the detail each day. Read the event line (mail, a hot meal, an inspection, a false alarm, or a shelling that may wound someone). On day 3 the men on leave come back: look for the Saigon results (some are trouble, some miss the next mission).
+- After the stand-down the firebase tasking returns. In the next mission, men with high morale should hold better under fire than a sour platoon. Hard to feel by eye; see the roster ("≡") for morale if you want it shown (not yet displayed there).
+- Screenshot-checked: leave pick list, day screen, day report. Not screenshot-checked: leaving the stand-down back to the firebase.
+
 ## Bug reports and campaign (new in v0.6.1)
 - Press F8 in a mission: a message says the info was copied; paste it somewhere to check. The mission and seed show next to the clock.
 - Campaign: start a New campaign, finish a mission, close the tab, reopen and Continue. You should be on the next mission, not a repeat.

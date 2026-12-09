@@ -26,7 +26,7 @@ function newWorld(sameSeed) {
   const lt = world.lt; cam.x = lt.x; cam.y = lt.y; cam.zoom = 4;
   ui.shown = 0; ui.log.innerHTML = ''; ui.shownResult = false; ui.sel = null; ui.inspect = null; ui.renderCard(); ui.chips = {}; ui.oob.innerHTML = '';
 }
-const firebase = () => { if (pack.company) ui.showFirebase(pack, campaign, actions); else begin(); };
+const firebase = () => { if (pack.company && pack.rear && campaign.inRear()) ui.showRear(pack, campaign, actions); else if (pack.company) ui.showFirebase(pack, campaign, actions); else begin(); };
 const begin = () => { newWorld(false); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); };
 const actions = {
   restart: (same) => { newWorld(same); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); },
@@ -34,6 +34,7 @@ const actions = {
   newCampaign: () => { campaign = Campaign.fresh((Math.random() * 1e6 | 0) + 1); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
   continueCampaign: (c) => { campaign = c; mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
   begin: () => begin(),
+  save: () => store.save(),
   single: (id) => { mode = 'single'; campaign = null; missionId = id; begin(); },
   // called once when a campaign mission ends: fold the result into the roster
   finish: (result) => {

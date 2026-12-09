@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v0.8.0 - 2026-12-09 - rear-area downtime and leave
+- New data file `rear.json`; new `sim/rear.js`. Stand-down of 3 days at Camp Evans after 4 field days or when the platoon is badly understrength.
+- Day choices (rest, drill, detail), seven random events including mortar shelling that can wound or kill, leave to Saigon for up to 3 men with six outcomes (some bring trouble, a few keep a man out of the next mission).
+- Morale per man (moves with missions and rest) becomes nerve in the field; drill points sharpen aim. The LT is flagged on his roster entry.
+- Tests: `tests/rear.mjs`. Test: PLAYTEST.md "Stand-down and leave".
+
 ## v0.7.0 - 2026-12-09 - firebase loop and company commander tasking
 - New data file `company.json`: the firebase, Captain Hollis (Blackjack Six), seven task types (patrol, cache check, ambush, sniper, bunkers, air assault, perimeter defence), area intensity rules and debrief lines.
 - Campaign mode now starts each day at the firebase screen with the CO's tasking; tasks come from a seeded draw steered by area intensity, never the same twice running, light tasks only when the platoon is understrength. Day counter and real calendar dates (starts 24 Jan 1968).
