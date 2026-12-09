@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Platoon Command: Patrol into Contact</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d110b;color:#d9d6c3;font:14px/1.35 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.bar,.bottom,.log,.status,.roster{position:relative;z-index:2}
+.bar.top{display:flex;gap:5px;align-items:center;padding:6px 8px;background:linear-gradient(#0d110bd9,#0d110b00);flex-wrap:wrap}
+.clock{font:600 14px ui-monospace,Menlo,Consolas,monospace;color:#e6b93f;margin-right:4px;min-width:82px}
+.btn{background:#222a1a;color:#d9d6c3;border:1px solid #4a5638;border-radius:6px;padding:7px 11px;min-width:38px;font:600 13px system-ui;cursor:pointer;min-height:36px}
+.btn.sm{padding:4px 9px;min-height:28px;font-weight:500;font-size:12px}
+.btn.on{background:#6b7b45;color:#fff;border-color:#9fb26a}
+.btn:disabled{opacity:.4}
+.btn.big{padding:12px 20px;font-size:15px;background:#6b7b45;color:#fff}
+.btn.cmd small{display:block;font:500 9px ui-monospace,monospace;opacity:.6;margin-top:-1px}
+.log{position:absolute;top:50px;left:8px;width:min(440px,78vw);pointer-events:none;font-size:12.5px;text-shadow:0 1px 2px #000,0 0 6px #000}
+.ln{padding:1px 0}
+.ln.alert{color:#ff8a6a;font-weight:600}.ln.casualty{color:#ff6a5a}.ln.radio{color:#e8d9a0}.ln.order{color:#9fd0ff}.ln.sys{color:#aaa;font-style:italic}.ln.medic{color:#7be0a0}.ln.info{color:#cfd3c0}
+.bottom{margin-top:auto;background:linear-gradient(#0d110b00,#0d110bf2 22%);padding:16px 8px 8px}
+.hint{font-size:12.5px;padding:0 2px 5px;color:#cfd3c0;min-height:20px}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:5px;overflow-x:auto}
+.row .lbl{font-size:11px;opacity:.6;margin:0 2px 0 8px}
+.row.cmds .btn{flex:1;min-width:0;padding:7px 2px;font-size:12px}
+.oob{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:0 0 auto;min-width:112px;background:#1b2214;border:1px solid #3a4530;border-left:5px solid var(--c);border-radius:6px;padding:5px 8px;cursor:pointer}
+.chip.sel{background:#2a3520;border-color:var(--c)}
+.chip.contact{box-shadow:0 0 0 1px #d9473a inset}
+.chip.contact .st{color:#ff8a6a;font-weight:700}
+.chip.out{opacity:.4}
+.chip .nm{font-weight:700;font-size:12.5px;white-space:nowrap}.chip .ct{font:600 12px ui-monospace,monospace}.chip .st{font-size:11px;opacity:.8;text-transform:capitalize}
+.dn{color:#ff6a5a;font-style:normal}.kd{color:#999;font-style:normal}
+.roster{position:absolute;top:48px;right:8px;background:#151b10ee;border:1px solid #4a5638;border-radius:8px;padding:8px;max-width:calc(100vw - 16px);max-height:55vh;overflow:auto;font-size:11.5px}
+.roster table{border-collapse:collapse;width:100%}.roster td,.roster th{padding:2px 6px;text-align:left;white-space:nowrap}.roster tr.dead{opacity:.45;text-decoration:line-through}.roster tr.down{color:#ff8a6a}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.card2{position:absolute;top:48px;right:8px;width:min(260px,calc(100vw - 16px));background:#151b10f2;border:1px solid #6b7b45;border-radius:8px;padding:9px 11px;font-size:12.5px;z-index:3;max-height:62vh;overflow:auto}
+.card2 .sub2{opacity:.7;font-size:11.5px;margin-bottom:5px}.card2 .ok{color:#8fd16a}.card2 .warn{color:#e0b43c}.card2 .bad{color:#ff6a5a}
+.card2 .bars{display:grid;grid-template-columns:70px 1fr;gap:3px 6px;align-items:center;margin:6px 0}.bar2{height:8px;background:#2a3320;border-radius:4px;overflow:hidden}.bar2 i{display:block;height:100%}
+.card2 ul,.rl{margin:2px 0 0;padding-left:16px}.card2 li{margin:2px 0}
+.rl li{margin:5px 0}.rl span{opacity:.75;font-size:12px}.rl i{opacity:.7;font-size:12px}
+.card h3{margin:14px 0 2px;font-size:13px;color:#e6b93f;text-transform:uppercase;letter-spacing:.04em}
+.radio{position:absolute;top:48px;right:8px;width:min(310px,calc(100vw - 16px));background:#151b10f2;border:1px solid #4a7a8c;border-radius:8px;padding:9px 11px;font-size:12.5px;z-index:4;max-height:68vh;overflow:auto}
+.asset{border-top:1px solid #2c3522;padding:6px 0}.st2{opacity:.65;font-size:11.5px;margin-left:6px}.arow{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.ln.support{color:#8fd3f0}.ev{color:#8fd3f0;font-style:normal}
+.hidden{display:none!important}
+.modal{position:absolute;inset:0;z-index:5;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
+.card{background:#171d11;border:1px solid #5a6a40;border-radius:10px;padding:18px 20px;max-width:520px;max-height:92vh;overflow:auto}
+.card h2{margin:0 0 2px;color:#e6b93f}.card .sub{opacity:.7;margin:0 0 10px;font-size:12.5px}.card li{margin:4px 0}.card ul{padding-left:18px}
+.card .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.aar{width:100%;border-collapse:collapse}.aar td{padding:3px 0;border-bottom:1px solid #2c3522}.aar td:last-child{text-align:right;font-family:ui-monospace,monospace}
+@media (max-height:620px){.row.opts{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="dist/game.js"></script>
+</body>
+</html>

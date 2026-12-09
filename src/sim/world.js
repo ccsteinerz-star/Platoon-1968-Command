@@ -1,0 +1,369 @@
+// The simulation. No DOM, no rendering: step(dt) advances everything; the UI reads state.
+import { makeRng } from '../core/rng.js';
+import { generateMap } from './mapgen.js';
+import { buildFriendly, buildEnemy } from './oob.js';
+import { isActive } from './units.js';
+import { driveElement, driveEnemy, updateUnit, leaderOf, tailOf } from './ai.js';
+import { kill as killUnit, damage, explode } from './combat.js';
+import { separate } from './movement.js';
+import { SupportNet } from './support.js';
+
+export const DT = 0.05;
+
+export class World {
+  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null }) {
+    this.roster = roster; this.pack = pack; this.seed = seed; this.rng = makeRng(seed);
+    this.mission = pack.missions[missionId]; this.missionId = missionId;
+    this.time = 0; this.tick = 0; this.units = [];
+    this.events = []; this.tracers = []; this.booms = [];
+    this.queue = []; this.pendingOrders = [];
+    this.smokes = []; this.fires = []; this.craters = []; this.sfx = []; this.sfxId = 0;
+    this.contacts = new Map(); this.threat = null; this.platContactT = -99; this.lastContactMsg = -99; this.lastFireMsg = -99;
+    this.escaped = 0; this.result = null; this.clearT = null; this.startUs = 0;
+    this.map = generateMap({ terrain: pack.terrain, mission: this.mission, rng: this.rng });
+    buildFriendly(this, this.mission);
+    buildEnemy(this, this.mission);
+    for (const e of this.elements) { e.queue = []; e.lastPendT = -1; e.settings = { pace: 'normal', route: 'quick', formation: 'file', point: false }; e.fireMode = 'free'; }
+    this.usUnits = this.units.filter((u) => u.side === 'us');
+    this.enemyUnits = this.units.filter((u) => u.side === 'enemy');
+    this.elementsAll = [...this.elements, ...this.enemyEls];
+    this._elMap = new Map(this.elementsAll.map((e) => [e.id, e]));
+    this.setupPatrol();
+    this.support = new SupportNet(this, this.mission.support || []);
+    this.startUs = this.usUnits.filter(isActive).length;
+    this.say(this.mission.startMessage || '2nd Platoon is moving out along the trail. Stay alert.', 'sys');
+  }
+
+  elOf(u) { return this._elMap.get(u.elId); }
+  label(u) { return `${u.rank ? u.rank + ' ' : ''}${u.name}`; }
+  pinOf(u) { const S = this.pack.doctrine.suppression; return S.pinBase + S.pinNerve * (u.nerve - 0.75); }
+  say(text, kind = 'info') { this.events.push({ t: this.time, kind, text }); }
+  kill(u) { killUnit(this, u, null); }
+
+  event(kind, u, from) {
+    if (u.side === 'us') {
+      const el = this.elOf(u);
+      const txt = { casualty: `Man down in ${el.name}: ${this.label(u)}${u.medic ? ' (medic)' : ''}.`, wounded: `${this.label(u)} is hit but still in the fight.`, killed: `${this.label(u)} is KIA.`, died: `${this.label(u)} has died of wounds.` }[kind];
+      this.queue.push({ t: this.time + 1.5, fn: () => this.say(txt, kind === 'wounded' ? 'info' : 'casualty') });
+    }
+  }
+
+  // ---------------------------------------------------------------- setup
+  setupPatrol() {
+    const M = this.mission, map = this.map, rng = this.rng;
+    const col = ['sq1', 'hq', 'wpn', 'sq2', 'sq3'].map((id) => this.elById[id]);
+    const units = col.flatMap((e) => e.units);
+    const spacing = 4.5;
+    const headS = units.length * spacing + 25;
+    const kzStart = headS + M.start.distToKillZone, kzLen = M.enemy.ambush.killZoneLen;
+    if (kzStart + kzLen + 40 > map.trailLen) throw new Error('trail too short for scenario');
+    this.kz = { s0: kzStart, s1: kzStart + kzLen };
+    const lzStart = !!(M.start && M.start.type === 'lz' && map.lz);
+    if (lzStart) {
+      // air assault: the platoon is bunched in the clearing, squads in their own corners
+      const lz = map.lz, ang0 = { sq1: 0, hq: 1.57, wpn: 3.14, sq2: 4.2, sq3: 5.3 };
+      for (const e of col) e.units.forEach((u, i) => {
+        const a = ang0[e.id] + (i % 5 - 2) * 0.22, r = 4 + Math.floor(i / 5) * 3.2 + (e.id === 'hq' ? 0 : 3);
+        u.x = lz.x + Math.cos(a) * r; u.y = lz.y + Math.sin(a) * r; u.heading = a; u.posture = 'stand'; u.crumbs = [];
+      });
+      for (const e of col) e.order = { type: 'halt', t: 0 };
+      this.checkpoint = null;
+    } else {
+      units.forEach((u, i) => {
+        const s = headS - i * spacing;
+        const p = map.trailAt(s);
+        const lat = (i % 2 ? 0.7 : -0.7);
+        u.x = p.x - Math.sin(p.heading) * lat; u.y = p.y + Math.cos(p.heading) * lat; u.heading = p.heading;
+        u.posture = 'stand';
+        u.crumbs = [];
+        for (let b = s - 130; b < s - 1; b += 1.5) { const q = map.trailAt(b); u.crumbs.push([q.x, q.y]); }
+      });
+      // orders: lead squad walks the trail, the rest follow the element in front
+      const endP = map.trailAt(map.trailLen - 12);
+      this.checkpoint = { x: endP.x, y: endP.y, r: 14 };
+      col.forEach((e, i) => {
+        e.formation = 'file';
+        e.order = i === 0 ? { type: 'move', x: endP.x, y: endP.y, pace: 'normal', route: 'trail', formation: 'file', t: 0, ignoreContact: false } : { type: 'follow', targetEl: col[i - 1].id, gap: 5, pace: 'normal', t: 0, ignoreContact: false };
+      });
+    }
+    // enemy placement: along a kill zone (ambush, sniper), around a bunker complex, or in a ring around the LZ
+    const A = M.enemy.ambush, style = M.enemy.placement || 'killzone';
+    this.ambush = { mode: 'hidden', t0: 0, dur: rng.range(A.duration[0], A.duration[1]), trig: A.triggerRange };
+    this.bunkers = [];
+    let C = null;
+    if (style === 'bunker') {
+      const p = map.trailAt(this.kz.s0 + 20), side = rng.chance(0.5) ? 1 : -1;
+      C = { x: p.x - Math.sin(p.heading) * side * A.complexOffset, y: p.y + Math.cos(p.heading) * side * A.complexOffset };
+      this.complex = { x: C.x, y: C.y, r: 22 };
+    } else if (style === 'ring' && map.lz) C = { x: map.lz.x, y: map.lz.y };
+    const dugIn = style === 'bunker';
+    this.enemyEls.forEach((el, k) => {
+      const side = k % 2 ? 1 : -1;
+      el.units.forEach((u, i) => {
+        for (let tries = 0; tries < 120; tries++) {
+          let x, y, hx, hy;
+          if (style === 'bunker') { const a = rng.range(0, 6.283), r = rng.range(3, 20); x = C.x + Math.cos(a) * r; y = C.y + Math.sin(a) * r; hx = Math.cos(a); hy = Math.sin(a); }
+          else if (style === 'ring') { const a = rng.range(0, 6.283), r = rng.range(A.ring[0], A.ring[1]); x = C.x + Math.cos(a) * r; y = C.y + Math.sin(a) * r; hx = -Math.cos(a); hy = -Math.sin(a); }
+          else {
+            const s = rng.range(this.kz.s0 + 4, this.kz.s1 - 4), p = map.trailAt(s), off = side * rng.range(A.offset[0], A.offset[1]);
+            x = p.x - Math.sin(p.heading) * off + rng.range(-2, 2); y = p.y + Math.cos(p.heading) * off + rng.range(-2, 2); hx = p.x - x; hy = p.y - y;
+          }
+          if (x < 12 || y < 12 || x > map.size - 12 || y > map.size - 12) continue;
+          if (map.grid.blockedAt(x, y)) continue;
+          const t = map.terrainTypes[map.grid.terrain[map.grid.idx(map.grid.cx(x), map.grid.cy(y))]];
+          if (t.id === 'trail' || t.id === 'stream' || t.id === 'clearing') continue;
+          let clash = false; map.solids.query(x, y, 1.5, (o) => { if (Math.hypot(o.x - x, o.y - y) < o.r + 0.5) clash = true; });
+          if (clash) continue;
+          u.x = x; u.y = y; u.heading = Math.atan2(hy, hx);
+          if (dugIn) { u.dugIn = true; this.bunkers.push({ x, y, id: u.id }); }
+          break;
+        }
+      });
+      const c = el.units.reduce((a, u) => ({ x: a.x + u.x / el.units.length, y: a.y + u.y / el.units.length }), { x: 0, y: 0 });
+      let near = map.trail[0], nd = 1e9;
+      for (const q of map.trail) { const d = Math.hypot(q.x - c.x, q.y - c.y); if (d < nd) { nd = d; near = q; } }
+      let dx = c.x - near.x, dy = c.y - near.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      let ex = c.x, ey = c.y;
+      for (let r = 140; r > 20; r -= 10) { const x = Math.max(15, Math.min(map.size - 15, c.x + dx * r)), y = Math.max(15, Math.min(map.size - 15, c.y + dy * r)); if (!map.grid.blockedAt(x, y)) { ex = x; ey = y; break; } }
+      el.exfil = { x: ex, y: ey };
+    });
+    if (style === 'ring') { // the treeline opens up as the helicopters leave
+      this.ambush.mode = 'engaged'; this.ambush.t0 = 0; this.ambush.why = 'hot LZ';
+      for (const e of this.enemyUnits) { e.holdFire = false; e.fireT = rng.range(4, 9); e.posture = 'prone'; }
+    }
+    // mines and booby traps along the trail
+    this.mines = [];
+    const H = M.hazards;
+    if (H && H.mines) {
+      for (let k = 0, n = H.mines; k < n; k++) {
+        const s = rng.range(headS + 40, map.trailLen - 25), p = map.trailAt(s), off = rng.range(-1.2, 1.2);
+        if (s > this.kz.s0 - 8 && s < this.kz.s1 + 8) continue;
+        this.mines.push({ x: p.x - Math.sin(p.heading) * off, y: p.y + Math.cos(p.heading) * off, state: 'armed' });
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- orders
+  order(elId, spec, queued = false) {
+    const el = this.elById[elId];
+    if (!el || this.result) return false;
+    const L = leaderOf(el);
+    if (!L) return false;
+    const C = this.pack.doctrine.comms;
+    let delay;
+    if (el.id === 'hq') delay = 0.6;
+    else {
+      const d = Math.hypot(this.lt.x - L.x, this.lt.y - L.y);
+      const rto = this.usUnits.find((u) => u.radio && isActive(u));
+      delay = d <= C.voiceRange ? C.voiceDelay : rto && Math.hypot(rto.x - this.lt.x, rto.y - this.lt.y) < 25 ? C.radioDelay : C.noRtoDelay;
+    }
+    delay *= this.rng.range(0.85, 1.25);
+    const when = Math.max(this.time + delay, el.lastPendT + 0.05); // orders to one squad arrive in the order given
+    el.lastPendT = when;
+    if (spec.pace || spec.route || spec.formation || spec.point !== undefined) el.settings = { pace: spec.pace || el.settings.pace, route: spec.route || el.settings.route, formation: spec.formation || el.settings.formation, point: spec.point !== undefined ? spec.point : el.settings.point };
+    this.pendingOrders.push({ t: when, el, spec: { ...spec }, queued });
+    el.pending = (el.pending || 0) + 1;
+    return delay;
+  }
+
+  applyOrder(el, spec, queued = false) {
+    el.pending = Math.max(0, (el.pending || 0) - 1);
+    if (!leaderOf(el)) return;
+    const names = { move: 'Moving out', follow: 'Following', halt: 'Halting', hold: 'Holding position', assault: 'Assaulting', suppress: 'Opening fire on the area', withdraw: 'Breaking contact', casevac: 'Carrying the casualties to the LZ', overwatch: 'Taking up overwatch', flankL: 'Flanking left', flankR: 'Flanking right' };
+    if (spec.type === 'firemode') { el.fireMode = spec.mode; this.say(`${el.name}: ${{ free: 'Weapons free', return: 'Return fire only', hold: 'Hold your fire' }[spec.mode]}.`, 'radio'); return; }
+    const busy = el.order && ['move', 'assault', 'withdraw', 'suppress', 'casevac'].includes(el.order.type);
+    if (queued && busy) { el.queue.push(spec); this.say(`${el.name}: Roger, next: ${(names[spec.type] || spec.type).toLowerCase()}. (${el.queue.length} queued)`, 'radio'); return; }
+    let keepQueue = false;
+    if (spec.type === 'flankL' || spec.type === 'flankR') {
+      // a wide arc to one side, then assault the target from the flank
+      const L = leaderOf(el), vx = spec.x - L.x, vy = spec.y - L.y, d = Math.hypot(vx, vy) || 1, s = spec.type === 'flankL' ? 1 : -1;
+      const off = Math.min(60, d * 0.6), S = this.map.size;
+      const wp = { x: Math.max(10, Math.min(S - 10, L.x + vx * 0.5 + s * vy / d * off)), y: Math.max(10, Math.min(S - 10, L.y + vy * 0.5 - s * vx / d * off)) };
+      const base = { pace: spec.pace === 'cautious' ? 'normal' : spec.pace, formation: spec.formation, route: 'quick', ignoreContact: true };
+      if (!queued) el.queue = [];
+      const move = { type: 'move', x: wp.x, y: wp.y, ...base }, ass = { type: 'assault', x: spec.x, y: spec.y, ...base };
+      if (queued && busy) { el.queue.push(move, ass); this.say(`${el.name}: Roger, flanking ${spec.type === 'flankL' ? 'left' : 'right'} next.`, 'radio'); return; }
+      el.queue.push(ass); spec = { ...move, flankName: s > 0 ? 'flankL' : 'flankR' }; keepQueue = true;
+    }
+    if (!queued && !keepQueue) el.queue = [];
+    if (spec.ignoreContact === undefined) spec = { ...spec, ignoreContact: this.time - this.platContactT < 30 || this.time - el.contactT < 30 };
+    if (spec.formation) el.formation = spec.formation;
+    el.order = { ...spec, t: this.time };
+    el.bound = null;
+    this.say(`${el.name}: ${keepQueue ? (names[spec.flankName] || 'Flanking') : (names[spec.type] || spec.type)}.`, 'radio');
+  }
+
+  addSmoke(x, y, r, dur, density, color) { this.smokes.push({ x, y, r, t0: this.time, t1: this.time + dur, density, color }); this.sound('pop', x, y); }
+  sound(k, x, y, extra) { this.sfx.push({ id: ++this.sfxId, k, x, y, t: this.time, ...extra }); }
+  addFire(x, y, r, dur) { this.fires.push({ x, y, r, t0: this.time, t1: this.time + dur }); }
+  smokeAt(x, y) { let d = 0; for (const s of this.smokes) if (Math.hypot(s.x - x, s.y - y) < s.r && this.time < s.t1) d += s.density * Math.min(1, (this.time - s.t0) / 5); return d; }
+  smokeNear(x, y, r, color) { return this.smokes.some((s) => this.time < s.t1 && (!color || s.color === color) && Math.hypot(s.x - x, s.y - y) < r); }
+  // are enemies in a position to shoot at a landing zone, or are our men under fire there?
+  isHot(x, y, r) {
+    if (this.enemyUnits.some((e) => isActive(e) && this.time - e.firedT < 6 && Math.hypot(e.x - x, e.y - y) < r)) return true;
+    return this.usUnits.some((u) => isActive(u) && u.supp > 25 && Math.hypot(u.x - x, u.y - y) < 50);
+  }
+  updateHazards(dt) {
+    this.smokes = this.smokes.filter((s) => this.time < s.t1 + 8);
+    this.fires = this.fires.filter((f) => this.time < f.t1);
+    if (this.fires.length) for (const u of this.units) {
+      if (!isActive(u) && u.status !== 'down') continue;
+      for (const f of this.fires) if (Math.hypot(u.x - f.x, u.y - f.y) < f.r) { damage(this, u, 22 * dt * 3, null, 'fire'); u.supp = Math.min(100, u.supp + 8 * dt * 3); break; }
+    }
+    if (this.mines.length && this.tick % 10 === 0) this.updateMines();
+    if (this.sfx.length > 300) this.sfx.splice(0, this.sfx.length - 300);
+  }
+
+  updateMines() {
+    const H = this.mission.hazards;
+    for (const m of this.mines) {
+      if (m.state === 'blown') continue;
+      if (m.state === 'marked') { if (this.time > m.clearAt) { m.state = 'blown'; this.booms.push({ x: m.x, y: m.y, t: this.time, r: 3, big: false }); this.say('The marked mine is blown in place.', 'info'); } continue; }
+      for (const u of this.usUnits) {
+        if (!isActive(u)) continue;
+        const d = Math.hypot(u.x - m.x, u.y - m.y);
+        const pm = this.elOf(u) && this.elOf(u).pointMan === u;
+        if (d < 0.9 && u.speedNow > 0.2) { m.state = 'blown'; this.say(`MINE! ${this.label(u)} has stepped on a mine.`, 'alert'); explode(this, m.x, m.y, 4.5, H.dmg, null, { big: true }); break; }
+        if (d < (pm ? 8 : 3) && this.rng.chance(pm ? H.findPoint : H.findOthers)) {
+          m.state = 'marked'; m.clearAt = this.time + 9; this.say(`${this.label(u)}: Mine! Stop, nobody move off the path. I'll mark it.`, 'alert');
+          const el = this.elOf(u); if (el) el.contactT = Math.max(el.contactT, -99); break;
+        }
+      }
+    }
+  }
+
+  advanceQueue(el) {
+    if (!el.queue.length || !leaderOf(el)) return;
+    this.applyOrder(el, el.queue.shift(), true);
+  }
+
+  // ---------------------------------------------------------------- reports
+  bearing(x, y) {
+    const dx = x - this.lt.x, dy = y - this.lt.y;
+    const b = (Math.round(Math.atan2(dx, -dy) * 180 / Math.PI) + 360) % 360;
+    return `${String(b).padStart(3, '0')}°, ${Math.round(Math.hypot(dx, dy))} m`;
+  }
+  noticeFoe(u, foe) {
+    const el = this.elOf(u);
+    if (!el) return;
+    el.contactT = this.time; el.threat = { x: foe.x, y: foe.y, t: this.time };
+    if (u.side !== 'us') return;
+    this.queue.push({ t: this.time + 1.0, fn: () => { for (const m of el.units) if (isActive(m) && m !== u) { const k = m.known.get(foe.id); if (!k || this.time - k.t > 3) m.known.set(foe.id, { x: foe.x, y: foe.y, t: this.time, seenT: k ? k.seenT : -99, vis: false, unc: 4, unit: foe }); } } });
+    this.queue.push({ t: this.time + this.pack.doctrine.comms.reportDelay, fn: () => {
+      this.platContactT = Math.max(this.platContactT, this.time); this.threat = { x: foe.x, y: foe.y, t: this.time };
+      if (this.time - this.lastContactMsg > 8) { this.lastContactMsg = this.time; this.say(`${el.name}: CONTACT! Enemy at ${this.bearing(foe.x, foe.y)}.`, 'alert'); }
+    } });
+  }
+  noticeFire(u, el) {
+    if (this.time - this.lastFireMsg < 8) return;
+    this.lastFireMsg = this.time;
+    const th = u.lastThreat;
+    this.queue.push({ t: this.time + this.pack.doctrine.comms.reportDelay, fn: () => {
+      this.platContactT = Math.max(this.platContactT, this.time); this.threat = { x: th.x, y: th.y, t: this.time };
+      this.say(`${el.name}: Taking fire! Source roughly ${this.bearing(th.x, th.y)}.`, 'alert');
+    } });
+  }
+
+  // ---------------------------------------------------------------- step
+  step(dt = DT) {
+    if (this.result) return;
+    this.time += dt; this.tick++;
+    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].t <= this.time) { const q = this.queue.splice(i, 1)[0]; q.fn(); }
+    for (let i = this.pendingOrders.length - 1; i >= 0; i--) if (this.pendingOrders[i].t <= this.time) { const p = this.pendingOrders.splice(i, 1)[0]; this.applyOrder(p.el, p.spec, p.queued); }
+    this.updateAmbush();
+    this.support.update(dt); this.updateHazards(dt);
+    for (const el of this.elements) driveElement(this, el, dt);
+    for (const el of this.enemyEls) driveEnemy(this, el, dt);
+    for (const u of this.units) updateUnit(this, u, dt);
+    separate(this, this.usUnits.filter(isActive)); separate(this, this.enemyUnits.filter(isActive));
+    if (this.tick % 20 === 0) { this.refreshContacts(); this.checkEnd(); }
+    while (this.tracers.length && this.time - this.tracers[0].t > 0.6) this.tracers.shift();
+    while (this.booms.length && this.time - this.booms[0].t > 1.2) this.booms.shift();
+  }
+
+  updateAmbush() {
+    const A = this.ambush, cfg = this.mission.enemy.ambush;
+    const en = this.enemyUnits;
+    if (A.mode === 'hidden') {
+      let trig = null;
+      for (const e of en) {
+        if (!isActive(e)) continue;
+        if (e.supp > 8 || e.hitT > -50) { trig = 'fired on'; break; }
+        for (const f of this.usUnits) {
+          if (!isActive(f)) continue;
+          const d = Math.hypot(f.x - e.x, f.y - e.y);
+          if (d < A.trig) { trig = 'sprung'; break; }
+          const k = f.known.get(e.id);
+          if (k && k.vis && this.time - k.seenT < 2 && d < 45) { trig = 'compromised'; break; }
+        }
+        if (trig) break;
+      }
+      if (trig) {
+        A.mode = 'engaged'; A.t0 = this.time; A.why = trig;
+        for (const e of en) { e.holdFire = false; e.fireT = this.rng.range(0, 0.5); }
+      }
+    } else if (A.mode === 'engaged') {
+      const total = en.length, out = en.filter((e) => !isActive(e)).length;
+      const frac = out / total;
+      let pressed = false;
+      if (frac > 0.2) for (const e of en) { if (!isActive(e)) continue; for (const f of this.usUnits) if (isActive(f) && Math.hypot(f.x - e.x, f.y - e.y) < 15) { pressed = true; break; } if (pressed) break; }
+      if (frac >= cfg.withdrawCasualtyFrac || this.time - A.t0 > A.dur || pressed) {
+        A.mode = 'withdraw';
+        this.say('The enemy fire is slackening. They may be pulling out.', 'info');
+      }
+    }
+  }
+
+  refreshContacts() {
+    const best = new Map();
+    for (const u of this.usUnits) {
+      if (!isActive(u)) continue;
+      for (const [id, k] of u.known) {
+        if (!k.unit || k.unit.side !== 'enemy') continue;
+        const age = this.time - k.t;
+        if (age > 12) continue;
+        const vis = k.vis && this.time - k.seenT < 1.5;
+        const cur = best.get(id);
+        if (!cur || (vis && !cur.vis) || (vis === cur.vis && k.t > cur.t)) best.set(id, { x: k.x, y: k.y, t: k.t, vis, unc: vis ? 0 : k.unc });
+      }
+    }
+    const when = this.time + this.pack.doctrine.comms.reportDelay;
+    this.queue.push({ t: when, fn: () => { for (const [id, c] of best) this.contacts.set(id, c); for (const [id, c] of this.contacts) if (this.time - c.t > 20) this.contacts.delete(id); } });
+  }
+
+  checkEnd() {
+    if (this.result) return;
+    const us = this.usUnits, en = this.enemyUnits;
+    if (this.lt.status === 'dead' || this.lt.status === 'down') return this.finish('lt_down', 'The platoon leader is down. The platoon loses its commander.');
+    const act = us.filter(isActive).length;
+    if (act < this.startUs * 0.4) return this.finish('ineffective', 'The platoon is combat ineffective and breaks off.');
+    if (this.ambush.mode !== 'hidden') {
+      const enAct = en.filter(isActive).length;
+      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.finish('held', 'The ambush is over and the platoon holds the ground.'); }
+      else this.clearT = null;
+    }
+    if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
+    // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
+    const cp = this.checkpoint;
+    if (cp && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.finish('no_contact', 'The patrol reached its checkpoint without contact.');
+  }
+
+  finish(outcome, text) {
+    this.result = { outcome, text, ...this.summary() };
+    this.say(text, 'sys');
+  }
+
+  summary() {
+    const us = this.usUnits, en = this.enemyUnits;
+    const dead = us.filter((u) => u.status === 'dead').length;
+    const down = us.filter((u) => u.status === 'down').length;
+    const wnd = us.filter((u) => u.status === 'wounded').length;
+    const men = us.map((u) => ({ slot: u.slot, replacement: !!u.replacement, isLt: u.isLt, id: u.id, name: u.name, rank: u.rank, role: u.roleName, squad: this.elOf(u).name, status: u.status, stabilized: u.stabilized, dow: u.diedOfWounds, evac: !!u.evac, exp: u.exp, kills: u.kills, shots: u.shots, hits: u.hits, wounds: u.wounds.slice() }));
+    return {
+      men, contact: this.ambush.mode !== 'hidden',
+      time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,
+      enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
+      usEvac: us.filter((u) => u.evac).length, usStabilized: us.filter((u) => u.status === 'down' && u.stabilized).length, usRounds: us.reduce((a, u) => a + u.shots, 0), enemyRounds: en.reduce((a, u) => a + u.shots, 0),
+    };
+  }
+}

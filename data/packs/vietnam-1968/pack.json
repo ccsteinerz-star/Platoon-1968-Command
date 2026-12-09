@@ -1,0 +1,26 @@
+{
+  "id": "vietnam-1968",
+  "name": "Vietnam: fictional company, 1st Cavalry Division (Airmobile)",
+  "sides": {
+    "us": "US Army",
+    "enemy": "NVA / VC"
+  },
+  "setting": {
+    "note": "Fictional company in a real area. Area intensity is a dynamic factor, not fixed to history.",
+    "defaultArea": "quang-tri-thua-thien-foothills",
+    "areaName": "Quang Tri / Thua Thien foothills, near Camp Evans",
+    "operation": "Operation Jeb Stuart",
+    "startDate": "1968-01-24"
+  },
+  "files": [
+    "weapons",
+    "terrain",
+    "oob",
+    "enemy",
+    "doctrine",
+    "missions",
+    "names",
+    "support",
+    "campaign"
+  ]
+}

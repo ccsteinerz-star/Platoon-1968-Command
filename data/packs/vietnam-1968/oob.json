@@ -1,0 +1,39 @@
+{
+  "_note": "Order of battle template. Roles define gear; the platoon lists elements. A mission's friendly.fill thins the roster to model an under-strength platoon.",
+  "experience": {
+    "green": { "aim": 1.35, "detect": 0.85, "nerve": 0.75 },
+    "seasoned": { "aim": 1.0, "detect": 1.0, "nerve": 1.0 },
+    "veteran": { "aim": 0.75, "detect": 1.2, "nerve": 1.25 }
+  },
+  "roles": {
+    "plt_ldr": { "name": "Platoon Leader", "rank": "2LT", "weapon": "m16a1", "mags": 12, "exp": "seasoned" },
+    "plt_sgt": { "name": "Platoon Sergeant", "rank": "SFC", "weapon": "m16a1", "mags": 14, "exp": "veteran" },
+    "rto": { "name": "RTO", "rank": "SP4", "weapon": "m16a1", "mags": 10, "radio": true },
+    "medic": { "name": "Medic", "rank": "SP4", "weapon": "m16a1", "mags": 6, "medic": true },
+    "sqd_ldr": { "name": "Squad Leader", "rank": "SSG", "weapon": "m16a1", "mags": 14, "exp": "seasoned" },
+    "team_ldr": { "name": "Team Leader", "rank": "SGT", "weapon": "m16a1", "mags": 14, "exp": "seasoned" },
+    "grenadier": { "name": "Grenadier", "rank": "SP4", "weapon": "m79", "mags": 14 },
+    "rifleman": { "name": "Rifleman", "rank": "PFC", "weapon": "m16a1", "mags": 14 },
+    "mg_gunner": { "name": "MG Gunner", "rank": "SP4", "weapon": "m60", "mags": 5 },
+    "mg_asst": { "name": "Assistant Gunner", "rank": "PFC", "weapon": "m16a1", "mags": 10 },
+    "mg_bearer": { "name": "Ammo Bearer", "rank": "PVT", "weapon": "m16a1", "mags": 10 }
+  },
+  "platoon": {
+    "name": "2nd Platoon",
+    "elements": [
+      { "id": "hq", "kind": "hq", "name": "Platoon HQ", "leader": "plt_ldr", "teams": [{ "id": "A", "members": ["plt_sgt", "rto", "medic"] }] },
+      { "id": "sq1", "kind": "squad", "name": "1st Squad", "leader": "sqd_ldr", "teams": [
+        { "id": "A", "members": ["team_ldr", "grenadier", "rifleman", "rifleman"] },
+        { "id": "B", "members": ["team_ldr", "grenadier", "rifleman", "rifleman"] } ] },
+      { "id": "sq2", "kind": "squad", "name": "2nd Squad", "leader": "sqd_ldr", "teams": [
+        { "id": "A", "members": ["team_ldr", "grenadier", "rifleman", "rifleman"] },
+        { "id": "B", "members": ["team_ldr", "grenadier", "rifleman", "rifleman"] } ] },
+      { "id": "sq3", "kind": "squad", "name": "3rd Squad", "leader": "sqd_ldr", "teams": [
+        { "id": "A", "members": ["team_ldr", "grenadier", "rifleman", "rifleman"] },
+        { "id": "B", "members": ["team_ldr", "grenadier", "rifleman", "rifleman"] } ] },
+      { "id": "wpn", "kind": "weapons", "name": "Weapons Squad", "leader": "mg_gunner", "teams": [
+        { "id": "A", "members": ["mg_asst", "mg_bearer"] },
+        { "id": "B", "members": ["mg_gunner", "mg_asst", "mg_bearer"] } ] }
+    ]
+  }
+}

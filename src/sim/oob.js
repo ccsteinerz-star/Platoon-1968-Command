@@ -1,0 +1,86 @@
+// Build order-of-battle from the data pack. Friendly platoon from oob.json; enemy from enemy.json.
+import { makeUnit } from './units.js';
+
+export function buildFriendly(w, mission) {
+  const { oob, names } = w.pack;
+  const fill = mission.friendly.fill;
+  const mix = mission.friendly.expMix;
+  const used = new Set();
+  const nm = () => {
+    for (let k = 0; k < 50; k++) {
+      const n = w.rng.pick(names.last);
+      if (!used.has(n)) { used.add(n); return n; }
+    }
+    return w.rng.pick(names.last);
+  };
+  const els = [];
+  for (const ed of oob.platoon.elements) {
+    const el = { id: ed.id, side: 'us', name: ed.name, kind: ed.kind, units: [], teams: [], order: null, formation: 'file', pace: 'normal', crumbsOn: true, bound: null, contactT: -99, lastOrderT: -99, ignoreContact: false, pending: 0 };
+    let seq = 0; const nth = {};
+    const makeOne = (roleId, teamId, isLeader) => {
+      const r = oob.roles[roleId];
+      const slot = `${el.id}:${roleId}:${(nth[roleId] = (nth[roleId] || 0) + 1)}`;
+      const saved = w.roster && w.roster.people[slot]; // campaign: the same man as last mission
+      const absentable = !isLeader && ['rifleman', 'grenadier', 'mg_bearer', 'mg_asst'].includes(roleId);
+      if (saved && saved.status === 'recovering' && roleId !== 'plt_ldr') return null;
+      if (!saved && absentable && !w.rng.chance(fill)) return null;
+      const keep = saved && saved.status === 'active';
+      const replacement = !!saved && saved.status === 'kia';
+      const exp = keep ? saved.exp : replacement ? 'green' : (r.exp || ['green', 'seasoned', 'veteran'][w.rng.weighted(mix)]);
+      const isLt = roleId === 'plt_ldr';
+      if (keep) used.add(saved.name);
+      const u = makeUnit(w, { side: 'us', name: keep ? saved.name : nm(), rank: r.rank, role: roleId, roleName: r.name, elId: el.id, teamId, order: seq++, exp, weapon: r.weapon, mags: r.mags, radio: r.radio, medic: r.medic, isLt });
+      u.slot = slot; u.replacement = replacement; u.career = keep ? { kills: saved.kills, wounds: saved.wounds, missions: saved.missions } : null;
+      el.units.push(u);
+      return u;
+    };
+    const leaderRole = ed.leader;
+    // squad/weapons leader is a unit of its own except weapons squad (leader is the MG gunner in team B list)
+    let leaderUnit = null;
+    if (ed.kind === 'hq') leaderUnit = makeOne(leaderRole, 'L', true);
+    else if (ed.kind === 'squad') leaderUnit = makeOne(leaderRole, 'L', true);
+    for (const td of ed.teams) {
+      const team = { id: td.id, units: [] };
+      for (let i = 0; i < td.members.length; i++) {
+        const rid = td.members[i];
+        const isTL = rid === 'team_ldr';
+        // weapons squad: gunner role in team B doubles as element leader
+        const u = makeOne(rid, td.id, isTL || (ed.kind === 'weapons' && rid === 'mg_gunner' && !leaderUnit));
+        if (u) { team.units.push(u); if (ed.kind === 'weapons' && rid === 'mg_gunner' && !leaderUnit) leaderUnit = u; }
+      }
+      el.teams.push(team);
+    }
+    if (leaderUnit) { const t0 = { id: 'L', units: [leaderUnit] }; if (ed.kind !== 'weapons') el.teams.unshift(t0); }
+    // order units by seniority: leader first, then team leaders, then rest
+    const rank = (u) => (u === leaderUnit ? 0 : u.role === 'team_ldr' || u.role === 'plt_sgt' ? 1 : u.role === 'rto' || u.role === 'medic' ? 2 : 3);
+    el.units.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+    el.units.forEach((u, i) => (u.order = i));
+    el.leaderId = leaderUnit ? leaderUnit.id : el.units[0].id;
+    if (ed.kind === 'weapons') { /* two MG teams: split by team id for bounding */ }
+    els.push(el);
+  }
+  w.elements = els;
+  w.elById = Object.fromEntries(els.map((e) => [e.id, e]));
+  w.lt = w.units.find((u) => u.isLt);
+}
+
+export function buildEnemy(w, mission) {
+  const { enemy, oob, names } = w.pack;
+  const force = enemy.forces[mission.enemy.force];
+  const nSq = Math.max(1, Math.round(force.squadsPerStrength * mission.enemy.strength));
+  const els = [];
+  for (let s = 0; s < nSq; s++) {
+    const el = { id: 'e' + (s + 1), side: 'enemy', name: `Enemy group ${s + 1}`, kind: 'enemy', units: [], teams: [], order: null, mode: 'hidden', formation: 'line', pace: 'normal', bound: null };
+    for (const rid of force.squad) {
+      const r = enemy.roles[rid];
+      const exp = r.exp || ['green', 'seasoned', 'veteran'][w.rng.weighted(force.expMix)];
+      const u = makeUnit(w, { side: 'enemy', name: `NVA-${w.units.length}`, rank: '', role: rid, roleName: r.name, elId: el.id, teamId: 'A', order: el.units.length, exp, weapon: r.weapon, mags: r.mags, detectMult: r.detectMult, seeThru: r.seeThru });
+      u.posture = 'prone';
+      el.units.push(u);
+    }
+    el.teams.push({ id: 'A', units: el.units.slice() });
+    el.leaderId = el.units[0].id;
+    els.push(el);
+  }
+  w.enemyEls = els;
+}

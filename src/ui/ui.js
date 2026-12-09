@@ -1,0 +1,352 @@
+// HUD, input and orders. Talks to the World only through world.order() and by reading state.
+import { isActive } from '../sim/units.js';
+import { EL_COLORS } from '../render/draw.js';
+import { leaderOf } from '../sim/ai.js';
+import { lzScore } from '../sim/support.js';
+
+const CMDS = [
+  { id: 'move', label: 'Move', key: 'm', pt: true },
+  { id: 'halt', label: 'Halt', key: 'x' },
+  { id: 'hold', label: 'Hold', key: 'h' },
+  { id: 'assault', label: 'Assault', key: 'a', pt: true },
+  { id: 'suppress', label: 'Suppress', key: 's', pt: true },
+  { id: 'withdraw', label: 'Withdraw', key: 'w', pt: true },
+  { id: 'casevac', label: 'Casevac', key: 'c', pt: true },
+  { id: 'overwatch', label: 'Overwatch', key: 'o', pt: true },
+  { id: 'flankL', label: 'Flank L', key: 'q', pt: true },
+  { id: 'flankR', label: 'Flank R', key: 'e', pt: true },
+];
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+export class UI {
+  constructor(root, cam, getWorld, actions) {
+    this.root = root; this.cam = cam; this.getWorld = getWorld; this.actions = actions;
+    this.sel = null; this.targeting = null; this.hover = null; this.follow = true;
+    this.pace = 'normal'; this.fmt = 'file'; this.route = 'quick'; this.queueMode = false; this.inspect = null; this.radioOpen = false; this.supportCmd = null; this.radioSig = ''; this.speed = 0; this.logN = 0; this.shown = 0; this.rosterOpen = false;
+    this.build();
+  }
+  get w() { return this.getWorld(); }
+
+  build() {
+    const r = this.root;
+    r.innerHTML = '';
+    this.canvas = el('canvas'); r.appendChild(this.canvas);
+    const top = el('div', 'bar top');
+    this.clock = el('div', 'clock', 'T+ 00:00');
+    this.btnPause = el('button', 'btn', '⏸');
+    this.speedBtns = [1, 2, 4].map((s) => { const b = el('button', 'btn', s + '×'); b.onclick = () => this.setSpeed(s); return b; });
+    this.btnPause.onclick = () => this.setSpeed(this.speed === 0 ? (this.lastSpeed || 1) : 0);
+    this.btnFollow = el('button', 'btn on', '⌖'); this.btnFollow.title = 'Follow the LT (F)'; this.btnFollow.onclick = () => { this.follow = !this.follow; this.refreshTop(); };
+    this.btnRoster = el('button', 'btn', '≡'); this.btnRoster.title = 'Squad roster'; this.btnRoster.onclick = () => { this.rosterOpen = !this.rosterOpen; this.renderRoster(); };
+    this.btnRadio = el('button', 'btn', 'Radio (R)'); this.btnRadio.title = 'Radio: fire support, air, medevac (R)'; this.btnRadio.onclick = () => { this.radioOpen = !this.radioOpen; this.radioSig = ''; this.renderRadio(); };
+    this.btnSound = el('button', 'btn', 'Sound: on'); this.btnSound.title = 'Toggle sound (U)'; this.btnSound.onclick = () => this.toggleSound();
+    this.btnFog = el('button', 'btn on', 'Fog: on'); this.btnFog.title = 'Fog of war: darken ground your men cannot see (G)'; this.fog = true; this.btnFog.onclick = () => this.toggleFog();
+    top.append(this.clock, this.btnPause, ...this.speedBtns, this.btnFollow, this.btnRoster, this.btnRadio, this.btnSound, this.btnFog);
+    this.log = el('div', 'log');
+    this.status = el('div', 'status');
+    const bottom = el('div', 'bottom');
+    this.hint = el('div', 'hint', 'Select a squad below, then give it an order.');
+    this.cmdRow = el('div', 'row cmds');
+    this.cmdBtns = CMDS.map((c) => { const b = el('button', 'btn cmd', `${c.label}<small>${c.key.toUpperCase()}</small>`); b.onclick = () => this.command(c); this.cmdRow.appendChild(b); return b; });
+    this.optRow = el('div', 'row opts');
+    this.paceBtns = ['cautious', 'normal', 'fast'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('pace', p); }; return b; });
+    this.fmtBtns = ['file', 'wedge', 'line'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('formation', p); }; return b; });
+    this.routeBtns = ['quick', 'trail', 'direct'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('route', p); }; return b; });
+    this.btnQueue = el('button', 'btn sm', 'Queue: off'); this.btnQueue.title = 'Add orders to a squad plan (or hold Shift)'; this.btnQueue.onclick = () => { this.queueMode = !this.queueMode; this.refreshOpts(); this.updateHint(); };
+    this.fireBtns = [['free', 'Weapons free'], ['return', 'Return fire'], ['hold', 'Hold fire']].map(([m, t]) => { const b = el('button', 'btn sm', t); b.dataset.m = m; b.onclick = () => { if (!this.sel) return; const d = this.w.order(this.sel.id, { type: 'firemode', mode: m }); if (d !== false) this.w.say(`Order to ${this.sel.name}: ${t}. (reaches them in ~${d.toFixed(0)}s)`, 'order'); this.sel.fireModeUI = m; this.refreshOpts(); }; return b; });
+    this.btnPoint = el('button', 'btn sm', 'Point man: off'); this.btnPoint.onclick = () => { if (!this.sel) return; this.point = !this.point; this.sel.settings = { ...this.sel.settings, point: this.point }; this.refreshOpts(); };
+    this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint);
+    this.oob = el('div', 'oob');
+    bottom.append(this.hint, this.cmdRow, this.optRow, this.oob);
+    this.roster = el('div', 'roster hidden'); this.card = el('div', 'card2 hidden'); this.radio = el('div', 'radio hidden');
+    this.modal = el('div', 'modal hidden');
+    r.append(top, this.log, this.status, bottom, this.roster, this.card, this.radio, this.modal);
+    this.chips = {};
+    this.refreshOpts(); this.refreshTop();
+    this.bindInput();
+  }
+
+  toggleSound() { if (!this.sound) return; this.sound.setMuted(!this.sound.muted); this.btnSound.textContent = 'Sound: ' + (this.sound.muted ? 'off' : 'on'); this.btnSound.classList.toggle('on', !this.sound.muted); }
+  toggleFog() { this.fog = !this.fog; this.btnFog.textContent = 'Fog: ' + (this.fog ? 'on' : 'off'); this.btnFog.classList.toggle('on', this.fog); }
+  setSpeed(s) { if (s > 0) this.lastSpeed = s; this.speed = s; this.refreshTop(); }
+  refreshTop() {
+    this.btnPause.classList.toggle('on', this.speed === 0);
+    this.speedBtns.forEach((b, i) => b.classList.toggle('on', this.speed === [1, 2, 4][i]));
+    this.btnFollow.classList.toggle('on', this.follow);
+  }
+  setOpt(k, v) {
+    if (k === 'pace') this.pace = v; else if (k === 'route') this.route = v; else this.fmt = v;
+    if (this.sel) this.sel.settings = { ...(this.sel.settings || {}), [k]: v };
+    this.refreshOpts();
+  }
+  refreshOpts() {
+    this.btnQueue.textContent = this.queueMode ? 'Queue: ON' : 'Queue: off'; this.btnQueue.classList.toggle('on', this.queueMode);
+    this.paceBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.pace));
+    this.fmtBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.fmt));
+    this.routeBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.route));
+    const fm = this.sel ? this.sel.fireModeUI || this.sel.fireMode || 'free' : 'free';
+    this.fireBtns.forEach((b) => b.classList.toggle('on', b.dataset.m === fm));
+    this.btnPoint.textContent = 'Point man: ' + (this.point ? 'on' : 'off'); this.btnPoint.classList.toggle('on', !!this.point);
+  }
+
+  select(el_) {
+    this.sel = el_; this.targeting = null;
+    const st = el_ && el_.settings; // each squad remembers how it was last told to move
+    if (st) { this.pace = st.pace; this.route = st.route; this.fmt = st.formation; this.point = !!st.point; }
+    this.refreshOpts(); this.updateHint(); this.renderRoster();
+  }
+
+  command(c) {
+    const w = this.w;
+    if (!this.sel || w.result) { this.hint.textContent = 'Select a squad first.'; return; }
+    if (c.pt) { this.targeting = c.id; this.updateHint(); return; }
+    const d = w.order(this.sel.id, { type: c.id, formation: this.fmt });
+    this.sent(c.label, d);
+  }
+  sent(label, delay, queued) {
+    if (delay === false) { this.targeting = null; this.hint.textContent = 'That squad cannot receive orders.'; return; }
+    this.w.say(`Order to ${this.sel.name}: ${label}${queued ? ' (queued)' : ''}. (reaches them in ~${delay.toFixed(0)}s)`, 'order');
+    if (!queued) this.targeting = null;
+    this.updateHint();
+  }
+  place(wx, wy, shift) {
+    const w = this.w, t = this.targeting;
+    if (t === 'support') { this.callSupport({ x: wx, y: wy }); return; }
+    if (!t || !this.sel) return;
+    const queued = !!(shift || this.queueMode) && t !== 'halt' && t !== 'hold';
+    const d = w.order(this.sel.id, { type: t, x: wx, y: wy, pace: this.pace, formation: this.fmt, route: this.route, point: !!this.point }, queued);
+    this.sent(CMDS.find((c) => c.id === t).label, d, queued);
+  }
+  lzCheck(x, y, r) { const k = (x | 0) + ',' + (y | 0); if (this._lzk !== k) { this._lzk = k; this._lzr = lzScore(this.w, x, y, r); } return this._lzr; }
+  callSupport(pt, confirm) {
+    const sc = this.supportCmd; if (!sc) return;
+    const r = this.w.support.request(sc.assetId, sc.cmd.id, pt, { confirm });
+    if (r.warn) {
+      this.showModal(`<h2>Danger close</h2><p>${r.msg}</p><p class="sub">Rounds can land among your own men. The pilot or gun crew will want you to be sure.</p>`, [['Confirm', () => this.callSupport(pt, true)], ['Cancel', () => {}]]);
+      return;
+    }
+    if (!r.ok) this.w.say(r.msg, 'alert');
+    this.targeting = null; this.supportCmd = null; this.updateHint(); this.radioSig = '';
+  }
+  renderRadio() {
+    const w = this.w, box = this.radio;
+    box.classList.toggle('hidden', !this.radioOpen);
+    this.btnRadio.classList.toggle('on', this.radioOpen);
+    if (!this.radioOpen) return;
+    const net = w.support, rto = net.radio();
+    const sig = net.assets.map((a) => a.id + net.status(a)).join('|') + !!rto;
+    if (sig === this.radioSig) return; this.radioSig = sig;
+    box.innerHTML = `<div class="rh"><b>Radio net</b> <button class="btn sm" id="rdx">close</button></div><div class="sub2">${rto ? `RTO ${rto.name} is with you.` : '<b class="bad">No radio nearby.</b> Get the RTO within 30 m.'}</div>`;
+    for (const a of net.assets) {
+      const sec = el('div', 'asset', `<div><b>${a.def.name}</b> <span class="st2">${net.status(a)}</span></div>`);
+      const row = el('div', 'arow');
+      for (const c of net.commands(a)) {
+        const b = el('button', 'btn sm', c.label);
+        b.onclick = () => {
+          if (c.target === 'none') { const r = w.support.request(a.id, c.id, null, {}); if (!r.ok) w.say(r.msg, 'alert'); this.radioSig = ''; return; }
+          this.supportCmd = { assetId: a.id, cmd: c }; this.targeting = 'support';
+          this.hint.innerHTML = `<b>${a.def.callsign}</b>: ${c.label}. Tap the map ${c.target === 'lz' ? '(pick a clearing, the marker shows green when a helicopter can land)' : 'for the target'}. <u>Esc</u> cancels.`;
+          this.radioOpen = false; this.renderRadio();
+        };
+        row.appendChild(b);
+      }
+      sec.appendChild(row); box.appendChild(sec);
+    }
+    box.querySelector('#rdx').onclick = () => { this.radioOpen = false; this.renderRadio(); };
+  }
+  updateHint() {
+    if (this.targeting === 'support') return;
+    if (this.targeting) this.hint.innerHTML = `<b>${CMDS.find((c) => c.id === this.targeting).label}</b> ${this.sel ? this.sel.name : ''}: tap the map to place it. ${this.queueMode ? '<b>Queue on:</b> keep tapping to add steps, <u>Esc</u> to finish.' : '<u>Shift</u>-tap queues it, <u>Esc</u> cancels.'}`;
+    else if (this.sel) this.hint.innerHTML = `<b style="color:${EL_COLORS[this.sel.id]}">${this.sel.name}</b> selected. Choose an order.`;
+    else this.hint.textContent = 'Select a squad below, then give it an order.';
+  }
+
+  bindInput() {
+    const cv = this.canvas, cam = this.cam, ptrs = new Map();
+    let moved = 0, pinch0 = 0;
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); } });
+    cv.addEventListener('pointermove', (e) => {
+      const rect = cv.getBoundingClientRect();
+      this.hover = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      if (ptrs.size === 2) {
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch0 > 0) cam.zoomAt((a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top, d / pinch0); pinch0 = d; moved = 99; return;
+      }
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 8) { cam.pan(dx, dy); if (this.follow) { this.follow = false; this.refreshTop(); } }
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+    const up = (e) => {
+      const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId);
+      if (!was || ptrs.size > 0) return;
+      if (moved <= 8) this.tap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top, e.shiftKey);
+    };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', (e) => ptrs.delete(e.pointerId));
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); cam.zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ') { e.preventDefault(); this.setSpeed(this.speed === 0 ? (this.lastSpeed || 1) : 0); }
+      else if (k === '1') this.setSpeed(1); else if (k === '2') this.setSpeed(2); else if (k === '3' || k === '4') this.setSpeed(4);
+      else if (k === 'escape') { this.targeting = null; this.supportCmd = null; this.updateHint(); }
+      else if (k === 'u') this.toggleSound();
+      else if (k === 'g') this.toggleFog();
+      else if (k === 'r') { this.radioOpen = !this.radioOpen; this.radioSig = ''; this.renderRadio(); }
+      else if (k === 'tab') { e.preventDefault(); const els = this.w.elements; const i = els.indexOf(this.sel); this.select(els[(i + 1) % els.length]); }
+      else if (k === 'f') { this.follow = !this.follow; this.refreshTop(); }
+      else { const c = CMDS.find((c) => c.key === k); if (c) this.command(c); }
+    });
+  }
+
+  tap(sx, sy, shift) {
+    const cam = this.cam, w = this.w;
+    if (this.targeting) { this.place(cam.wx(sx), cam.wy(sy), shift); return; }
+    let best = null, bd = 20;
+    for (const u of w.usUnits) { if (u.status === 'gone') continue; const d = Math.hypot(cam.sx(u.x) - sx, cam.sy(u.y) - sy); if (d < bd) { bd = d; best = u; } }
+    if (best) { this.select(w.elOf(best)); this.inspect = best; this.renderCard(); }
+  }
+
+  renderCard() {
+    const u = this.inspect, c = this.card;
+    if (!u) { c.classList.add('hidden'); return; }
+    const w = this.w, pin = w.pinOf(u);
+    const nerve = u.nerve > 1.15 ? 'rock steady' : u.nerve > 0.95 ? 'steady' : u.nerve > 0.8 ? 'nervous' : 'jumpy';
+    let cond;
+    if (u.status === 'dead') cond = u.diedOfWounds ? '<b class="bad">Died of wounds</b>' : '<b class="bad">Killed in action</b>';
+    else if (u.status === 'down') cond = u.stabilized ? '<b class="warn">Down. Bleeding stopped, needs evacuation.</b>' : '<b class="bad">Down and bleeding. Needs a medic now.</b>';
+    else if (u.status === 'wounded') cond = '<b class="warn">Wounded, still fighting (slower, worse aim)</b>';
+    else cond = '<b class="ok">Fit</b>';
+    const extra = u.treating ? `Treating ${w.label(u.treating)}.` : u.brokenT > 0 ? 'Panicked, falling back.' : u.supp > pin ? 'Pinned down.' : u.supp > 12 ? 'Under fire.' : '';
+    const hp = Math.max(0, Math.min(100, u.hp));
+    const wl = u.wounds.length ? u.wounds.map((x) => `<li>${x.sev} ${x.what}, ${x.loc} <i>(T+${Math.floor(x.t / 60)}:${String(x.t % 60).padStart(2, '0')})</i></li>`).join('') : '<li>none</li>';
+    c.classList.remove('hidden');
+    c.innerHTML = `<div class="rh"><b>${w.label(u)}</b><button class="btn sm" id="cx">×</button></div>
+      <div class="sub2">${u.roleName} · ${w.elOf(u).name} · ${u.exp}</div>
+      <div>${cond}${extra ? '<br>' + extra : ''}</div>
+      <div class="bars"><span>Health</span><div class="bar2"><i style="width:${hp}%;background:${hp > 55 ? '#7bb661' : hp > 25 ? '#e0b43c' : '#d9473a'}"></i></div>
+      <span>Under fire</span><div class="bar2"><i style="width:${Math.min(100, u.supp / pin * 100)}%;background:#e98a3c"></i></div></div>
+      <div>${u.wdef.name}: ${u.mag} in mag, ${u.mags} spare${u.dry ? ' <b class="bad">(dry)</b>' : ''}</div>
+      <div>Nerve: ${nerve}</div>
+      <div>Record: ${u.kills} kill${u.kills === 1 ? '' : 's'}, ${u.shots} shots, ${u.hits} hits</div>
+      <div class="wl"><b>Wounds</b><ul>${wl}</ul></div>`;
+    c.querySelector('#cx').onclick = () => { this.inspect = null; this.renderCard(); };
+  }
+
+  // called every frame
+  update() {
+    const w = this.w;
+    const t = Math.floor(w.time); this.clock.textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    // log
+    while (this.shown < w.events.length) {
+      const ev = w.events[this.shown++];
+      const d = el('div', 'ln ' + ev.kind, ev.text); this.log.appendChild(d);
+      while (this.log.children.length > 7) this.log.removeChild(this.log.firstChild);
+      d.dataset.t = performance.now();
+    }
+    for (const d of this.log.children) { const age = (performance.now() - d.dataset.t) / 1000; d.style.opacity = Math.max(0.35, 1 - age / 40); }
+    // chips
+    for (const e of w.elements) {
+      let c = this.chips[e.id];
+      if (!c) {
+        c = this.chips[e.id] = { root: el('div', 'chip'), name: el('div', 'nm'), cnt: el('div', 'ct'), st: el('div', 'st') };
+        c.root.style.setProperty('--c', EL_COLORS[e.id]);
+        c.root.append(c.name, c.cnt, c.st); c.root.onclick = () => { this.select(e); const L = leaderOf(e); if (L) { this.follow = false; this.refreshTop(); this.cam.x = L.x; this.cam.y = L.y; } };
+        this.oob.appendChild(c.root);
+      }
+      const act = e.units.filter(isActive).length, tot = e.units.length, down = e.units.filter((u) => u.status === 'down').length, ev = e.units.filter((u) => u.evac).length, dead = e.units.filter((u) => u.status === 'dead').length;
+      c.name.textContent = e.name;
+      c.cnt.innerHTML = `${act}/${tot}${down ? ` <i class="dn">${down}↓</i>` : ''}${dead ? ` <i class="kd">${dead}✝</i>` : ''}${ev ? ` <i class="ev">${ev}✚</i>` : ''}`;
+      const inC = w.time - e.contactT < 12;
+      const o = e.order ? e.order.type : 'halt';
+      c.st.textContent = (e.pending ? '⋯ ' : '') + (!act ? 'out' : inC ? 'IN CONTACT' : o);
+      c.root.classList.toggle('contact', inC && act > 0); c.root.classList.toggle('sel', e === this.sel); c.root.classList.toggle('out', !act);
+    }
+    this.cmdBtns.forEach((b) => b.disabled = !this.sel || !!w.result);
+    this.tick = (this.tick || 0) + 1;
+    if (this.inspect && this.tick % 6 === 0) this.renderCard();
+    if (this.rosterOpen && this.tick % 20 === 0) this.renderRoster();
+    if (this.radioOpen && this.tick % 15 === 0) this.renderRadio();
+    if (w.result && !this.shownResult) { this.shownResult = true; this.showResult(); }
+  }
+
+  renderRoster() {
+    const r = this.roster;
+    r.classList.toggle('hidden', !this.rosterOpen || !this.sel);
+    if (!this.rosterOpen || !this.sel) return;
+    const rows = this.sel.units.map((u) => `<tr class="${u.status}" data-id="${u.id}" style="cursor:pointer"><td>${u.rank}</td><td>${u.name}</td><td>${u.roleName}</td><td>${u.wdef.name}</td><td>${u.mag}+${u.mags}</td><td>${u.status}${u.status === 'down' ? (u.stabilized ? ' (stable)' : ' (bleeding)') : ''}</td><td>${u.exp}${u.replacement ? ' (new)' : ''}${u.career ? ` · ${u.career.missions} msn, ${u.career.kills} kills${u.career.wounds ? ', ' + u.career.wounds + ' wounds' : ''}` : ''}</td></tr>`).join('');
+    r.innerHTML = `<div class="rh"><b>${this.sel.name}</b> <button class="btn sm" id="rx">close</button></div><table><tr><th></th><th>Name</th><th>Role</th><th>Weapon</th><th>Ammo</th><th>Status</th><th>Exp.</th></tr>${rows}</table>`;
+    r.querySelector('#rx').onclick = () => { this.rosterOpen = false; this.renderRoster(); };
+    r.querySelectorAll('tr[data-id]').forEach((tr) => { tr.onclick = () => { this.inspect = this.w.units[+tr.dataset.id]; this.renderCard(); }; });
+  }
+
+  showModal(html, buttons) {
+    this.modal.innerHTML = `<div class="card">${html}<div class="btns"></div></div>`;
+    const bx = this.modal.querySelector('.btns');
+    for (const [label, fn] of buttons) { const b = el('button', 'btn big', label); b.onclick = () => { this.modal.classList.add('hidden'); fn(); }; bx.appendChild(b); }
+    this.modal.classList.remove('hidden');
+  }
+  showMenu(pack, saved, actions) {
+    const s = pack.meta.setting, btns = [['New campaign', () => actions.newCampaign()]];
+    if (saved) btns.unshift([`Continue campaign (mission ${saved.d.done + 1})`, () => actions.continueCampaign(saved)]);
+    btns.push(['Single mission', () => this.showMissionPicker(pack, actions)]);
+    this.showModal(`<h2>Platoon Command</h2><p class="sub">${s.operation} · ${s.startDate} · ${s.areaName}</p>
+      <p>You are the Lieutenant of a rifle platoon in a company of the 1st Cavalry Division (Airmobile). A <b>campaign</b> runs a chain of missions with the same men: experience, wounds and losses carry over, the dead are replaced by green troops and the evacuated sit the next one out. A <b>single mission</b> is a one-off.</p>
+      ${saved ? `<p class="sub">Saved campaign: ${saved.d.done} mission${saved.d.done === 1 ? '' : 's'} complete.</p>` : ''}`, btns);
+  }
+  showMissionPicker(pack, actions) {
+    const ids = Object.keys(pack.missions);
+    this.showModal(`<h2>Single mission</h2>${ids.map((id) => `<p><b>${pack.missions[id].title}</b><br><span class="sub">${pack.missions[id].goal}</span></p>`).join('')}`,
+      [...ids.map((id) => [pack.missions[id].title, () => actions.single(id)]), ['Back', () => actions.menu()]]);
+  }
+  showBriefing(pack, mission, campaign) {
+    const s = pack.meta.setting, m = mission || pack.missions.patrol_contact;
+    const camp = campaign ? `<p class="sub">Campaign mission ${campaign.d.done + 1}. ${Object.values(campaign.people).filter((p) => p.status === 'kia').length} killed so far, ${Object.values(campaign.people).filter((p) => p.status === 'recovering').length} recovering.</p>` : '';
+    this.showModal(`<h2>${m.title}</h2>
+      <p class="sub">${s.operation} · ${s.startDate} · ${s.areaName}</p>${camp}
+      <p>You are the Lieutenant, 2nd Platoon. ${m.brief}</p><p><b>Objective:</b> ${m.goal}</p>
+      <ul>
+        <li>Pick a squad (click it or its card), choose an order, then click the map. <b>Shift</b>-click queues orders. Keys: M H X A S W C O Q E.</li>
+        <li>Orders reach squads after a delay: voice if you are close, radio if not.</li>
+        <li><b>Space</b> pauses; orders can be given while paused. Click a man to inspect his wounds.</li>
+        <li><b>R</b> opens the radio: mortars, artillery, gunship, air strike, medevac, smoke. The RTO must be within 30 m of you.</li>
+        <li>Brown dots are trunks, grey are rocks: hard cover. Light green blobs are foliage: hides you but bullets pass through.</li>
+        <li>Route (quick / trail / direct), pace, formation, fire discipline and point man are set per squad in the bar at the bottom.</li>
+      </ul>`, [['Begin', () => { this.setSpeed(2); }], ['Menu', () => this.actions.menu()]]);
+  }
+  showResult() {
+    const r = this.w.result, w = this.w;
+    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time' }[r.outcome] || 'After action';
+    this.setSpeed(0); this.inspect = null; this.renderCard();
+    const camp = this.actions.inCampaign && this.actions.inCampaign(), notes = camp ? this.actions.finish(r) : null;
+    const men = r.men;
+    const lab = (m) => `${m.rank} ${m.name}`;
+    const last = (m) => (m.wounds.length ? m.wounds[m.wounds.length - 1] : null);
+    const wtxt = (m) => (m.wounds.length ? m.wounds.map((x) => `${x.sev} ${x.what}, ${x.loc}`).join('; ') : 'no recorded wound');
+    const kia = men.filter((m) => m.status === 'dead');
+    const evac = men.filter((m) => m.evac);
+    const wia = men.filter((m) => m.status === 'down' || m.status === 'wounded');
+    const killers = men.filter((m) => m.kills > 0).sort((a, b) => b.kills - a.kills);
+    const sq = {};
+    for (const m of men) { const s = (sq[m.squad] ||= { n: 0, kia: 0, wia: 0, kills: 0 }); s.n++; if (m.status === 'dead') s.kia++; else if (m.status === 'down' || m.status === 'wounded') s.wia++; s.kills += m.kills; }
+    const list = (arr, f) => (arr.length ? `<ul class="rl">${arr.map(f).join('')}</ul>` : '<p class="sub">None.</p>');
+    this.showModal(`<h2>${title}</h2><p class="sub">${r.text}</p>
+      <table class="aar"><tr><td>Time</td><td>${Math.floor(r.time / 60)}m ${r.time % 60}s</td></tr>
+      <tr><td>On their feet</td><td>${r.usActive} of ${r.usStart}</td></tr>
+      <tr><td>Killed in action</td><td>${r.usKIA}</td></tr>
+      <tr><td>Down (${r.usStabilized} stabilized)</td><td>${r.usDown}</td></tr>
+      <tr><td>Evacuated by medevac</td><td>${r.usEvac}</td></tr>
+      <tr><td>Wounded, still fighting</td><td>${r.usWounded}</td></tr>
+      <tr><td>Enemy dead or down</td><td>${r.enemyKIA} of ${r.enemyTotal}</td></tr>
+      <tr><td>Enemy slipped away</td><td>${r.enemyEscaped}</td></tr>
+      <tr><td>Rounds fired (you / them)</td><td>${r.usRounds} / ${r.enemyRounds}</td></tr></table>
+      <h3>Killed in action</h3>${list(kia, (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}${m.dow ? ', died of wounds' : ''}</span><br><i>${last(m) ? last(m).sev + ' ' + last(m).what + ', ' + last(m).loc : 'cause unknown'}</i></li>`)}
+      <h3>Wounded</h3>${list(wia, (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}, ${m.status === 'down' ? (m.stabilized ? 'down, stabilized' : 'down, still bleeding') : 'still fighting'}</span><br><i>${wtxt(m)}</i></li>`)}
+      ${evac.length ? `<h3>Evacuated by medevac</h3>${list(evac, (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}</span><br><i>${wtxt(m)}</i></li>`)}` : ''}
+      ${notes ? `<h3>Campaign</h3>${notes.length ? `<ul class="rl">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : '<p class="sub">No changes to the roster.</p>'}` : ''}
+      <h3>By squad</h3><table class="aar">${Object.entries(sq).map(([n, s]) => `<tr><td>${n}</td><td>${s.n} men · ${s.kia} KIA · ${s.wia} WIA · ${s.kills} kills</td></tr>`).join('')}</table>
+      <h3>Kills</h3>${list(killers.slice(0, 6), (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}</span> ${m.kills} kill${m.kills > 1 ? 's' : ''} <i>(${m.shots} rounds, ${m.hits} hits)</i></li>`)}`,
+      camp ? [['Next mission', () => this.actions.next()], ['Menu', () => this.actions.menu()]] : [['New patrol', () => this.actions.restart(false)], ['Same ground again', () => this.actions.restart(true)], ['Menu', () => this.actions.menu()]]);
+  }
+}

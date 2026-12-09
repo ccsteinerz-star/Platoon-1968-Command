@@ -1,0 +1,15 @@
+{
+  "_note": "density = foliage opacity per metre (concealment, does not stop bullets). speed = movement multiplier. trees = solid trunks per m2 (block movement AND bullets). treeR = trunk radius range (m).",
+  "types": [
+    { "id": "forest_open", "color": "#3d5a2c", "density": 0.015, "speed": 0.85, "trees": 0.012, "treeR": [0.2, 0.8] },
+    { "id": "jungle_medium", "color": "#2f4c25", "density": 0.05, "speed": 0.65, "trees": 0.022, "treeR": [0.2, 0.9] },
+    { "id": "jungle_dense", "color": "#223c1c", "density": 0.10, "speed": 0.45, "trees": 0.035, "treeR": [0.2, 1.0] },
+    { "id": "bamboo", "color": "#4a5a2a", "density": 0.14, "speed": 0.35, "trees": 0, "treeR": [0, 0] },
+    { "id": "elephant_grass", "color": "#8a8c4a", "density": 0.07, "speed": 0.6, "trees": 0, "treeR": [0, 0] },
+    { "id": "clearing", "color": "#6f7d3d", "density": 0, "speed": 1.0, "trees": 0, "treeR": [0, 0] },
+    { "id": "trail", "color": "#8a6b45", "density": 0, "speed": 1.1, "trees": 0, "treeR": [0, 0] },
+    { "id": "stream", "color": "#4b6f86", "density": 0, "speed": 0.5, "trees": 0, "treeR": [0, 0] }
+  ],
+  "mix": { "noiseScale": 70, "thresholds": [["forest_open", 0.28], ["jungle_medium", 0.55], ["jungle_dense", 0.9], ["bamboo", 1.0]], "grassScale": 45, "grassBelow": 0.16 },
+  "extras": { "rocks": 0.0003, "rockR": [0.5, 1.2], "logs": 0.0005, "logLen": [3, 6], "logR": 0.35 }
+}

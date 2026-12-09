@@ -1,0 +1,61 @@
+{
+ "roles": {
+  "nva_ldr": {
+   "name": "Squad Leader",
+   "weapon": "ak47",
+   "mags": 5,
+   "exp": "veteran"
+  },
+  "nva_mg": {
+   "name": "Machine Gunner",
+   "weapon": "rpd",
+   "mags": 3,
+   "exp": "seasoned"
+  },
+  "nva_rifle": {
+   "name": "Soldier",
+   "weapon": "ak47",
+   "mags": 5
+  },
+  "nva_sniper": {
+   "name": "Sniper",
+   "weapon": "mosin",
+   "mags": 7,
+   "exp": "veteran",
+   "detectMult": 2.6,
+   "seeThru": 0.22
+  }
+ },
+ "forces": {
+  "nva_ambush": {
+   "squadsPerStrength": 2,
+   "squad": [
+    "nva_ldr",
+    "nva_mg",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle"
+   ],
+   "expMix": [
+    0.1,
+    0.5,
+    0.4
+   ]
+  },
+  "nva_sniper": {
+   "squadsPerStrength": 1,
+   "squad": [
+    "nva_sniper",
+    "nva_sniper"
+   ],
+   "expMix": [
+    0,
+    0.3,
+    0.7
+   ]
+  }
+ }
+}

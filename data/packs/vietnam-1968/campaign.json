@@ -1,0 +1,25 @@
+{
+ "_note": "Campaign: the order missions come up in, and how men gain experience. Casualties persist: KIA are replaced by green men, the evacuated sit out one mission.",
+ "sequence": [
+  "patrol_contact",
+  "sniper_patrol",
+  "mine_trail",
+  "bunker_complex",
+  "hot_lz"
+ ],
+ "loop": true,
+ "promotion": {
+  "greenToSeasoned": {
+   "minContactMissions": 2,
+   "orKills": 2
+  },
+  "seasonedToVeteran": {
+   "minContactMissions": 6,
+   "orKills": 6
+  }
+ },
+ "replacement": {
+  "exp": "green",
+  "arriveAfterKIA": true
+ }
+}

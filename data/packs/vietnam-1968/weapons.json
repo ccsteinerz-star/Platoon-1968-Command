@@ -1,0 +1,155 @@
+{
+ "_note": "Gameplay values, tuned for feel, not ballistic data. sigma = aim dispersion (radians, before stress multipliers). dmg = [min,max] hit points (soldiers have 100). range = AI engagement range (m). maxRange = bullet travel (m). suppress = suppression added to units a round passes close to. noise = how far a burst can be heard (m).",
+ "m16a1": {
+  "name": "M16A1",
+  "kind": "rifle",
+  "mag": 20,
+  "burst": [
+   2,
+   4
+  ],
+  "shotInterval": 0.09,
+  "burstGap": [
+   0.7,
+   1.6
+  ],
+  "reload": 3.2,
+  "sigma": 0.018,
+  "dmg": [
+   22,
+   75
+  ],
+  "range": 220,
+  "maxRange": 450,
+  "suppress": 5,
+  "noise": 600
+ },
+ "m60": {
+  "name": "M60",
+  "kind": "mg",
+  "mag": 100,
+  "burst": [
+   5,
+   10
+  ],
+  "shotInterval": 0.1,
+  "burstGap": [
+   0.5,
+   1.1
+  ],
+  "reload": 8,
+  "sigma": 0.016,
+  "dmg": [
+   28,
+   85
+  ],
+  "range": 400,
+  "maxRange": 700,
+  "suppress": 8,
+  "noise": 1000
+ },
+ "m79": {
+  "name": "M79",
+  "kind": "launcher",
+  "mag": 1,
+  "burst": [
+   1,
+   1
+  ],
+  "shotInterval": 0.1,
+  "burstGap": [
+   4,
+   7
+  ],
+  "reload": 2.5,
+  "sigma": 0,
+  "dmg": [
+   0,
+   0
+  ],
+  "range": 140,
+  "maxRange": 180,
+  "suppress": 0,
+  "noise": 500,
+  "explosive": {
+   "radius": 6,
+   "dmg": [
+    40,
+    110
+   ],
+   "posError": 0.04
+  }
+ },
+ "ak47": {
+  "name": "AK-47",
+  "kind": "rifle",
+  "mag": 30,
+  "burst": [
+   2,
+   5
+  ],
+  "shotInterval": 0.1,
+  "burstGap": [
+   0.6,
+   1.5
+  ],
+  "reload": 3.5,
+  "sigma": 0.02,
+  "dmg": [
+   22,
+   75
+  ],
+  "range": 220,
+  "maxRange": 450,
+  "suppress": 5,
+  "noise": 700
+ },
+ "rpd": {
+  "name": "RPD",
+  "kind": "mg",
+  "mag": 100,
+  "burst": [
+   4,
+   9
+  ],
+  "shotInterval": 0.1,
+  "burstGap": [
+   0.5,
+   1.2
+  ],
+  "reload": 7,
+  "sigma": 0.018,
+  "dmg": [
+   25,
+   80
+  ],
+  "range": 350,
+  "maxRange": 650,
+  "suppress": 7,
+  "noise": 900
+ },
+ "mosin": {
+  "name": "Scoped bolt-action rifle",
+  "kind": "rifle",
+  "mag": 5,
+  "burst": [
+   1,
+   1
+  ],
+  "shotInterval": 0.1,
+  "burstGap": [
+   3.5,
+   8
+  ],
+  "reload": 4.5,
+  "sigma": 0.006,
+  "dmg": [
+   38,
+   92
+  ],
+  "range": 300,
+  "maxRange": 520,
+  "suppress": 6,
+  "noise": 1100
+ }
+}

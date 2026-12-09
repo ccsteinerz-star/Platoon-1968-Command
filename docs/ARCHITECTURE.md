@@ -1,0 +1,52 @@
+# Architecture
+
+## Rules that keep this project easy to work on
+1. **Sim has no DOM.** `src/sim/*` and `src/core/*` run in plain Node; tests drive them directly. Rendering and UI only read world state and call `world.order()`.
+2. **Era-specific content is data.** Weapons, terrain mix, OOB, enemy forces, comms delays, mission parameters, names live in `data/packs/<id>/*.json`. The engine never names a weapon or unit type. A new period is a new pack folder (plus mission code if it needs new scenario logic).
+3. **One build output.** `tools/build.mjs` bundles `src/` (ES modules, only named imports and `export function/const/class`) and all packs into `dist/game.js`, a classic script. Packs are exposed as `globalThis.__PACKS__[id]`; `src/main.js` picks one.
+4. **Deterministic.** All randomness goes through `world.rng` (seeded mulberry32). Same seed gives the same map and ambush layout.
+5. **Fixed step.** `DT = 0.05` (20 Hz). The UI accumulates real time x speed and calls `world.step(DT)`.
+
+## Module map
+| File | Role |
+|---|---|
+| `core/rng.js, math.js, noise.js, pack.js` | seeded RNG, geometry, value noise, pack assembly |
+| `sim/grid.js` | terrain grid (2 m cells): terrain id, foliage density, blocked flag, speed |
+| `sim/spatial.js` | spatial hash for solid circles (trunks, rocks, log segments) |
+| `sim/mapgen.js` | procedural highland-jungle map: terrain mix, trail, clearings, stream, solids |
+| `sim/nav.js` | A* on the grid + cost-aware string pulling |
+| `sim/movement.js` | steering, stuck recovery, trunk slide-around, breadcrumb following |
+| `sim/perception.js` | LOS vs trunks, foliage optical depth, detection chance, sound contacts |
+| `sim/combat.js` | hitscan with gaussian dispersion, near-miss suppression, grenades, wounds |
+| `sim/units.js, oob.js` | unit model; platoon and enemy builders from the pack |
+| `sim/ai.js` | per-unit tick (scan, target, fire, morale, medic) and element drivers (orders to intents) |
+| `sim/world.js` | World: setup, order queue with command delay, reports, ambush controller, end check |
+| `sim/support.js` | radio net: fire support, air and medevac assets (handler registry `KINDS`, data in `support.json`); see `docs/SUPPORT.md` |
+| `sim/campaign.js` | persistent platoon between missions (roster by slot, KIA replaced, evacuees sit out, promotion) |
+| `render/draw.js, camera.js` | canvas drawing, camera, fog of war |
+| `ui/audio.js` | synthesized sound (Web Audio) driven by `world.sfx` events |
+| `ui/ui.js` | HUD, input (mouse/touch/keys), roster, briefing, after-action |
+| `main.js` | boot, game loop |
+
+## Key mechanics (all numbers in the pack)
+- **Cover vs concealment.** Trunks/rocks/logs are solid: they block movement, bullets and sight. Foliage density only attenuates detection range (`exp(-k * depth)`); bullets pass through it.
+- **Fire.** Each round has angular error (weapon sigma x experience x posture x movement x suppression x wounds). First solid or unit on the ray is hit; friendly fire is possible. Near misses add suppression.
+- **Suppression/morale.** Pinned units go prone and stop; very high suppression with low nerve makes a man run for a few seconds.
+- **Wounds.** ok, wounded (slower, worse aim), down (bleeds out unless the medic stabilizes), dead.
+- **Command.** Orders go to elements (squads). They arrive after a delay: voice if the leader is within range of the LT, radio if the RTO is with the LT, slow otherwise. Orders given before contact make a moving element halt on contact; orders given in contact do not.
+- **Queued orders.** `world.order(id, spec, queued)`: a queued order waits in `el.queue` while the squad is on a finite order (move/assault/withdraw/suppress) and starts when it completes (`world.advanceQueue`). Contact drops the queue. Orders to one squad arrive in the order given. Each squad remembers its last pace/route/formation (`el.settings`).
+- **Aid.** The medic treats casualties within 45 m. Any rifleman with nothing to shoot at can give slower buddy aid (2x treat time) within 10 m. Stabilizing stops bleed-out; evacuation comes with the radio/medevac phase.
+- **Records.** Each unit logs wounds (severity, type, location), kills, shots, hits. `world.summary().men` feeds the after-action report.
+- **Orders.** move, follow, halt, hold (seek cover), assault and withdraw (fire-and-maneuver bounds between two groups), suppress (area fire), casevac (carry casualties to a point), overwatch (prone, return fire only, watches a sector), flankL/flankR (wide move then assault, built from the queue), firemode (free / return / hold per squad). Squad settings: pace, route, formation, point man (a rifleman leads a moving squad and finds mines better).
+- **Casualties.** Casualties in the open are dragged to nearby cover before treatment (`u.drag`, `coverSpot`); riflemen who run dry get magazines from neighbours (`shareAmmo`).
+- **Scenarios.** `missions.json` entries share the engine; data selects behaviour: `enemy.placement` (`killzone` default, `bunker` for a dug-in complex, `ring` for a hot LZ), `start.type: lz` plus `map.lz`, `hazards.mines`, enemy forces with scoped snipers. Dug-in enemies take 0.45x damage and are harder to see.
+- **Campaign.** `campaign.json` gives the mission sequence and promotion rules. `World({ roster })` reuses saved men by slot (`el:role:n`); the UI saves JSON to localStorage.
+- **Information.** The player only sees reported contacts (`world.contacts`), delayed by `comms.reportDelay`. Sound-only contacts have positional uncertainty.
+- **Enemy ambush.** Hidden until sprung (friendly inside trigger range, compromised, or fired on), engaged for 40-80 s, withdraws on casualties, timeout, or being pressed.
+
+## Adding things
+- New weapon: add to `weapons.json`, reference it from `oob.json` or `enemy.json`.
+- New mission: add an entry in `missions.json` (copy one, change `enemy`, `start`, `hazards`, `support`, `title`, `brief`, `goal`) and list it in `campaign.json`. Placement logic lives in `world.js: setupPatrol`; split into `src/scenes/` if it grows.
+- New support asset: add it to `support.json` and to a mission's `support` list. A new kind of asset needs one handler in `support.js: KINDS` (commands, check, start, update, status, optional targets/aircraft).
+- New order: add a branch in `ai.js: driveElement`, a label in `world.applyOrder`, a button in `ui.js` (`CMDS`).
+- New period: copy a pack folder, change data, add the id to `main.js` (later a pack picker).

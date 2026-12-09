@@ -1,0 +1,76 @@
+import { assemblePack } from './core/pack.js';
+import { World, DT } from './sim/world.js';
+import { Camera } from './render/camera.js';
+import { prerenderMap, drawWorld } from './render/draw.js';
+import { UI } from './ui/ui.js';
+import { Campaign } from './sim/campaign.js';
+import { Sound } from './ui/audio.js';
+
+const PACK_ID = 'vietnam-1968';
+const pack = assemblePack(globalThis.__PACKS__[PACK_ID]);
+const root = document.getElementById('app');
+const cam = new Camera();
+let world, mapCv, seed = (Math.random() * 1e9) | 0;
+const KEY = 'platoon-command-campaign-' + PACK_ID;
+let mode = 'single', missionId = 'patrol_contact', campaign = null;
+const store = {
+  load() { try { return Campaign.from(localStorage.getItem(KEY)); } catch { return null; } },
+  save() { try { if (campaign) localStorage.setItem(KEY, campaign.toJSON()); } catch { /* storage can be unavailable */ } },
+  clear() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } },
+};
+
+function newWorld(sameSeed) {
+  if (!sameSeed) seed = (Math.random() * 1e9) | 0;
+  world = new World({ pack, seed, missionId, roster: mode === 'campaign' ? campaign.rosterView() : null });
+  mapCv = prerenderMap(world);
+  const lt = world.lt; cam.x = lt.x; cam.y = lt.y; cam.zoom = 4;
+  ui.shown = 0; ui.log.innerHTML = ''; ui.shownResult = false; ui.sel = null; ui.inspect = null; ui.renderCard(); ui.chips = {}; ui.oob.innerHTML = '';
+}
+const begin = () => { newWorld(false); ui.showBriefing(pack, pack.missions[missionId], mode === 'campaign' ? campaign : null); ui.setSpeed(0); };
+const actions = {
+  restart: (same) => { newWorld(same); ui.showBriefing(pack, pack.missions[missionId], mode === 'campaign' ? campaign : null); ui.setSpeed(0); },
+  menu: () => ui.showMenu(pack, store.load(), actions),
+  newCampaign: () => { campaign = Campaign.fresh(); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); begin(); },
+  continueCampaign: (c) => { campaign = c; mode = 'campaign'; missionId = campaign.missionId(pack); begin(); },
+  single: (id) => { mode = 'single'; campaign = null; missionId = id; begin(); },
+  // called once when a campaign mission ends: fold the result into the roster
+  finish: (result) => {
+    if (mode !== 'campaign' || result.campaignNotes) return result.campaignNotes || null;
+    result.campaignNotes = campaign.apply(pack, result, pack.missions[missionId].title); store.save(); return result.campaignNotes;
+  },
+  next: () => { missionId = campaign.missionId(pack); begin(); },
+  inCampaign: () => mode === 'campaign',
+  resetCampaign: () => { store.clear(); actions.menu(); },
+};
+const ui = new UI(root, cam, () => world, actions);
+newWorld(false);
+globalThis.__game = { get world() { return world; }, ui, cam };
+
+const sound = new Sound();
+ui.sound = sound;
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => sound.resume());
+const ctx = ui.canvas.getContext('2d');
+function resize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), r = ui.canvas.getBoundingClientRect();
+  ui.canvas.width = r.width * dpr; ui.canvas.height = r.height * dpr; cam.resize(r.width, r.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize); resize();
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (ui.speed > 0 && !world.result) {
+    acc += dt * ui.speed;
+    let n = 0;
+    while (acc >= DT && n++ < 40) { world.step(DT); acc -= DT; }
+    if (acc > DT * 40) acc = 0;
+  }
+  if (ui.follow && world.lt) { cam.x += (world.lt.x - cam.x) * Math.min(1, dt * 4); cam.y += (world.lt.y - cam.y) * Math.min(1, dt * 4); }
+  drawWorld(ctx, cam, world, ui, mapCv);
+  sound.update(world, cam);
+  ui.update();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+ui.showMenu(pack, store.load(), actions);

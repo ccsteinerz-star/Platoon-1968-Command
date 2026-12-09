@@ -1,0 +1,12 @@
+{
+  "name": "platoon-command",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "sim": "node tests/batch.mjs",
+    "fuzz": "node tests/fuzz.mjs 40",
+    "build": "node tools/build.mjs"
+  }
+}
