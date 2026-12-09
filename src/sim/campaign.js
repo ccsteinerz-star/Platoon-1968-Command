@@ -1,6 +1,6 @@
 import { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf } from './company.js';
 import { hasTour, assignDeros, advance as advanceTour, daysLeft } from './tour.js';
-import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver, needFor } from './supply.js';
+import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver, needFor, logOrder } from './supply.js';
 import { hasPersonality, profileFor } from './personality.js';
 import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
@@ -68,6 +68,7 @@ export class Campaign {
   placeOrder(pack, want) {
     const o = makeOrder(pack, want, this.d.cal);
     if (o && pack.base) { const S = pack.base.meters.standingSupply, s = this.d.meters.standing; if (s >= S.high) o.due = Math.max(o.placed + 1, o.due - S.delayDays); else if (s <= S.low) o.due += S.delayDays; }
+    if (o && pack.base && this.d.meters.standing <= pack.base.meters.standingSupply.low && makeRng(((this.d.seed * 17 + this.d.cal * 5 + this.d.orders.length) >>> 0) || 1).chance(pack.supply.requisition.deniedChance || 0)) { logOrder(this.d, o, 'denied', 'Battalion supply turned it down. Your standing with battalion is too low for them to bother.', this.d.cal); return { denied: true, lines: o.lines }; }
     if (o) this.d.orders.push(o); return o;
   }
   // Called whenever the calendar moves: routine resupply, then deliveries that are due. Notes go to the campaign log.
@@ -82,7 +83,7 @@ export class Campaign {
     const st = { seed: this.d.seed, cal: this.d.cal, people: this.d.people, intensity: this.d.intensity, lastHold: this.d.lastHold };
     const n = advanceTour(pack, st, days); this.d.cal = st.cal; this.d.lastHold = st.lastHold; notes.push(...n);
     if (hasPersonnel(pack) && days > 0) notes.push(...dayStep(pack, this.d));
-    if (hasFb(pack) && days > 0 && this.d.loc !== 'rear' && this.d.fb) { for (let k = 0; k < Math.max(1, Math.round(days)); k++) notes.push(...dayFb(pack, this.d, k === 0 && this.d.outCal && this.d.outCal.cal === this.d.cal ? this.d.outCal.squads : [])); maybeRelocate(pack, this.d, notes); }
+    if (hasFb(pack) && days > 0) { for (let k = 0; k < Math.max(1, Math.round(days)); k++) notes.push(...dayFb(pack, this.d, k === 0 && this.d.outCal && this.d.outCal.cal === this.d.cal ? this.d.outCal.squads : [])); if (this.d.loc !== 'rear') maybeRelocate(pack, this.d, notes); }
     const lt = Object.values(this.d.people).find((p) => p.lt);
     if (lt && !this.d.over && lt.dep !== undefined && this.d.cal >= lt.dep) this.d.over = { reason: 'tour', cal: this.d.cal };
     if (!this.d.over && !this.d.staffDeclined && this.d.cal >= pack.tour.ltStaff.day) this.d.staffOffer = true;
@@ -182,7 +183,7 @@ export class Campaign {
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
     if (this.loc(pack) === 'rear' && !this.d.rear && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) this.moveForward(pack, notes);
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
-    this.d.dayNotes = notes; return notes;
+    this.d.dayNotes = notes; this.d.notesSeen = false; return notes;
   }
   rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt, vacant: this.d.vacant }; }
 

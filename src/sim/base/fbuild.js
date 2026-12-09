@@ -17,7 +17,9 @@ export function startSite(pack, d, site) {
   d.fb = { site: name, since: d.cal, stay: rng.int(F.stayDays[0], F.stayDays[1]), built: {}, queue: F.queueDefault.slice(), details: {}, ready: {}, idle: {}, log: [] };
   return F.arriveNote.replace('{site}', name);
 }
-export function fb(pack, d) { if (!hasFb(pack) || d.loc === 'rear') return null; if (!d.fb) startSite(pack, d); return d.fb; }
+// the firebase state, or at the rear base a plain container for the squads' details (no structures there)
+export function fb(pack, d) { if (!hasFb(pack)) return null; if (d.loc === 'rear') return (d.rb = d.rb || { rear: true, built: {}, queue: [], details: {}, ready: {}, idle: {}, log: [] }); if (!d.fb) startSite(pack, d); return d.fb; }
+export const detailsFor = (pack, d) => pack.fbuild.details.filter((x) => !x.where || x.where.includes(d.loc === 'rear' ? 'rear' : 'firebase'));
 
 export const progress = (pack, f, id) => Math.min(1, (f.built[id] || 0) / structDef(pack, id).labor);
 export const done = (pack, f, id) => progress(pack, f, id) >= 1;
@@ -48,13 +50,14 @@ export const squadsHere = (pack, d) => Object.keys(menBySquad(pack, d, []));
 
 // what a squad is doing right now, in words (for the roster and the rear-base life)
 export function activityText(pack, d, sq, cal) {
-  const f = d.fb; if (!f) return '';
+  const f = fb(pack, d); if (!f) return '';
   const id = f.details[sq] || 'idle', D = detailDef(pack, id), rng = makeRng(((d.seed * 29 + (cal ?? d.cal) * 7 + sq.charCodeAt(sq.length - 1)) >>> 0) || 1);
-  const open = nextOpen(pack, f), verb = open ? structDef(pack, open).verb : 'doing odd jobs';
+  const open = f.queue.length ? nextOpen(pack, f) : null, verb = open ? structDef(pack, open).verb : 'doing odd jobs';
   return rng.pick(D.text).replace('{sq}', sqName(pack, sq)).replace('{verb}', verb);
 }
 
 // End of a day at the firebase. `outToday`: squads that went on a patrol today (no detail for them). Returns note lines.
+const rng2 = (d, sq) => makeRng(((d.seed * 37 + d.cal * 11 + sq.charCodeAt(sq.length - 1) * 3) >>> 0) || 1);
 export function dayFb(pack, d, outToday) {
   const f = fb(pack, d), notes = [], F = pack.fbuild; if (!f) return notes;
   const here = menBySquad(pack, d, outToday);
@@ -67,12 +70,14 @@ export function dayFb(pack, d, outToday) {
       if (D.drill) p.drill = Math.min(pack.rear.drill.max, (p.drill || 0) + D.drill * (p.replacement || p.exp === 'green' ? D.newBonus : 1));
       if (D.labor) pool += D.labor;
     }
+    if (D.incident && rng2(d, sq).chance(D.incident.chance)) { notes.push(D.incident.note.replace('{sq}', sqName(pack, sq))); addStanding(pack, d, D.incident.standing); for (const [, p] of men) addMorale(pack, p, D.incident.morale); }
     if (D.idle) { f.idle[sq] = (f.idle[sq] || 0) + 1; if (f.idle[sq] === F.idleDays) { notes.push(F.idleNote.replace('{sq}', sqName(pack, sq)).replace('{n}', F.idleDays)); addStanding(pack, d, F.idleStanding); f.idle[sq] = 0; } }
     else f.idle[sq] = 0;
   }
   // a finished comfort structure lifts everyone's morale a little each day
-  const comfort = F.structures.reduce((a, s) => a + (s.comfort || 0) * (done(pack, f, s.id) ? 1 : 0), 0);
+  const comfort = f.rear ? 0 : F.structures.reduce((a, s) => a + (s.comfort || 0) * (done(pack, f, s.id) ? 1 : 0), 0);
   if (comfort) for (const p of Object.values(d.people)) if (p.status === 'active') addMorale(pack, p, comfort);
+  if (f.rear) return notes;
   // squads that were out (or not on any detail) lose edge slowly
   for (const sq of outToday || []) f.ready[sq] = Math.max(0, readyOf(pack, f, sq) - F.readyDecay);
   // labor into the build queue

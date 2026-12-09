@@ -6,6 +6,7 @@ import { lzScore } from '../sim/support.js';
 import { dateOf, areaMood } from '../sim/company.js';
 import { shortages } from '../sim/supply.js';
 import { traitNames, traitTexts } from '../sim/personality.js';
+import { strip, trackerHtml } from './base/fbui.js';
 import { showLtCreation } from './base/creation.js';
 import { showEpilogue } from './base/epilogue.js';
 import { showBase } from './base/hub.js';
@@ -389,11 +390,11 @@ export class UI {
       const sel = (key, opts) => `<div class="optrow"><span class="lbl">${{ ammo: 'Ammunition', water: 'Water', meals: 'Rations' }[key]}</span> ${Object.entries(opts).map(([id, o]) => `<button class="btn sm${lo[key] === id ? ' on' : ''}" data-lo="${key}:${id}">${o.label}</button>`).join(' ')}</div>`;
       const rows = Object.entries(S.items).map(([k, it]) => `<tr><td>${it.name}</td><td>${st[k]}</td><td>${need[k]}${st[k] < need[k] ? ' <b style="color:#e8a070">short</b>' : ''}</td><td>${transit[k] || ''}</td><td><button class="btn sm" data-rq="${k}:-1">&minus;</button> <b>${draft[k] || 0}</b> <button class="btn sm" data-rq="${k}:1">+</button></td></tr>`).join('');
       const due = campaign.d.orders.map((o) => `due ${dateOf(pack, o.due)}`).join(', ');
-      this.showModal(`<h2>Supply</h2><p class="sub">${pack.company.firebase.name} supply room. Stock, what the platoon would draw for one mission at this loadout, and what is on its way${due ? ' (' + due + ')' : ''}.</p>
+      this.showModal(`${strip(pack, campaign)}<h2>Supply</h2><p class="sub">${pack.company.firebase.name} supply room. Stock, what the platoon would draw for one mission at this loadout, and what is on its way${due ? ' (' + due + ')' : ''}.</p>
         ${sel('ammo', S.loadouts.ammo)}${sel('water', S.loadouts.water)}${sel('meals', S.loadouts.meals)}
         <table class="aar"><tr><td><b>Item</b></td><td><b>Stock</b></td><td><b>Need</b></td><td><b>On order</b></td><td><b>Order more</b></td></tr>${rows}</table>
-        <p class="sub">Heavier ammunition loads slow the men down. Short water and rations wear down speed and nerve. Requisitions take ${S.requisition.delayDays} days and may arrive short or late.</p>`,
-        [['Send the requisition', () => { const o = campaign.placeOrder(pack, draft); this.reqDraft = {}; actions.save(); this.w.say(o ? 'Requisition sent to battalion supply.' : 'Nothing requested.', 'sys'); this.showHome(pack, campaign, actions); }], ['Back', () => { this.reqDraft = {}; this.showHome(pack, campaign, actions); }]]);
+        <p class="sub">Heavier ammunition loads slow the men down. Short water and rations wear down speed and nerve. Requisitions take ${S.requisition.delayDays} days and may arrive short, late, or be turned down.</p><h3 style="margin:8px 0 3px">Requisition tracker</h3>${trackerHtml(pack, campaign)}`,
+        [['Send the requisition', () => { const o = campaign.placeOrder(pack, draft); this.reqDraft = {}; actions.save(); this.w.say(o && o.denied ? 'Battalion supply turned the requisition down.' : o ? 'Requisition sent to battalion supply.' : 'Nothing requested.', 'sys'); this.showHome(pack, campaign, actions); }], ['Back', () => { this.reqDraft = {}; this.showHome(pack, campaign, actions); }]]);
       this.modal.querySelectorAll('[data-lo]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [k, v] = b.dataset.lo.split(':'); campaign.setLoadout(pack, k, v); actions.save(); render(); }; });
       this.modal.querySelectorAll('[data-rq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [k, dir] = b.dataset.rq.split(':'), it = S.items[k]; draft[k] = Math.max(0, Math.min(it.maxOrder, (draft[k] || 0) + Number(dir) * it.step)); render(); }; });
     };

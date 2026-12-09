@@ -27,12 +27,12 @@ function newWorld(sameSeed) {
   const lt = world.lt; cam.x = lt.x; cam.y = lt.y; cam.zoom = 4;
   ui.shown = 0; ui.log.innerHTML = ''; ui.shownResult = false; ui.sel = null; ui.inspect = null; ui.renderCard(); ui.chips = {}; ui.oob.innerHTML = '';
 }
-const firebase = () => { if (pack.tour && campaign.d.over) ui.showTourEnd(pack, campaign, actions); else if (pack.tour && campaign.d.staffOffer) ui.showStaffOffer(pack, campaign, actions); else if (pack.company && pack.rear && campaign.inRear()) ui.showRear(pack, campaign, actions); else if (pack.company) ui.showHome(pack, campaign, actions); else begin(); };
+const firebase = () => { if (campaign && pack.fbuild && campaign.d.meters && campaign.d.lt) campaign.seedRoster(pack, World); if (pack.tour && campaign.d.over) ui.showTourEnd(pack, campaign, actions); else if (pack.tour && campaign.d.staffOffer) ui.showStaffOffer(pack, campaign, actions); else if (pack.company && pack.rear && campaign.inRear()) ui.showRear(pack, campaign, actions); else if (pack.company) ui.showHome(pack, campaign, actions); else begin(); };
 const begin = () => { newWorld(false); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); };
 const actions = {
   restart: (same) => { newWorld(same); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); },
   menu: () => ui.showMenu(pack, store.load(), actions),
-  newCampaign: (spec) => { campaign = Campaign.fresh((Math.random() * 1e6 | 0) + 1); if (spec && pack.lt) campaign.setLt(pack, spec); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
+  newCampaign: (spec) => { campaign = Campaign.fresh((Math.random() * 1e6 | 0) + 1); if (spec && pack.lt) campaign.setLt(pack, spec); if (pack.fbuild && spec) campaign.seedRoster(pack, World); mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
   createCampaign: (spec) => actions.newCampaign(spec),
   continueCampaign: (c) => { campaign = c; mode = 'campaign'; missionId = campaign.missionId(pack); store.save(); firebase(); },
   begin: () => begin(),

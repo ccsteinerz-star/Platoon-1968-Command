@@ -57,6 +57,11 @@ export function makeOrder(pack, want, cal) {
   if (!Object.keys(lines).length) return null;
   return { placed: cal, due: cal + S.requisition.delayDays, lines };
 }
+// the tracker word for an order still on its way, and the history of the ones that are settled
+export const orderStatus = (o, cal) => (o.late ? 'delayed' : o.placed >= cal ? 'submitted' : 'in transit');
+export function logOrder(d, o, status, text, cal) { d.orderLog = d.orderLog || []; d.orderLog.unshift({ placed: o.placed, cal, status, text, lines: o.lines }); d.orderLog.length = Math.min(d.orderLog.length, 12); d.unread = (d.unread || 0) + 1; }
+export function lineText(pack, lines) { return Object.entries(lines).map(([k, q]) => `${q} ${pack.supply.items[k] ? pack.supply.items[k].short : k}`).join(', ');
+}
 // Deliver every order that is due. Fill rates are per item; convoys can be late or lost. Returns report lines.
 export function deliver(pack, d, cal) {
   const S = pack.supply, notes = [], keep = [];
@@ -64,14 +69,15 @@ export function deliver(pack, d, cal) {
     if (o.due > cal) { keep.push(o); continue; }
     const rng = makeRng((((d.seed || 1) * 131 + o.placed * 7919 + 3) >>> 0) || 1);
     if (!o.late && rng.chance(S.requisition.convoyDelayChance)) { o.late = true; o.due += S.requisition.convoyDelayDays; notes.push('The supply convoy is delayed on the road. Your requisition will be late.'); keep.push(o); continue; }
-    if (rng.chance(S.requisition.convoyLostChance)) { notes.push('The convoy carrying your requisition was hit on the road. Nothing arrived.'); continue; }
-    const got = [];
+    if (rng.chance(S.requisition.convoyLostChance)) { notes.push('The convoy carrying your requisition was hit on the road. Nothing arrived.'); logOrder(d, o, 'lost', 'The convoy was hit on the road. Nothing arrived.', cal); continue; }
+    const got = []; let short = false;
     for (const [k, q] of Object.entries(o.lines)) {
       const it = S.items[k], n = Math.round(q * Math.min(1, it.fill * rng.range(0.85, 1.1)));
       const room = it.cap - (d.stock[k] || 0), add = Math.max(0, Math.min(n, room));
-      d.stock[k] = (d.stock[k] || 0) + add; got.push(`${add} of ${q} ${it.short}`);
+      d.stock[k] = (d.stock[k] || 0) + add; got.push(`${add} of ${q} ${it.short}`); if (add < q * 0.9) short = true;
     }
-    notes.push(`Requisition arrived: ${got.join(', ')}.`);
+    const part = short;
+    notes.push(`Requisition arrived: ${got.join(', ')}.`); logOrder(d, o, part ? 'partly filled' : 'filled', got.join(', '), cal);
   }
   d.orders = keep;
   return notes;

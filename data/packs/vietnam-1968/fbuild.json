@@ -1,36 +1,321 @@
 {
  "_note": "Firebase construction and the daily details of the platoon. A new firebase is bare ground. Each day every squad that is at the firebase (not out on a patrol) is on one detail; 'work' puts its fit men's labor into the build queue (first unfinished structure whose needs are done, overflow goes down the queue). Labor is in man-days. defense is the share of the total perimeter strength (all sum to 1.0) that the structure gives when finished; partly built counts partly. comfort raises morale each day when finished. The general order (wire, bunkers and fighting positions first, then living and support structures) follows the pattern in histories, but the sizes and numbers are INVENTED for play; see ROADMAP assumptions.",
- "stayDays": [30, 48],
- "sites": ["FSB Anvil", "FSB Hawk", "FSB Pike", "FSB Dagger", "FSB Ridgeline", "FSB Cobra", "FSB Sabre", "FSB Tomahawk"],
- "structures": [
-  {"id": "fields", "name": "Fields of fire cleared", "labor": 24, "defense": 0.12, "needs": [], "text": "Brush and trees cut back from the wire so the guards can see and shoot.", "verb": "cutting brush and clearing fields of fire"},
-  {"id": "wire", "name": "Perimeter wire", "labor": 70, "defense": 0.26, "needs": [], "text": "Concertina and trip flares around the hill, stakes driven in by hand.", "verb": "stringing concertina wire and setting stakes"},
-  {"id": "fighting", "name": "Fighting positions", "labor": 40, "defense": 0.14, "needs": [], "text": "Foxholes dug in around the perimeter, one for each pair of men.", "verb": "digging fighting positions"},
-  {"id": "bunkers", "name": "Sandbagged bunkers", "labor": 95, "defense": 0.30, "needs": ["fighting"], "text": "Bunkers with overhead cover, built from sandbags, timbers and ammunition boxes.", "verb": "filling sandbags and building bunkers"},
-  {"id": "mortar", "name": "Mortar pit", "labor": 45, "defense": 0.10, "needs": [], "text": "A sandbagged pit for the 81 mm mortar, with its ammunition bay.", "verb": "building the mortar pit"},
-  {"id": "toc", "name": "Command bunker (CP)", "labor": 55, "defense": 0.08, "needs": ["fighting"], "text": "A covered bunker for the company command post and radios.", "verb": "roofing the command bunker"},
-  {"id": "aid", "name": "Aid post", "labor": 40, "defense": 0, "needs": [], "recover": 1, "text": "A covered aid post. Wounded men get back to duty a day sooner.", "verb": "building the aid post"},
-  {"id": "tents", "name": "Tents and hooches", "labor": 36, "defense": 0, "comfort": 0.8, "needs": [], "text": "Tents up with wooden floors, cots and drains. The men sleep dry.", "verb": "putting up tents and digging drains"},
-  {"id": "latrine", "name": "Latrines", "labor": 10, "defense": 0, "comfort": 0.3, "needs": [], "text": "Burn-out latrines and a sump. Fewer men sick.", "verb": "digging latrines"},
-  {"id": "cook", "name": "Cook area", "labor": 22, "defense": 0, "comfort": 0.7, "needs": ["tents"], "text": "A cook area and a covered mess: one hot meal a day.", "verb": "building the cook area"},
-  {"id": "lz", "name": "LZ cleared", "labor": 28, "defense": 0, "needs": ["fields"], "text": "A landing zone cleared inside the wire. Lifts come in easier.", "verb": "clearing the landing zone"}
+ "stayDays": [
+  30,
+  48
  ],
- "queueDefault": ["fields", "wire", "fighting", "bunkers", "tents", "aid", "latrine", "mortar", "toc", "cook", "lz"],
+ "sites": [
+  "FSB Anvil",
+  "FSB Hawk",
+  "FSB Pike",
+  "FSB Dagger",
+  "FSB Ridgeline",
+  "FSB Cobra",
+  "FSB Sabre",
+  "FSB Tomahawk"
+ ],
+ "structures": [
+  {
+   "id": "fields",
+   "name": "Fields of fire cleared",
+   "labor": 24,
+   "defense": 0.12,
+   "needs": [],
+   "text": "Brush and trees cut back from the wire so the guards can see and shoot.",
+   "verb": "cutting brush and clearing fields of fire"
+  },
+  {
+   "id": "wire",
+   "name": "Perimeter wire",
+   "labor": 70,
+   "defense": 0.26,
+   "needs": [],
+   "text": "Concertina and trip flares around the hill, stakes driven in by hand.",
+   "verb": "stringing concertina wire and setting stakes"
+  },
+  {
+   "id": "fighting",
+   "name": "Fighting positions",
+   "labor": 40,
+   "defense": 0.14,
+   "needs": [],
+   "text": "Foxholes dug in around the perimeter, one for each pair of men.",
+   "verb": "digging fighting positions"
+  },
+  {
+   "id": "bunkers",
+   "name": "Sandbagged bunkers",
+   "labor": 95,
+   "defense": 0.3,
+   "needs": [
+    "fighting"
+   ],
+   "text": "Bunkers with overhead cover, built from sandbags, timbers and ammunition boxes.",
+   "verb": "filling sandbags and building bunkers"
+  },
+  {
+   "id": "mortar",
+   "name": "Mortar pit",
+   "labor": 45,
+   "defense": 0.1,
+   "needs": [],
+   "text": "A sandbagged pit for the 81 mm mortar, with its ammunition bay.",
+   "verb": "building the mortar pit"
+  },
+  {
+   "id": "toc",
+   "name": "Command bunker (CP)",
+   "labor": 55,
+   "defense": 0.08,
+   "needs": [
+    "fighting"
+   ],
+   "text": "A covered bunker for the company command post and radios.",
+   "verb": "roofing the command bunker"
+  },
+  {
+   "id": "aid",
+   "name": "Aid post",
+   "labor": 40,
+   "defense": 0,
+   "needs": [],
+   "recover": 1,
+   "text": "A covered aid post. Wounded men get back to duty a day sooner.",
+   "verb": "building the aid post"
+  },
+  {
+   "id": "tents",
+   "name": "Tents and hooches",
+   "labor": 36,
+   "defense": 0,
+   "comfort": 0.8,
+   "needs": [],
+   "text": "Tents up with wooden floors, cots and drains. The men sleep dry.",
+   "verb": "putting up tents and digging drains"
+  },
+  {
+   "id": "latrine",
+   "name": "Latrines",
+   "labor": 10,
+   "defense": 0,
+   "comfort": 0.3,
+   "needs": [],
+   "text": "Burn-out latrines and a sump. Fewer men sick.",
+   "verb": "digging latrines"
+  },
+  {
+   "id": "cook",
+   "name": "Cook area",
+   "labor": 22,
+   "defense": 0,
+   "comfort": 0.7,
+   "needs": [
+    "tents"
+   ],
+   "text": "A cook area and a covered mess: one hot meal a day.",
+   "verb": "building the cook area"
+  },
+  {
+   "id": "lz",
+   "name": "LZ cleared",
+   "labor": 28,
+   "defense": 0,
+   "needs": [
+    "fields"
+   ],
+   "text": "A landing zone cleared inside the wire. Lifts come in easier.",
+   "verb": "clearing the landing zone"
+  }
+ ],
+ "queueDefault": [
+  "fields",
+  "wire",
+  "fighting",
+  "bunkers",
+  "tents",
+  "aid",
+  "latrine",
+  "mortar",
+  "toc",
+  "cook",
+  "lz"
+ ],
  "details": [
-  {"id": "work", "name": "Work party", "labor": 0.35, "morale": -0.8, "stress": 0, "ready": -4, "text": ["{sq} is {verb}.", "{sq} is on the work party, {verb}."]},
-  {"id": "guard", "name": "Guard and bunker watch", "labor": 0, "morale": -0.4, "stress": 0.4, "ready": 6, "text": ["{sq} has the perimeter: two men on each bunker, rotating through the night.", "{sq} is on guard. Dull and tiring."]},
-  {"id": "train", "name": "Training the new men", "labor": 0, "morale": -0.5, "stress": 0, "ready": 2, "drill": 1.2, "newBonus": 1.5, "text": ["{sq} is drilling: patrol formations, immediate action, calling in fire.", "{sq} is on the range, zeroing weapons and running battle drills."]},
-  {"id": "rest", "name": "Rest and maintenance", "labor": 0, "morale": 2.5, "stress": -2, "ready": 3, "text": ["{sq} is resting: letters, cards, sleep.", "{sq} has the day off: cleaning boots, reading mail, a ball game."]},
-  {"id": "clean", "name": "Weapons cleaning and inspection", "labor": 0, "morale": -0.2, "stress": 0, "ready": 14, "text": ["{sq} is cleaning weapons and checking gear for the sergeant.", "{sq} is at inspection: rifles, magazines, the M60."]},
-  {"id": "idle", "name": "Nothing assigned", "labor": 0, "morale": -1.6, "stress": 0.5, "ready": -5, "idle": true, "text": ["{sq} has been given nothing to do. The men are bored and grumbling.", "{sq} is sitting around with no orders."]}
+  {
+   "id": "work",
+   "name": "Work party",
+   "labor": 0.35,
+   "morale": -0.8,
+   "stress": 0,
+   "ready": -4,
+   "text": [
+    "{sq} is {verb}.",
+    "{sq} is on the work party, {verb}."
+   ],
+   "where": [
+    "firebase"
+   ]
+  },
+  {
+   "id": "guard",
+   "name": "Guard and bunker watch",
+   "labor": 0,
+   "morale": -0.4,
+   "stress": 0.4,
+   "ready": 6,
+   "text": [
+    "{sq} has the perimeter: two men on each bunker, rotating through the night.",
+    "{sq} is on guard. Dull and tiring."
+   ],
+   "where": [
+    "firebase",
+    "rear"
+   ]
+  },
+  {
+   "id": "train",
+   "name": "Training the new men",
+   "labor": 0,
+   "morale": -0.5,
+   "stress": 0,
+   "ready": 2,
+   "drill": 1.2,
+   "newBonus": 1.5,
+   "text": [
+    "{sq} is drilling: patrol formations, immediate action, calling in fire.",
+    "{sq} is on the range, zeroing weapons and running battle drills."
+   ],
+   "where": [
+    "firebase",
+    "rear"
+   ]
+  },
+  {
+   "id": "rest",
+   "name": "Rest and maintenance",
+   "labor": 0,
+   "morale": 2.5,
+   "stress": -2,
+   "ready": 3,
+   "text": [
+    "{sq} is resting: letters, cards, sleep.",
+    "{sq} has the day off: cleaning boots, reading mail, a ball game."
+   ],
+   "where": [
+    "firebase",
+    "rear"
+   ]
+  },
+  {
+   "id": "club",
+   "name": "Off duty at the club",
+   "where": [
+    "rear"
+   ],
+   "labor": 0,
+   "morale": 3.5,
+   "stress": -2.5,
+   "ready": -8,
+   "incident": {
+    "chance": 0.12,
+    "standing": -1,
+    "morale": -1,
+    "note": "A fight broke out at the EM club involving men of {sq}. The MPs have a name or two. Battalion heard about it."
+   },
+   "text": [
+    "{sq} is at the EM club: beer, cards, a jukebox.",
+    "{sq} has a pass to the club and is making the most of it."
+   ]
+  },
+  {
+   "id": "sports",
+   "name": "Sports and mail call",
+   "where": [
+    "rear"
+   ],
+   "labor": 0,
+   "morale": 2.8,
+   "stress": -1.8,
+   "ready": -2,
+   "text": [
+    "{sq} is playing ball and reading mail from home.",
+    "{sq} is at mail call, then writing letters."
+   ]
+  },
+  {
+   "id": "inspect",
+   "name": "Inspection and drill",
+   "where": [
+    "rear"
+   ],
+   "labor": 0,
+   "morale": -1.2,
+   "stress": 0.3,
+   "ready": 10,
+   "drill": 0.6,
+   "text": [
+    "{sq} is standing inspection: boots, rifles, haircuts.",
+    "{sq} is on the parade ground under the battalion sergeant major's eye."
+   ]
+  },
+  {
+   "id": "clean",
+   "name": "Weapons cleaning and inspection",
+   "labor": 0,
+   "morale": -0.2,
+   "stress": 0,
+   "ready": 14,
+   "text": [
+    "{sq} is cleaning weapons and checking gear for the sergeant.",
+    "{sq} is at inspection: rifles, magazines, the M60."
+   ],
+   "where": [
+    "firebase",
+    "rear"
+   ]
+  },
+  {
+   "id": "idle",
+   "name": "Nothing assigned",
+   "labor": 0,
+   "morale": -1.6,
+   "stress": 0.5,
+   "ready": -5,
+   "idle": true,
+   "text": [
+    "{sq} has been given nothing to do. The men are bored and grumbling.",
+    "{sq} is sitting around with no orders."
+   ],
+   "where": [
+    "firebase",
+    "rear"
+   ]
+  }
  ],
  "readyDecay": 5,
  "readyStart": 60,
- "defense": {"attackMult": [1.55, 0.45], "probeMult": [1.5, 0.5], "readyEffect": 0.25, "_note": "hits and probe chance are multiplied by a + (b-a)*defense; low readiness raises both by up to readyEffect"},
+ "defense": {
+  "attackMult": [
+   1.55,
+   0.45
+  ],
+  "probeMult": [
+   1.5,
+   0.5
+  ],
+  "readyEffect": 0.25,
+  "_note": "hits and probe chance are multiplied by a + (b-a)*defense; low readiness raises both by up to readyEffect"
+ },
  "idleNote": "Idle hands: {sq} has had nothing to do for {n} days. The first sergeant has noticed, and so has battalion.",
  "idleDays": 3,
  "idleStanding": -2,
- "labels": {"unbuilt": "bare ground", "starting": "just begun", "half": "half built", "nearly": "nearly done", "done": "finished"},
+ "labels": {
+  "unbuilt": "bare ground",
+  "starting": "just begun",
+  "half": "half built",
+  "nearly": "nearly done",
+  "done": "finished"
+ },
  "relocateNote": "Battalion moves the company. The platoon walks off {old} and is lifted to {site}. It is bare ground again; what you built stays behind for someone else.",
  "arriveNote": "{site}: a bare hill, red dirt and stumps. Nothing is built. Every wire stake, bunker and tent will have to come from your men's hands.",
  "vulnerableBelow": 0.35,

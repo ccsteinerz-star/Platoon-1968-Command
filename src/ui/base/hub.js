@@ -3,6 +3,8 @@ import { dateOf, areaMood } from '../../sim/company.js';
 import { wordFor } from '../../sim/base/meters.js';
 import { choiceState, squadChoices } from '../../sim/base/day.js';
 import { vacancies } from '../../sim/base/personnel.js';
+import { strip, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount } from './fbui.js';
+import { hasFb } from '../../sim/base/fbuild.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const fill = (t, pack) => t.replace(/\{rear\}/g, pack.locations ? pack.locations.rear.name : 'the rear').replace(/\{co_rank\}/g, pack.company.commander.rank).replace(/\{co_name\}/g, pack.company.commander.name).replace(/\{callsign\}/g, pack.company.commander.callsign);
@@ -16,7 +18,9 @@ export function showBase(ui, pack, campaign, actions) {
   const short = people.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays);
   const blocks = D.blockNames.map((b, i) => `<span style="margin-right:10px;${i < D.blocks - dy.left ? 'opacity:.4;text-decoration:line-through' : i === D.blocks - dy.left ? 'font-weight:bold' : ''}">${b}</span>`).join('');
   const t = dy.open ? campaign.task(pack) : null;
-  ui.showModal(`<h2>${campaign.locName(pack)}</h2>
+  const here = () => showBase(ui, pack, campaign, actions), un = unreadCount(d);
+  const extra = [[`In-tray${un ? ` (${un} new)` : ''}`, () => showInTray(ui, pack, campaign, actions, here)], ['The platoon (roster)', () => showRoster(ui, pack, campaign, actions, here)], ['Yourself', () => showSelf(ui, pack, campaign, actions, here)], ['Requisitions', () => showRequisitions(ui, pack, campaign, actions, here)], ...(hasFb(pack) ? [[rear ? 'Squad details' : 'Work details and building', () => showDetails(ui, pack, campaign, actions, here)]] : [])];
+  ui.showModal(`${strip(pack, campaign)}<h2>${campaign.locName(pack)}</h2>
     <p class="sub">${dateOf(pack, d.cal)} · day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS${rear ? ' · battalion base camp' : ` · the area is ${areaMood(d.intensity ?? C.intensity.start)}`}</p>
     <p>${blocks}<span class="sub">${dy.left ? `${dy.left} of ${D.blocks} left` : 'the day is used up'}</span></p>
     ${people.length > 1 ? `<p>2nd Platoon: <b>${n('active')}</b> fit for duty${n('recovering') ? `, <b>${n('recovering')}</b> in the aid station` : ''}${vacancies(d.people, d.vacant).length ? `, <b>${vacancies(d.people, d.vacant).length}</b> slot${vacancies(d.people, d.vacant).length === 1 ? '' : 's'} empty (replacements come in slowly)` : ''}.</p>` : '<p>2nd Platoon is at the base camp.</p>'}
@@ -24,7 +28,7 @@ export function showBase(ui, pack, campaign, actions) {
     ${short.length ? `<p class="sub">${short.length} short-timer${short.length === 1 ? '' : 's'}: ${short.map((p) => p.name).join(', ')}.</p>` : ''}
     ${notes.length ? `<p class="sub">Since yesterday:</p>${li(notes)}` : ''}
     ${rear ? '<p class="sub">The company has not been tasked yet. Word is that it will be sent forward to a firebase soon.</p>' : t ? `<p class="sub">${C.commander.rank} ${C.commander.name} has a tasking for you. ${d.coForward ? 'Read it at the company CP.' : 'It came over the radio from battalion.'}</p>` : `<p class="sub">${D.quietDay}</p>`}`,
-  [...campaign.places(pack).map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
+  [...extra, ...campaign.places(pack).map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
     [dy.left || dy.open ? 'End the day' : 'Turn in for the night', () => showDayEnd(ui, pack, campaign, actions)], ['Menu', () => actions.menu()]]);
 }
 
@@ -32,7 +36,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   const pl = pack.base.places.find((p) => p.id === placeId), dy = campaign.day(pack), D = pack.base.days;
   if (pl.special === 'supply') return ui.showSupply(pack, campaign, actions);
   const back = ['Back to the base', () => showBase(ui, pack, campaign, actions)];
-  const head = `<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} block${dy.left === 1 ? '' : 's'} left.</p>`;
+  const head = `${strip(pack, campaign)}<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} block${dy.left === 1 ? '' : 's'} left.</p>`;
   const body = msg ? (Array.isArray(msg) ? li(msg) : `<p>${msg}</p>`) : '';
   if (pl.special === 'rr') return ui.showModal(`${head}<p>${pack.base.rr.text}</p><p class="sub">You are eligible from day ${pack.base.rr.from + 1}. You put in for it at the company CP when you are at the firebase.</p>`, [back]);
   if (pickFor) { // which squad?

@@ -163,6 +163,7 @@
   "delayDays": 2,
   "convoyDelayChance": 0.15,
   "convoyDelayDays": 3,
-  "convoyLostChance": 0.05
+  "convoyLostChance": 0.05,
+  "deniedChance": 0.25
  }
 }
