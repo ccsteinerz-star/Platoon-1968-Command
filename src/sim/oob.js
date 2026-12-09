@@ -1,5 +1,7 @@
 // Build order-of-battle from the data pack. Friendly platoon from oob.json; enemy from enemy.json.
 import { makeUnit } from './units.js';
+// the supply item that feeds a weapon (supply.json); null when the pack has no supply or the weapon has none
+const itemFor = (w, weapon) => { const it = w.pack.supply && Object.entries(w.pack.supply.items).find(([, i]) => i.weapon === weapon); return it ? it[0] : null; };
 
 export function buildFriendly(w, mission) {
   const { oob, names } = w.pack;
@@ -29,7 +31,10 @@ export function buildFriendly(w, mission) {
       const exp = keep ? saved.exp : replacement ? 'green' : (r.exp || ['green', 'seasoned', 'veteran'][w.rng.weighted(mix)]);
       const isLt = roleId === 'plt_ldr';
       if (keep) used.add(saved.name);
-      const u = makeUnit(w, { side: 'us', name: keep ? saved.name : nm(), rank: r.rank, role: roleId, roleName: r.name, elId: el.id, teamId, order: seq++, exp, weapon: r.weapon, mags: r.mags, radio: r.radio, medic: r.medic, isLt });
+      const iss = w.issue; // what supply issued for this mission (campaign only); without it men carry the full oob load
+      const ik = iss && itemFor(w, r.weapon), mags = iss ? Math.floor(r.mags * iss.ammoMult * (ik ? iss.avail[ik] : 1)) : r.mags;
+      const u = makeUnit(w, { side: 'us', name: keep ? saved.name : nm(), rank: r.rank, role: roleId, roleName: r.name, elId: el.id, teamId, order: seq++, exp, weapon: r.weapon, mags, radio: r.radio, medic: r.medic, isLt });
+      if (iss) { u.dressings = Math.floor((r.medic ? w.pack.supply.need.dressingsMedic : w.pack.supply.need.dressingsPerMan) * iss.avail.dressing + 0.5); u.moveMult = iss.move; u.nerve *= iss.nerve; }
       if (keep && w.pack.rear) { // stand-down effects carried into the field: morale becomes nerve, drill sharpens aim
         const R = w.pack.rear, mo = saved.morale === undefined ? R.morale.start : saved.morale;
         u.nerve *= R.moraleNerve[0] + (R.moraleNerve[1] - R.moraleNerve[0]) * mo / 100;

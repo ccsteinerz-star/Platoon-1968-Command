@@ -4,6 +4,7 @@ import { EL_COLORS } from '../render/draw.js';
 import { leaderOf } from '../sim/ai.js';
 import { lzScore } from '../sim/support.js';
 import { dateOf, areaMood } from '../sim/company.js';
+import { shortages } from '../sim/supply.js';
 
 const CMDS = [
   { id: 'move', label: 'Move', key: 'm', pt: true },
@@ -326,7 +327,7 @@ export class UI {
       ${notes ? `<p class="sub">Since the last mission:</p><ul>${notes}</ul>` : ''}
       <p class="sub">${co.rank} ${co.name} (${co.callsign}) calls you to the command post:</p>
       <p><i>&ldquo;${t.order}&rdquo;</i></p>${t.weak ? '<p class="sub">The platoon is understrength, so the company commander has given you a lighter task.</p>' : ''}
-      <p><b>Tasking:</b> ${t.title}</p>`, [['Accept the tasking', () => actions.begin()], ['Menu', () => actions.menu()]]);
+      <p><b>Tasking:</b> ${t.title}</p>`, [['Accept the tasking', () => actions.begin()], ...(pack.supply ? [['Supply and loadout', () => this.showSupply(pack, campaign, actions)]] : []), ['Menu', () => actions.menu()]]);
   }
   // Stand-down at the base camp: pick the men who go on leave (first day), then choose how to spend each day.
   showRear(pack, campaign, actions) {
@@ -348,6 +349,25 @@ export class UI {
   showRearReport(pack, campaign, actions, lines) {
     actions.save();
     this.showModal(`<h2>${pack.rear.base.name}</h2><ul class="rl">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`, [[campaign.inRear() ? 'Next day' : 'Back to the firebase', () => actions.next()], ['Menu', () => actions.menu()]]);
+  }
+  // Supply and loadout: what is in stock, what the platoon would draw, and a requisition to battalion supply.
+  showSupply(pack, campaign, actions) {
+    const S = pack.supply, st = campaign.stock(pack), draft = this.reqDraft = this.reqDraft || {};
+    const render = () => {
+      const lo = campaign.loadout(pack), need = campaign.need(pack), transit = {};
+      for (const o of campaign.d.orders) for (const [k, q] of Object.entries(o.lines)) transit[k] = (transit[k] || 0) + q;
+      const sel = (key, opts) => `<div class="optrow"><span class="lbl">${{ ammo: 'Ammunition', water: 'Water', meals: 'Rations' }[key]}</span> ${Object.entries(opts).map(([id, o]) => `<button class="btn sm${lo[key] === id ? ' on' : ''}" data-lo="${key}:${id}">${o.label}</button>`).join(' ')}</div>`;
+      const rows = Object.entries(S.items).map(([k, it]) => `<tr><td>${it.name}</td><td>${st[k]}</td><td>${need[k]}${st[k] < need[k] ? ' <b style="color:#e8a070">short</b>' : ''}</td><td>${transit[k] || ''}</td><td><button class="btn sm" data-rq="${k}:-1">&minus;</button> <b>${draft[k] || 0}</b> <button class="btn sm" data-rq="${k}:1">+</button></td></tr>`).join('');
+      const due = campaign.d.orders.map((o) => `due ${dateOf(pack, o.due)}`).join(', ');
+      this.showModal(`<h2>Supply</h2><p class="sub">${pack.company.firebase.name} supply room. Stock, what the platoon would draw for one mission at this loadout, and what is on its way${due ? ' (' + due + ')' : ''}.</p>
+        ${sel('ammo', S.loadouts.ammo)}${sel('water', S.loadouts.water)}${sel('meals', S.loadouts.meals)}
+        <table class="aar"><tr><td><b>Item</b></td><td><b>Stock</b></td><td><b>Need</b></td><td><b>On order</b></td><td><b>Order more</b></td></tr>${rows}</table>
+        <p class="sub">Heavier ammunition loads slow the men down. Short water and rations wear down speed and nerve. Requisitions take ${S.requisition.delayDays} days and may arrive short or late.</p>`,
+        [['Send the requisition', () => { const o = campaign.placeOrder(pack, draft); this.reqDraft = {}; actions.save(); this.w.say(o ? 'Requisition sent to battalion supply.' : 'Nothing requested.', 'sys'); this.showFirebase(pack, campaign, actions); }], ['Back', () => { this.reqDraft = {}; this.showFirebase(pack, campaign, actions); }]]);
+      this.modal.querySelectorAll('[data-lo]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [k, v] = b.dataset.lo.split(':'); campaign.setLoadout(pack, k, v); actions.save(); render(); }; });
+      this.modal.querySelectorAll('[data-rq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [k, dir] = b.dataset.rq.split(':'), it = S.items[k]; draft[k] = Math.max(0, Math.min(it.maxOrder, (draft[k] || 0) + Number(dir) * it.step)); render(); }; });
+    };
+    render();
   }
   showStaffOffer(pack, campaign, actions) {
     this.showModal(`<h2>Battalion staff</h2><p class="sub">${dateOf(pack, campaign.d.cal)}</p><p>${pack.tour.ltStaff.text}</p>`,
@@ -371,7 +391,7 @@ export class UI {
     const camp = campaign ? `<p class="sub">Campaign mission ${campaign.d.done + 1}. ${Object.values(campaign.people).filter((p) => p.status === 'kia').length} killed so far, ${Object.values(campaign.people).filter((p) => p.status === 'recovering').length} recovering.</p>` : '';
     this.showModal(`<h2>${m.title}</h2>
       <p class="sub">${s.operation} · ${s.startDate} · ${s.areaName}</p>${camp}
-      <p>You are the Lieutenant, 2nd Platoon. ${m.brief}</p><p><b>Objective:</b> ${m.goal}</p>
+      <p>You are the Lieutenant, 2nd Platoon. ${m.brief}</p><p><b>Objective:</b> ${m.goal}</p>${this.w.issue && shortages(pack, this.w.issue).length ? `<p class="sub" style="color:#e8a070">Supply: ${shortages(pack, this.w.issue).join('; ')}.</p>` : ''}
       <ul>
         <li>Pick a squad (click it or its card), choose an order, then click the map. <b>Shift</b>-click queues orders. Keys: M H X A S W C O Q E.</li>
         <li>Orders reach squads after a delay: voice if you are close, radio if not.</li>

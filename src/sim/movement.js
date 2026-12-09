@@ -18,6 +18,7 @@ export function paceSpeed(w, u, paceName) {
   if (u.posture === 'prone') v = Math.min(v, D.pace.crawl);
   else if (u.posture === 'crouch') v = Math.min(v, D.pace.cautious * 1.15);
   if (u.status === 'wounded') v *= 0.7;
+  if (u.moveMult) v *= u.moveMult; // carried load and thirst (supply)
   return v * w.map.grid.speedAt(u.x, u.y);
 }
 

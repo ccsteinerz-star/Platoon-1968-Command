@@ -1,5 +1,6 @@
 import { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf } from './company.js';
 import { hasTour, assignDeros, advance as advanceTour, daysLeft } from './tour.js';
+import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver, needFor } from './supply.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
@@ -10,6 +11,7 @@ export class Campaign {
     if (this.d.day === undefined) this.d.day = this.d.done || 0;
     if (this.d.intensity === undefined) this.d.intensity = null;
     if (this.d.cal === undefined) this.d.cal = this.d.day;
+    if (this.d.orders === undefined) this.d.orders = [];
   }
   static fresh(seed = 1) { const c = new Campaign(null); c.d.seed = seed; return c; }
   static from(json) { try { const d = JSON.parse(json); return d && d.people ? new Campaign(d) : null; } catch { return null; } }
@@ -31,6 +33,18 @@ export class Campaign {
     if (this.d.intensity === null) this.d.intensity = pack.company.intensity.start;
     if (!this.d.task || this.d.task.day !== this.d.day || !pack.missions[this.d.task.mission]) this.d.task = { ...pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask }), day: this.d.day };
     return this.d.task;
+  }
+  // ---- supply (supply.json): stock at the firebase, the loadout the platoon draws, requisitions
+  stock(pack) { if (!hasSupply(pack)) return null; if (!this.d.stock) this.d.stock = startStock(pack); return this.d.stock; }
+  loadout(pack) { return (this.d.loadout = this.d.loadout || { ...pack.supply.default }); }
+  setLoadout(pack, key, val) { this.loadout(pack)[key] = val; }
+  issue(pack) { return hasSupply(pack) ? makeIssue(pack, this.d.people, this.loadout(pack), this.stock(pack)) : null; }
+  need(pack) { return needFor(pack, this.d.people, this.loadout(pack)); }
+  placeOrder(pack, want) { const o = makeOrder(pack, want, this.d.cal); if (o) this.d.orders.push(o); return o; }
+  // Called whenever the calendar moves: routine resupply, then deliveries that are due. Notes go to the campaign log.
+  supplyStep(pack, days, notes) {
+    if (!hasSupply(pack)) return;
+    const st = this.stock(pack); routine(pack, st, days); notes.push(...deliver(pack, this.d, this.d.cal));
   }
   // ---- tour clock (tour.json)
   advanceCalendar(pack, days, notes) {
@@ -59,6 +73,7 @@ export class Campaign {
     this.d.log.push({ n: this.d.done, mission: `Stand-down, ${dateOf(pack, this.d.cal)}`, kia: 0, down: 0, enemyKIA: 0, notes: lines.slice() });
     this.d.day++;
     if (hasTour(pack)) { const n = []; this.advanceCalendar(pack, pack.tour.daysPerRestDay, n); if (n.length) { lines.push(...n); this.d.log[this.d.log.length - 1].notes.push(...n); } }
+    if (hasSupply(pack)) { const n = []; this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerRestDay : 1, n); if (n.length) { lines.push(...n); this.d.log[this.d.log.length - 1].notes.push(...n); } }
     if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
     return lines;
   }
@@ -92,7 +107,9 @@ export class Campaign {
       this.d.fieldDays = (this.d.fieldDays || 0) + 1;
       if (standDownDue(pack, this.d.fieldDays, strengthFrac(this.d.people))) { this.d.rear = { day: 0, of: pack.rear.days, leave: [], picked: false }; this.d.fieldDays = 0; notes.push(`2nd Platoon is pulled back to ${pack.rear.base.name} for a ${pack.rear.days}-day stand-down.`); }
     }
+    if (hasSupply(pack) && tk) consume(pack, this.stock(pack), summary.supplyUse);
     if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);
+    if (hasSupply(pack) && tk) this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerMission : 1, notes);
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;

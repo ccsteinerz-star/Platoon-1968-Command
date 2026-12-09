@@ -445,6 +445,10 @@ function aidTick(w, u, dt, pinned, el) {
     if (c.status !== 'down' || Math.hypot(c.x - u.x, c.y - u.y) > 3 || (!u.medic && pinned)) { u.treating = null; u.aidTarget = null; return; }
     u.treatT -= dt;
     if (u.treatT <= 0) {
+      if (u.dressings !== undefined) { // supply: a field dressing per treatment; without one it is a torn shirt and the bleeding may not stop
+        if (u.dressings > 0) { u.dressings--; u.dressUsed = (u.dressUsed || 0) + 1; }
+        else if (!w.rng.chance(w.pack.supply.effects.improvisedTreatChance)) { w.say(`${w.label(u)} has no dressing left. The torn shirt does not hold on ${w.label(c)}.`, 'medic'); u.treatT = D.treatTime * (u.medic ? 1 : 2) * 0.8; return; }
+      }
       c.stabilized = true; u.treating = null; u.aidTarget = null;
       w.say(u.medic ? `Doc ${u.name}: ${w.label(c)} is stable. Bleeding stopped.` : `${w.label(u)} got the bleeding stopped on ${w.label(c)}.`, 'medic');
     }

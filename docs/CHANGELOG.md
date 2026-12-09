@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.0.0 - 2026-12-09 - item-level supply and requisition
+- New `supply.json`, `sim/supply.js`. Seven items; loadouts; shortages thin the men's loads; dressings, water, rations and radio batteries have real effects; requisitions with delay, partial fill, late and lost convoys; routine resupply.
+- Campaign firebase screen has a Supply and loadout screen. Single missions and tests are unchanged.
+- Tests: `tests/supply.mjs`. Test: PLAYTEST.md "Supply and requisition".
+
 ## v0.9.0 - 2026-12-09 - tour clock and rotation
 - New `tour.json`, `sim/tour.js`. 365-day tour; calendar runs 5 days per mission, 1 per stand-down day. Every man has a DEROS; rotation, out-processing, green replacements; holdovers ("held on station longer than promised"); staff job offer at six months; tour-end screen.
 - Tests: `tests/tour.mjs`. Test: PLAYTEST.md "Tour clock".

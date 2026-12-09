@@ -12,7 +12,8 @@ Still to do:
 - Mines are only found by proximity; add a probe/engineer order and booby-trap variety.
 
 ## Phase 2: campaign layer
-v0.7 done: firebase screen, company commander tasking (7 task types, intensity-steered), firebase attack mission, day counter and calendar. v0.9 done: tour clock (365 days, DEROS per man, rotation, holdovers, staff job offer, tour end screen). To do: show days-to-DEROS on the roster, short-timer behaviour in the field (more cautious), mail and 'Dear John' events tied to personalities.
+v0.7 done: firebase screen, company commander tasking (7 task types, intensity-steered), firebase attack mission, day counter and calendar. v1.0 done: item-level supply and requisition (7 items). To do: more items (hand grenades, claymores, smoke, mortar and artillery rounds tied to fire support availability, foot care, insect repellent, mail), supply by helicopter (see below), weight and fatigue over a long patrol, pilferage and sharing between squads.
+v0.9 done: tour clock (365 days, DEROS per man, rotation, holdovers, staff job offer, tour end screen). To do: show days-to-DEROS on the roster, short-timer behaviour in the field (more cautious), mail and 'Dear John' events tied to personalities.
 v0.8 done: stand-down at base camp with day choices, events, leave to Saigon and morale into the field. Still to do in this phase: make shelling and false alarms playable (take cover on a base map), men's trouble tied to personalities (Phase 4), a drawn firebase map you can walk around, bunker/perimeter building, the CO tasking other attached platoons (see below).
  (next: firebase loop and company commander tasking)
 Firebase loop: orders from the company commander, patrol/ambush/recon-by-assignment, rest and menial details, shelling and false alarms, leave. Tour clock (12 months, rotation, extensions). Dynamic area intensity.

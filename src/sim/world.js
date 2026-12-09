@@ -11,8 +11,9 @@ import { SupportNet } from './support.js';
 export const DT = 0.05;
 
 export class World {
-  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null }) {
+  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null, issue = null }) {
     this.roster = roster; this.pack = pack; this.seed = seed; this.rng = makeRng(seed);
+    this.issue = issue; this.radioDead = !!(issue && !issue.batteryOk); // no spare battery: the radio is dead
     this.task = task; // the company commander's tasking: same map and enemy, different words (title, brief, goal, labels)
     this.mission = task ? { ...pack.missions[missionId], ...task.override } : pack.missions[missionId]; this.missionId = missionId;
     this.time = 0; this.tick = 0; this.units = [];
@@ -184,7 +185,7 @@ export class World {
     else {
       const d = Math.hypot(this.lt.x - L.x, this.lt.y - L.y);
       const rto = this.usUnits.find((u) => u.radio && isActive(u));
-      delay = d <= C.voiceRange ? C.voiceDelay : rto && Math.hypot(rto.x - this.lt.x, rto.y - this.lt.y) < 25 ? C.radioDelay : C.noRtoDelay;
+      delay = d <= C.voiceRange ? C.voiceDelay : rto && !this.radioDead && Math.hypot(rto.x - this.lt.x, rto.y - this.lt.y) < 25 ? C.radioDelay : C.noRtoDelay;
     }
     delay *= this.rng.range(0.85, 1.25);
     const when = Math.max(this.time + delay, el.lastPendT + 0.05); // orders to one squad arrive in the order given
@@ -401,6 +402,16 @@ export class World {
     this.say(text, 'sys');
   }
 
+  // what the mission used up, by supply item: rounds fired become magazines, bandages applied, and the water, food and battery issued
+  supplyUse() {
+    const S = this.pack.supply; if (!S) return {};
+    const use = {};
+    for (const [id, it] of Object.entries(S.items)) if (it.weapon) { const mag = this.pack.weapons[it.weapon].mag; use[id] = Math.ceil(this.usUnits.filter((u) => u.wkey === it.weapon).reduce((a, u) => a + u.shots, 0) / mag); }
+    use.dressing = this.usUnits.reduce((a, u) => a + (u.dressUsed || 0), 0);
+    if (this.issue) { use.water = Math.round(this.issue.need.water * this.issue.avail.water); use.meal = Math.round(this.issue.need.meal * this.issue.avail.meal); use.battery = this.radioDead ? 0 : this.issue.need.battery; }
+    return use;
+  }
+
   summary() {
     const us = this.usUnits, en = this.enemyUnits;
     const dead = us.filter((u) => u.status === 'dead').length;
@@ -411,6 +422,7 @@ export class World {
       men, contact: this.ambush.mode !== 'hidden',
       time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,
       enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
+      supplyUse: this.supplyUse(),
       usEvac: us.filter((u) => u.evac).length, usStabilized: us.filter((u) => u.status === 'down' && u.stabilized).length, usRounds: us.reduce((a, u) => a + u.shots, 0), enemyRounds: en.reduce((a, u) => a + u.shots, 0),
     };
   }

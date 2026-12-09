@@ -47,6 +47,13 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - To see it quickly without playing 60 missions: ask Claude for a save near the end of a tour (a debug save generator is in `tests/tour.mjs`).
 - Screenshot-checked: the firebase header and short-timer line. Not screenshot-checked: staff offer and tour-end screens loaded by hand (they render without errors).
 
+## Supply and requisition (new in v1.0)
+- Campaign firebase screen: press "Supply and loadout". See stock, what the platoon needs for one mission, and +/- buttons to requisition more. Try Heavy ammunition (more magazines, slower men) and 2 quarts of water (a little slower, less nerve).
+- Send a requisition. Two days later (a few missions) a message in the debrief says what arrived, often a little short, sometimes late or lost on the road.
+- Drain the stock (do not requisition and fight a lot) and look at the briefing: it lists shortages. With no battery the radio is dead: R then any call fails with "The radio is dead".
+- In a fight, a medic with no dressings improvises with a torn shirt and the bleeding may not stop.
+- Screenshot-checked: the supply screen and the briefing after it.
+
 ## Bug reports and campaign (new in v0.6.1)
 - Press F8 in a mission: a message says the info was copied; paste it somewhere to check. The mission and seed show next to the clock.
 - Campaign: start a New campaign, finish a mission, close the tab, reopen and Continue. You should be on the next mission, not a repeat.

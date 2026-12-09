@@ -243,6 +243,7 @@ export class SupportNet {
   request(id, cmdId, pt, opts = {}) {
     const w = this.w, a = this.get(id); if (!a || w.result) return { ok: false, msg: 'No such asset.' };
     const K = KINDS[a.def.kind], cmd = this.commands(a).find((c) => c.id === cmdId); if (!cmd) return { ok: false, msg: 'Unknown command.' };
+    if (a.def.needRadio !== false && w.radioDead) return { ok: false, msg: 'The radio is dead: there was no spare battery. Nobody can call anything in.' };
     if (a.def.needRadio !== false && !this.radio()) return { ok: false, msg: 'No radio: the RTO is down or not within 30 m of you.' };
     if (a.cool > w.time) return { ok: false, msg: `${a.def.callsign}: Not available yet.` };
     const chk = K.check(w, a, cmd, pt);
