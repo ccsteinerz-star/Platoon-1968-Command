@@ -3465,7 +3465,7 @@ class UI {
   debugInfo() {
     const w = this.w, t = Math.floor(w.time);
     const lines = w.events.slice(-30).map((e) => `${Math.floor(e.t / 60)}:${String(Math.floor(e.t % 60)).padStart(2, '0')} [${e.kind}] ${e.text}`);
-    return [`Platoon Command debug info`, `mission: ${w.missionId}`, `seed: ${w.seed}`, `time: T+${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} (${w.time.toFixed(1)} s)`, `ambush: ${w.ambush.mode}${w.ambush.why ? ' (' + w.ambush.why + ')' : ''}`, `result: ${w.result ? w.result.outcome : 'running'}`, `url: ${globalThis.location ? location.pathname.split('/').pop() : ''}?mission=${w.missionId}&seed=${w.seed}`, `--- last log lines ---`, ...lines].join('\n');
+    return [`Platoon Command debug info`, `mission: ${w.missionId}`, `seed: ${w.seed}`, `time: T+${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} (${w.time.toFixed(1)} s)`, `${this.sound ? this.sound.status() : 'audio: none'}`, `ambush: ${w.ambush.mode}${w.ambush.why ? ' (' + w.ambush.why + ')' : ''}`, `result: ${w.result ? w.result.outcome : 'running'}`, `url: ${globalThis.location ? location.pathname.split('/').pop() : ''}?mission=${w.missionId}&seed=${w.seed}`, `--- last log lines ---`, ...lines].join('\n');
   }
   copyDebug() {
     const txt = this.debugInfo();
@@ -3827,7 +3827,12 @@ __defs['src/ui/audio.js'] = function () {
 // Synthesized battlefield sound (Web Audio, no asset files). Reads w.sfx events, positions them
 // relative to the camera, and keeps a helicopter/jet bed going while aircraft are on the map.
 class Sound {
-  constructor() { this.ctx = null; this.muted = false; this.lastId = 0; this.bed = null; }
+  constructor() { this.ctx = null; this.muted = false; this.lastId = 0; this.world = null; this.bed = null; this.played = 0; this.skipped = 0; }
+  // A new mission is a new World whose sound ids start again at 1. Without this reset every event of the new mission looked
+  // 'already played' until its ids passed the old mission's highest one (silence for the first missions of a campaign).
+  watch(w) { if (w !== this.world) { this.world = w; this.lastId = 0; } }
+  // one line for the debug info and the Sound button's tooltip
+  status() { return `audio: ${this.ctx ? this.ctx.state : 'not started (needs a click or key press)'}${this.muted ? ', muted' : ''}, played ${this.played}, last id ${this.lastId}`; }
   resume() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
@@ -3863,15 +3868,17 @@ class Sound {
     src.start(t, Math.random()); src.stop(t + dur + tail + 0.05);
   }
   update(w, cam) {
+    this.watch(w);
     if (!this.ctx || this.ctx.state !== 'running' || this.muted) { if (w.sfx.length) this.lastId = w.sfx[w.sfx.length - 1].id; return; }
     let played = 0;
     for (const e of w.sfx) {
       if (e.id <= this.lastId) continue;
       this.lastId = e.id;
-      if (w.time - e.t > 1.5) continue;
+      if (w.time - e.t > 1.5) { this.skipped++; continue; }
       const dx = e.x - cam.x, dy = e.y - cam.y, d = Math.hypot(dx, dy);
       const reach = e.k === 'boom' ? 600 : e.k === 'shot' ? 380 : 200;
       if (d > reach) continue;
+      this.played++;
       const near = 1 - d / reach, pan = Math.max(-1, Math.min(1, dx / 160));
       if (e.k === 'shot') {
         if (played++ > 14) continue;
@@ -3972,6 +3979,7 @@ function frame(now) {
   if (ui.follow && world.lt) { cam.x += (world.lt.x - cam.x) * Math.min(1, dt * 4); cam.y += (world.lt.y - cam.y) * Math.min(1, dt * 4); }
   drawWorld(ctx, cam, world, ui, mapCv);
   sound.update(world, cam);
+  if (world.tick % 20 === 0) ui.btnSound.title = 'Toggle sound (U). ' + sound.status();
   ui.update();
   requestAnimationFrame(frame);
 }

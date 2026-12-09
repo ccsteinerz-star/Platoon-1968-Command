@@ -305,7 +305,7 @@ export class UI {
   debugInfo() {
     const w = this.w, t = Math.floor(w.time);
     const lines = w.events.slice(-30).map((e) => `${Math.floor(e.t / 60)}:${String(Math.floor(e.t % 60)).padStart(2, '0')} [${e.kind}] ${e.text}`);
-    return [`Platoon Command debug info`, `mission: ${w.missionId}`, `seed: ${w.seed}`, `time: T+${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} (${w.time.toFixed(1)} s)`, `ambush: ${w.ambush.mode}${w.ambush.why ? ' (' + w.ambush.why + ')' : ''}`, `result: ${w.result ? w.result.outcome : 'running'}`, `url: ${globalThis.location ? location.pathname.split('/').pop() : ''}?mission=${w.missionId}&seed=${w.seed}`, `--- last log lines ---`, ...lines].join('\n');
+    return [`Platoon Command debug info`, `mission: ${w.missionId}`, `seed: ${w.seed}`, `time: T+${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} (${w.time.toFixed(1)} s)`, `${this.sound ? this.sound.status() : 'audio: none'}`, `ambush: ${w.ambush.mode}${w.ambush.why ? ' (' + w.ambush.why + ')' : ''}`, `result: ${w.result ? w.result.outcome : 'running'}`, `url: ${globalThis.location ? location.pathname.split('/').pop() : ''}?mission=${w.missionId}&seed=${w.seed}`, `--- last log lines ---`, ...lines].join('\n');
   }
   copyDebug() {
     const txt = this.debugInfo();

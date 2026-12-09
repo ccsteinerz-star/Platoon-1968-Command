@@ -73,6 +73,7 @@ function frame(now) {
   if (ui.follow && world.lt) { cam.x += (world.lt.x - cam.x) * Math.min(1, dt * 4); cam.y += (world.lt.y - cam.y) * Math.min(1, dt * 4); }
   drawWorld(ctx, cam, world, ui, mapCv);
   sound.update(world, cam);
+  if (world.tick % 20 === 0) ui.btnSound.title = 'Toggle sound (U). ' + sound.status();
   ui.update();
   requestAnimationFrame(frame);
 }
