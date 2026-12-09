@@ -166,6 +166,12 @@
      "label": "Read the tasking board",
      "cost": 0,
      "info": "tasking"
+    },
+    {
+     "id": "morning",
+     "label": "Fill in the morning report",
+     "cost": 1,
+     "form": "morning"
     }
    ]
   },
@@ -731,5 +737,93 @@
   "Sydney",
   "Honolulu",
   "Kuala Lumpur"
- ]
+ ],
+ "waiting": {
+  "_note": "What the Lieutenant has to sort out at the rear while the company waits for a tasking. Each task is offered at its place until done. After `grace` days undone, each day applies `late` (stress goes to the Lieutenant, morale to the platoon) and writes a note, so skipping it is visible. Done tasks also give `done` effects. Assumptions flagged in ROADMAP.",
+  "tasks": [
+   {
+    "id": "quarters",
+    "place": "supply_rear",
+    "label": "Draw a cot, net and a place in the officers' tent",
+    "cost": 1,
+    "grace": 1,
+    "done": {
+     "stress": -3,
+     "standing": 0.3,
+     "to": "lt"
+    },
+    "doneText": "You sign for a cot and a mosquito net and get a place in the platoon leaders' tent. You sleep for the first time in a day.",
+    "late": {
+     "stress": 3
+    },
+    "lateText": "You slept on the floor of the orderly room again. You are tired and it shows."
+   },
+   {
+    "id": "bunks",
+    "place": "orderly",
+    "label": "Get the platoon's bunks and tent space assigned",
+    "cost": 1,
+    "grace": 2,
+    "done": {
+     "morale": 2,
+     "trust": 0.8,
+     "to": "platoon"
+    },
+    "doneText": "The first sergeant finds tent space for the platoon. The sergeants sort the bunks. The men sleep dry.",
+    "late": {
+     "morale": -1.5,
+     "to": "platoon"
+    },
+    "lateText": "The platoon is still sleeping under ponchos in the rain. The men blame the lieutenant."
+   },
+   {
+    "id": "gear",
+    "place": "supply_rear",
+    "label": "Sign for your weapon, web gear and a map case",
+    "cost": 1,
+    "grace": 2,
+    "done": {
+     "standing": 0.3
+    },
+    "doneText": "Pruitt checks your name against the list and slides the gear across. You sign for all of it.",
+    "late": {
+     "standing": -0.5
+    },
+    "lateText": "The supply sergeant tells battalion you still have not signed for your gear."
+   },
+   {
+    "id": "records",
+    "place": "personnel",
+    "label": "Hand your orders and records to the S-1 clerk",
+    "cost": 1,
+    "grace": 2,
+    "done": {
+     "standing": 0.5
+    },
+    "doneText": "The clerk stamps your orders and opens your file. You are on the morning report.",
+    "late": {
+     "standing": -0.8
+    },
+    "lateText": "The S-1 notes that the new lieutenant is not on the rolls. He is not pleased."
+   },
+   {
+    "id": "mess",
+    "place": "mess",
+    "label": "Get the platoon onto the mess hall's roster",
+    "cost": 1,
+    "grace": 3,
+    "done": {
+     "morale": 1.5,
+     "trust": 0.5,
+     "to": "platoon"
+    },
+    "doneText": "The mess sergeant adds the platoon to his list. Hot chow twice a day.",
+    "late": {
+     "morale": -1,
+     "to": "platoon"
+    },
+    "lateText": "The platoon is eating cold rations. Nobody put them on the mess roster."
+   }
+  ]
+ }
 }

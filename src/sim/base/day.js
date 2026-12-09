@@ -4,7 +4,7 @@ import { makeRng } from '../../core/rng.js';
 import { addTrust, addStanding, addStress, stressOf, symptomOf } from './meters.js';
 import { addMorale } from '../rear.js';
 import { dateOf, areaMood } from '../company.js';
-import { castChoices, talkLines, lettersDue } from './cast.js';
+import { castChoices, talkLines, lettersDue, waitingChoices, dueChoices } from './cast.js';
 
 export const hasDays = (pack) => !!(pack.base && pack.base.days);
 const clamp = (x) => Math.max(0, Math.min(100, x));
@@ -50,7 +50,7 @@ export const squadChoices = (pack, d) => {
 };
 export const placeById = (pack, id) => pack.base.places.find((p) => p.id === id);
 // a place's choices: its own, plus the people who are there and any letters waiting to be written
-export const choicesOf = (pack, d, pl) => [...pl.choices, ...castChoices(pack, d, pl), ...(pl.id === 'orderly' ? lettersDue(d).map(({ key, p }) => ({ id: 'letter_' + key, label: `Write to the family of ${p.rank ? p.rank + ' ' : ''}${p.name}`, cost: 1, form: 'letter', arg: key })) : [])];
+export const choicesOf = (pack, d, pl) => [...pl.choices, ...castChoices(pack, d, pl), ...(locOf(pack, d) === 'rear' ? waitingChoices(pack, d, pl) : []), ...dueChoices(pack, d, pl), ...(pl.id === 'orderly' || pl.id === 'cp' ? lettersDue(d).map(({ key, p }) => ({ id: 'letter_' + key, label: `Write to the family of ${p.rank ? p.rank + ' ' : ''}${p.name}`, cost: 1, form: 'letter', arg: key })) : [])];
 export const choiceCost = (pack, d, ch) => ch.cost;
 export const choiceState = (pack, d, ch, placeId) => {
   const s = ensureDay(pack, d);
@@ -71,6 +71,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   const E = ch.effects || {}, who = E.to ? targets(pack, d, E.to, arg) : [];
   if (E.to && !who.length) return { ok: false, text: E.to === 'recovering' ? 'Nobody from your platoon is in the aid station.' : 'There is nobody there to do that for.' };
   s.used += ch.cost; s.did[placeId + ':' + ch.id] = 1;
+  if (ch.wait) (d.waitDone = d.waitDone || {})[ch.wait] = { cal: d.cal };
   const t0 = d.meters.trust, s0 = d.meters.standing, mor0 = who.map((p) => p.morale ?? (pack.rear ? pack.rear.morale.start : 0)), str0 = who.map((p) => stressOf(pack, p));
   if (E.trust) addTrust(pack, d, E.trust);
   if (E.standing) addStanding(pack, d, E.standing);

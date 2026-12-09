@@ -10,7 +10,7 @@ import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, 
 import { hasGen, generate } from './base/gen.js';
 import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
 import { resolveDetail } from './base/detail.js';
-import { fileForm, auditLies, meetAtArrival } from './base/cast.js';
+import { fileForm, auditLies, meetAtArrival, waitingDay, dueDay } from './base/cast.js';
 import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
@@ -148,9 +148,13 @@ export class Campaign {
   locName(pack) { const L = pack.locations && pack.locations[this.loc(pack)]; return L ? L.name : pack.company.firebase.name; }
   arrivalSteps(pack) { return this.d.arrival ? pack.base.arrival.steps : []; }
   // effects of an arrival or scene choice: { trust, standing, stress } (stress goes to the Lieutenant)
+  // returns the plain-words list of what the choice changed (the purpose rule: nothing happens silently)
   sceneEffects(pack, e) {
-    if (!e) return; if (e.trust) addTrust(pack, this.d, e.trust); if (e.standing) addStanding(pack, this.d, e.standing);
-    if (e.stress) { const lt = Object.values(this.d.people).find((p) => p.lt); if (lt) addStress(pack, lt, e.stress); }
+    const fx = []; if (!e) return fx;
+    if (e.trust) { addTrust(pack, this.d, e.trust); fx.push(`the men's trust ${e.trust > 0 ? '+' : ''}${e.trust}`); }
+    if (e.standing) { addStanding(pack, this.d, e.standing); fx.push(`battalion standing ${e.standing > 0 ? '+' : ''}${e.standing}`); }
+    if (e.stress) { const lt = Object.values(this.d.people).find((p) => p.lt); if (lt) { addStress(pack, lt, e.stress); fx.push(`your stress ${e.stress > 0 ? '+' : ''}${e.stress}`); } }
+    return fx;
   }
   endArrival(pack) { this.d.arrival = false; if (pack) meetAtArrival(pack, this.d); }
   moveForward(pack, notes) {
@@ -207,7 +211,8 @@ export class Campaign {
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
     if (this.loc(pack) === 'rear' && !this.d.rear && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) this.moveForward(pack, notes);
-    if (!this.d.over) notes.push(...auditLies(pack, this.d));
+    if (!this.d.over) { notes.push(...auditLies(pack, this.d)); dueDay(pack, this.d, notes); }
+    if (!this.d.over && this.loc(pack) === 'rear' && !this.d.arrival) waitingDay(pack, this.d, notes);
     if (hasCards(pack) && !this.d.over) { notes.push(...expireCards(pack, this.d)); const f = drawCard(pack, this.d); if (f) notes.push(f); }
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; this.d.notesSeen = false; return notes;
@@ -274,6 +279,7 @@ export class Campaign {
       const stay = garrisonRule(pack, this.d.people, this.d.squads).stay; const gn = garrisonCheck(pack, this.d, stay.slice(), 1, !!(this.d.flags && this.d.flags.perimeter && this.d.flags.perimeter.v === 'tight' && this.d.cal - this.d.flags.perimeter.cal <= 2)); notes.push(...gn);
     }
     if (tk) { this.d.outCal = { cal: this.d.cal, squads: this.d.squads ? this.d.squads.slice() : ['sq1', 'sq2', 'sq3', 'wpn'] }; this.d.squads = null; }
+    if (tk && pack.paperwork) { this.d.aarDue = this.d.cal + 1; if ((summary.usKIA || 0) + (summary.usDown || 0) > 0) this.d.casDue = (this.d.casDue || 0) + (summary.usKIA || 0) + (summary.usDown || 0); if (summary.contact && (summary.usKIA || 0) <= 3) this.d.awardDue = this.d.cal + 1; }
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;

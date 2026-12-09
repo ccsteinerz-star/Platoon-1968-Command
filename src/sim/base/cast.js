@@ -64,15 +64,53 @@ export function fileForm(pack, d, id, picks, arg) {
     if (eff.morale && mates.length) fx.push(`his squad's morale ${sg(eff.morale)}`);
     return { text: `You seal the letter to ${man.name}'s family. ${picked.includes('good') ? 'You wrote about the man, not the form.' : picked.includes('form') ? 'It reads like every other letter of its kind.' : 'It is short and plain.'}`, fx };
   }
+  if (F.fields) { // generic fill-in form: some options are lies (logged, may be caught later)
+    let lies = 0, size = 0; const gain = { trust: 0, standing: F.truthGain ? F.truthGain.standing || 0 : 0, morale: 0 };
+    F.fields.forEach((f, i) => { const o = f.options[picks[i]] || f.options[0]; if (!o.truth) { lies++; size += o.size || 1; for (const [k, v] of Object.entries(o.gain || {})) gain[k] = (gain[k] || 0) + v; } else for (const [k, v] of Object.entries(o.fx || {})) gain[k] = (gain[k] || 0) + v; });
+    if (lies) { d.lies = d.lies || []; d.lies.push({ cal: d.cal, kind: id, size, n: lies }); }
+    addTrust(pack, d, gain.trust || 0); addStanding(pack, d, gain.standing || 0);
+    if (gain.morale) for (const p of Object.values(d.people)) if (p.status === 'active' && !p.lt) addMorale(pack, p, gain.morale);
+    if (F.due) d[F.due] = 0; if (id === 'casualty') d.casDue = 0;
+    if (d.meters.trust - t0) fx.push(`the men's trust ${sg(d.meters.trust - t0)}`);
+    if (d.meters.standing - s0) fx.push(`battalion standing ${sg(d.meters.standing - s0)}`);
+    if (gain.morale) fx.push(`platoon morale ${sg(gain.morale)}`);
+    return { text: lies ? `You file it with ${lies} line${lies === 1 ? '' : 's'} that are not quite the truth. If it is checked against the record, you will hear.` : 'You write it as it was. The clerk files it.', fx };
+  }
   return { text: '', fx };
+}
+// paperwork that has come due after a patrol (campaign.apply sets d.aarDue, d.casDue, d.awardDue)
+export const dueChoices = (pack, d, pl) => (pl.id === 'orderly' || pl.id === 'cp' ? ['aar', 'casualty', 'award'].filter((k) => pack.paperwork && pack.paperwork[k] && d[pack.paperwork[k].due]).map((k) => ({ id: 'due_' + k, label: `${pack.paperwork[k].title}${k === 'casualty' ? ` (${d.casDue} hurt or killed)` : ''}`, cost: 1, form: k })) : []);
+// reports left too long annoy battalion
+export function dueDay(pack, d, notes) {
+  if (!hasPaper(pack)) return;
+  const F = pack.paperwork.aar; if (d.aarDue && d.cal - d.aarDue >= F.lateDays) { addStanding(pack, d, F.lateStanding); notes.push(`${F.lateText} [battalion standing ${F.lateStanding}]`); d.aarDue = 0; }
 }
 // each day, a logged lie may be checked. Returns note lines.
 export function auditLies(pack, d) {
   const out = []; if (!hasPaper(pack) || !d.lies || !d.lies.length) return out;
-  const F = pack.paperwork.morning, rng = makeRng(((d.seed * 97 + d.cal * 31) >>> 0) || 1), keep = [];
+  const rng = makeRng(((d.seed * 97 + d.cal * 31) >>> 0) || 1), keep = [];
   for (const l of d.lies) {
-    if (l.cal >= d.cal) { keep.push(l); continue; }
-    if (rng.chance(F.catchChance + F.perLie * l.size)) { addStanding(pack, d, F.caught.standing); addTrust(pack, d, F.caught.trust); out.push(`${F.caughtText} [battalion standing ${F.caught.standing}; the men's trust ${F.caught.trust}]`); } else if (d.cal - l.cal < 6) keep.push(l);
+    const F = pack.paperwork[l.kind] || pack.paperwork.morning;
+    const due = l.cal + 1 + ((l.n || 1) + (l.size || 1) + l.cal) % 4; // each lie is checked once, one to four days after it was filed
+    if (d.cal < due) { keep.push(l); continue; }
+    if (rng.chance(F.catchChance + F.perLie * l.size)) { addStanding(pack, d, F.caught.standing); addTrust(pack, d, F.caught.trust); out.push(`${F.caughtText} [battalion standing ${F.caught.standing}; the men's trust ${F.caught.trust}]`); }
   }
   d.lies = keep; return out;
+}
+
+// ---- the rear waiting list (base.json `waiting`): things to sort out before the company moves. Undone tasks cost something each day after the grace period.
+export const waitingTasks = (pack) => (pack.base && pack.base.waiting ? pack.base.waiting.tasks : []);
+export const waitingDone = (d, id) => !!(d.waitDone && d.waitDone[id]);
+export const waitingOpen = (pack, d) => waitingTasks(pack).filter((t) => !waitingDone(d, t.id));
+export const waitingChoices = (pack, d, pl) => waitingTasks(pack).filter((t) => t.place === pl.id && !waitingDone(d, t.id)).map((t) => ({ id: 'wait_' + t.id, label: t.label, cost: t.cost, effects: t.done, text: t.doneText, wait: t.id }));
+export function waitingDay(pack, d, notes) {
+  if (!d.arrivalCal) d.arrivalCal = 0;
+  for (const t of waitingOpen(pack, d)) {
+    if (d.cal - d.arrivalCal < t.grace) continue;
+    const L = t.late || {};
+    if (L.standing) addStanding(pack, d, L.standing);
+    if (L.stress) { const lt = Object.values(d.people).find((p) => p.lt); if (lt) addStress(pack, lt, L.stress); }
+    if (L.morale) for (const p of Object.values(d.people)) if (p.status === 'active' && !p.lt) addMorale(pack, p, L.morale);
+    notes.push(`${t.lateText} [${[L.stress && `your stress +${L.stress}`, L.standing && `battalion standing ${L.standing}`, L.morale && `platoon morale ${L.morale}`].filter(Boolean).join('; ')}]`);
+  }
 }

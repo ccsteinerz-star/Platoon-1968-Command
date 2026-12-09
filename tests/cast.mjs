@@ -27,4 +27,27 @@ ok(honest === 0, 'an honest report is never caught out');
 const k = Object.keys(c.d.people).find((x) => !c.d.people[x].lt); c.d.people[k].status = 'kia'; c.d.cal++; c.d.dayState = null;
 ok(lettersDue(c.d).length === 1 && choicesOf(pack, c.d, pack.base.places.find((p) => p.id === 'orderly')).some((x) => x.form === 'letter'), 'a dead man needs a letter at the orderly room');
 const tr = c.d.meters.trust, L = c.file(pack, 'orderly', 'letter_' + k, [0, 0, 0]); ok(L.ok && lettersDue(c.d).length === 0 && c.d.meters.trust > tr, 'a personal letter is written and the men notice: ' + L.text);
+// the rear waiting list: tasks are offered, done once, and cost something when ignored
+{
+  const q = mk(21); q.endArrival(pack); q.d.rearUntil = 99;
+  const pr = pack.base.places.find((p) => p.id === 'supply_rear');
+  ok(choicesOf(pack, q.d, pr).some((x) => x.id === 'wait_quarters'), 'the cot is offered at the supply room');
+  const lt = Object.values(q.d.people).find((p) => p.lt), s0 = q.d.meters.standing; let stress0 = lt.stress ?? 0;
+  const notes = []; for (let i = 0; i < 4; i++) notes.push(...q.endDay(pack));
+  ok(notes.some((n) => /slept on the floor/.test(n) && /your stress \+3/.test(n)), 'ignoring the cot costs the Lieutenant stress, in plain words');
+  ok(notes.some((n) => /platoon is still sleeping under ponchos/.test(n)), 'and the unassigned bunks cost the platoon morale');
+  const r = q.visit(pack, 'supply_rear', 'wait_quarters'); ok(r.ok && /stress -3/.test(r.text) && q.d.waitDone.quarters, 'doing it gives its effect and ends it: ' + r.text.slice(0, 80));
+  ok(!choicesOf(pack, q.d, pr).some((x) => x.id === 'wait_quarters'), 'it is not offered again');
+  const fx = q.sceneEffects(pack, { standing: 1.5, stress: -2 }); ok(fx.length === 2 && /standing \+1.5/.test(fx[0]), 'arrival choices report their effects: ' + fx.join('; '));
+}
+// patrol paperwork: AAR, casualty report, award come due after a patrol, can be padded, and are checked
+{
+  const q = mk(31); q.endArrival(pack); q.d.aarDue = 3; q.d.casDue = 2; q.d.awardDue = 3; q.d.cal = 3; q.d.dayState = null;
+  const ch = choicesOf(pack, q.d, pack.base.places.find((p) => p.id === 'orderly')).filter((x) => /^due_/.test(x.id)).map((x) => x.id);
+  ok(ch.length === 3, 'after a patrol the orderly room offers the AAR, casualty report and award: ' + ch.join(','));
+  const r = q.file(pack, 'orderly', 'due_aar', [1, 1, 1]); ok(r.ok && q.d.lies.length === 1 && !q.d.aarDue && /not quite the truth/.test(r.text), 'a padded after-action report is logged and clears the demand');
+  let caught = 0; for (let s = 1; s <= 80; s++) { const z = mk(400 + s); z.endArrival(pack); z.d.awardDue = 3; z.d.cal = 3; z.d.meters.standing = 60; z.file(pack, 'orderly', 'due_award', [1, 1]); let hit = false; for (let i = 0; i < 6; i++) if (z.endDay(pack).some((n) => /awards board/.test(n))) hit = true; if (hit) caught++; }
+  ok(caught > 3 && caught < 60, `an inflated award recommendation is sometimes caught (${caught}/80)`);
+  const w = mk(32); w.endArrival(pack); w.d.aarDue = 1; w.d.rearUntil = 99; const s0 = w.d.meters.standing; const nn = []; for (let i = 0; i < 4; i++) nn.push(...w.endDay(pack)); ok(nn.some((n) => /still waiting for your after-action/.test(n)), 'an unwritten after-action report is noticed after three days');
+}
 console.log(fails ? `${fails} FAILED` : 'all cast and paperwork tests passed'); process.exit(fails ? 1 : 0);

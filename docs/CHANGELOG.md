@@ -113,3 +113,9 @@ Newest first. Each entry: date, version, what changed, what Dylan should test.
 - New mission "Ambush" with a marching enemy column, `On signal` fire discipline, kill-zone marker.
 - `npm start`, `npm run ambush`, `index.html?mission=<id>` launchers.
 - Test: the ambush (see PLAYTEST.md).
+
+## Rear base: waiting list and paperwork
+- "Still to sort out" list at the rear (quarters, bunks, gear, records, mess); leaving them undone costs morale and standing.
+- Arrival scenes show their effect numbers.
+- After a patrol the AAR, casualty report and award recommendation come due; you fill them in with true or padded answers. Padded answers can be caught once, a few days later. An unwritten AAR is penalised after 3 days.
+- Unverified: due-trigger rules, award/AAR numbers, waiting-task grace and penalties.

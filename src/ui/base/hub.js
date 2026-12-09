@@ -5,6 +5,7 @@ import { choicesOf, choiceState, squadChoices } from '../../sim/base/day.js';
 import { vacancies } from '../../sim/base/personnel.js';
 import { strip, showCards, decisionCount, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount, showPeople } from './fbui.js';
 import { hasFb } from '../../sim/base/fbuild.js';
+import { waitingOpen } from '../../sim/base/cast.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const fill = (t, pack) => t.replace(/\{rear\}/g, pack.locations ? pack.locations.rear.name : 'the rear').replace(/\{co_rank\}/g, pack.company.commander.rank).replace(/\{co_name\}/g, pack.company.commander.name).replace(/\{callsign\}/g, pack.company.commander.callsign);
@@ -27,6 +28,7 @@ export function showBase(ui, pack, campaign, actions) {
     <p class="sub">${wordFor(pack.base.meters.trustWords, d.meters.trust)} ${wordFor(pack.base.meters.standingWords, d.meters.standing)}</p>
     ${short.length ? `<p class="sub">${short.length} short-timer${short.length === 1 ? '' : 's'}: ${short.map((p) => p.name).join(', ')}.</p>` : ''}
     ${notes.length ? `<p class="sub">Since yesterday:</p>${li(notes)}` : ''}
+    ${rear && waitingOpen(pack, d).length ? `<p><b>Still to sort out before the company moves:</b></p>${li(waitingOpen(pack, d).map((t) => `${t.label} <span class="sub">(${pack.base.places.find((x) => x.id === t.place).name}${d.cal - (d.arrivalCal || 0) >= t.grace ? ', overdue' : ''})</span>`))}` : ''}
     ${rear ? '<p class="sub">The company has not been tasked yet. Word is that it will be sent forward to a firebase soon.</p>' : t ? `<p class="sub">${C.commander.rank} ${C.commander.name} has a tasking for you. ${d.coForward ? 'Read it at the company CP.' : 'It came over the radio from battalion.'}</p>` : `<p class="sub">${D.quietDay}</p>`}`,
   [...extra, ...campaign.places(pack).map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
     [dy.left || dy.open ? 'End the day' : 'Turn in for the night', () => showDayEnd(ui, pack, campaign, actions)], ['Menu', () => actions.menu()]]);
@@ -102,7 +104,7 @@ export function showArrival(ui, pack, campaign, actions, i) {
   const steps = pack.base.arrival.steps, st = steps[i];
   if (!st) { campaign.endArrival(pack); actions.save(); return showBase(ui, pack, campaign, actions); }
   ui.showModal(`<h2>${st.title}</h2><p class="sub">${campaign.locName(pack)} · ${dateOf(pack, campaign.d.cal)} · step ${i + 1} of ${steps.length}</p><p>${fill(st.text, pack)}</p>`,
-    [...st.choices.map((c) => [c.label, () => { campaign.sceneEffects(pack, c.effects); actions.save(); ui.showModal(`<h2>${st.title}</h2><p>${fill(c.text, pack)}</p>`, [[i + 1 < steps.length ? 'Continue' : 'Finish in-processing', () => showArrival(ui, pack, campaign, actions, i + 1)]]); }]),
+    [...st.choices.map((c) => [c.label, () => { const fx = campaign.sceneEffects(pack, c.effects); actions.save(); ui.showModal(`<h2>${st.title}</h2><p>${fill(c.text, pack)}</p>${fx.length ? `<p class="sub">[${fx.join('; ')}]</p>` : ''}`, [[i + 1 < steps.length ? 'Continue' : 'Finish in-processing', () => showArrival(ui, pack, campaign, actions, i + 1)]]); }]),
       ['Skip the arrival', () => { campaign.endArrival(pack); actions.save(); showBase(ui, pack, campaign, actions); }]]);
 }
 

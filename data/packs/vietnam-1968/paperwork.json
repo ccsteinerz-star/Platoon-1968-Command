@@ -151,5 +151,197 @@
     "stress": -2
    }
   }
+ },
+ "aar": {
+  "title": "After-action report",
+  "intro": "Battalion wants the after-action report on the last patrol. Three blanks. The S-3 will read it against the radio log and what the other platoons say.",
+  "due": "aarDue",
+  "lateDays": 3,
+  "lateStanding": -1,
+  "lateText": "Battalion is still waiting for your after-action report.",
+  "fields": [
+   {
+    "id": "enemy",
+    "label": "Enemy losses",
+    "options": [
+     {
+      "text": "Only the bodies and weapons you counted",
+      "truth": true
+     },
+     {
+      "text": "Round it up: the blood trails and drag marks count",
+      "truth": false,
+      "size": 2,
+      "gain": {
+       "standing": 1.2
+      }
+     }
+    ]
+   },
+   {
+    "id": "own",
+    "label": "Your own mistakes",
+    "options": [
+     {
+      "text": "Write what went wrong and what you will change",
+      "truth": true,
+      "fx": {
+       "standing": -0.3,
+       "trust": 0.5
+      }
+     },
+     {
+      "text": "Leave out the part where the squads were too bunched up",
+      "truth": false,
+      "size": 1,
+      "gain": {
+       "standing": 0.5
+      }
+     }
+    ]
+   },
+   {
+    "id": "support",
+    "label": "Support used",
+    "options": [
+     {
+      "text": "List the fire missions and the time they took",
+      "truth": true
+     },
+     {
+      "text": "Say the support was slow and blame the gunners",
+      "truth": false,
+      "size": 1,
+      "gain": {
+       "standing": 0.2
+      }
+     }
+    ]
+   }
+  ],
+  "truthGain": {
+   "standing": 0.5
+  },
+  "catchChance": 0.1,
+  "perLie": 0.05,
+  "caught": {
+   "standing": -5,
+   "trust": -1
+  },
+  "caughtText": "The S-3 compared your after-action report with the radio log and the other platoon's. The numbers did not match."
+ },
+ "casualty": {
+  "title": "Casualty report",
+  "intro": "Every man hit has to be written up for the S-1: how it happened, who was responsible, and what you need to replace him.",
+  "due": "casDue",
+  "fields": [
+   {
+    "id": "how",
+    "label": "Circumstances",
+    "options": [
+     {
+      "text": "Write it as it happened, including the bad ground you sent them over",
+      "truth": true,
+      "fx": {
+       "trust": 0.5
+      }
+     },
+     {
+      "text": "Say there was nothing anybody could have done",
+      "truth": false,
+      "size": 2,
+      "gain": {
+       "standing": 0.8
+      }
+     }
+    ]
+   },
+   {
+    "id": "replace",
+    "label": "Replacements requested",
+    "options": [
+     {
+      "text": "Ask for the men you lost",
+      "truth": true
+     },
+     {
+      "text": "Ask for two more than you lost, to build a margin",
+      "truth": false,
+      "size": 1,
+      "gain": {
+       "standing": 0.2
+      }
+     }
+    ]
+   }
+  ],
+  "truthGain": {
+   "standing": 0.3
+  },
+  "catchChance": 0.1,
+  "perLie": 0.06,
+  "caught": {
+   "standing": -5,
+   "trust": -2
+  },
+  "caughtText": "The S-1 checked your casualty report against the aid station book and the replacement request did not add up."
+ },
+ "award": {
+  "title": "Recommendation for an award",
+  "intro": "One of your men did something worth writing down. You write the recommendation. The board will compare it with the witnesses.",
+  "due": "awardDue",
+  "fields": [
+   {
+    "id": "deed",
+    "label": "What he did",
+    "options": [
+     {
+      "text": "Exactly what happened: he stayed with the wounded man under fire",
+      "truth": true,
+      "fx": {
+       "trust": 1,
+       "morale": 2
+      }
+     },
+     {
+      "text": "Make it bigger: he charged the gun alone",
+      "truth": false,
+      "size": 2,
+      "gain": {
+       "trust": 1.5,
+       "morale": 3
+      }
+     }
+    ]
+   },
+   {
+    "id": "witness",
+    "label": "Witnesses",
+    "options": [
+     {
+      "text": "Name the men who were there",
+      "truth": true
+     },
+     {
+      "text": "Name only your friends",
+      "truth": false,
+      "size": 1,
+      "gain": {
+       "standing": 0.2
+      }
+     }
+    ]
+   }
+  ],
+  "truthGain": {
+   "standing": 0.3
+  },
+  "catchChance": 0.12,
+  "perLie": 0.08,
+  "caught": {
+   "standing": -6,
+   "trust": -3
+  },
+  "caughtText": "The awards board found that the recommendation did not match what the other witnesses said. Your name is on it."
  }
 }
