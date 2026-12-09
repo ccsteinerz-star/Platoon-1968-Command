@@ -29,7 +29,7 @@ export function buildFriendly(w, mission) {
       if (saved && (saved.status === 'recovering' || saved.status === 'outprocessing') && roleId !== 'plt_ldr') return null;
       if (!saved && absentable && !w.rng.chance(fill)) return null;
       const keep = saved && saved.status === 'active';
-      const replacement = !!saved && (saved.status === 'kia' || saved.status === 'rotated');
+      const replacement = !!saved && (saved.status === 'kia' || saved.status === 'rotated' || saved.status === 'invalided');
       const exp = keep ? saved.exp : replacement ? 'green' : (r.exp || ['green', 'seasoned', 'veteran'][w.rng.weighted(mix)]);
       const isLt = roleId === 'plt_ldr';
       if (keep) used.add(saved.name);

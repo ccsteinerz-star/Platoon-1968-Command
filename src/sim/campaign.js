@@ -136,6 +136,8 @@ export class Campaign {
         continue;
       }
       if (m.status === 'dead') { p.status = 'kia'; p.diedCal = this.d.cal; p.diedWhere = missionTitle; notes.push(`${m.rank} ${m.name} (${m.role}) was killed in action.`); continue; }
+      const perm = m.wounds.find((x) => x.perm);
+      if (perm) { p.status = 'invalided'; p.perm = perm.perm; p.diedCal = this.d.cal; p.diedWhere = missionTitle; notes.push(`${m.rank} ${m.name} (${m.role}) ${perm.perm}. He is evacuated and will not return to the platoon.`); continue; }
       if (m.status === 'down' || m.evac) { p.status = 'recovering'; notes.push(`${m.rank} ${m.name} is evacuated and will miss the next mission.`); continue; }
       // survivors learn
       const i = ex.indexOf(p.exp);

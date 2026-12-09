@@ -4,7 +4,7 @@ import { generateMap } from './mapgen.js';
 import { buildFriendly, buildEnemy } from './oob.js';
 import { isActive } from './units.js';
 import { driveElement, driveEnemy, driveColumn, updateUnit, leaderOf, tailOf } from './ai.js';
-import { kill as killUnit, damage, explode } from './combat.js';
+import { kill as killUnit, damage, explode, mineBlast } from './combat.js';
 import { separate } from './movement.js';
 import { SupportNet } from './support.js';
 
@@ -257,26 +257,30 @@ export class World {
       if (!isActive(u) && u.status !== 'down') continue;
       for (const f of this.fires) if (Math.hypot(u.x - f.x, u.y - f.y) < f.r) { damage(this, u, 22 * dt * 3, null, 'fire'); u.supp = Math.min(100, u.supp + 8 * dt * 3); break; }
     }
-    if (this.mines.length && this.tick % 10 === 0) this.updateMines();
+    if (this.mines.length) this.updateMines();
     if (this.sfx.length > 300) this.sfx.splice(0, this.sfx.length - 300);
   }
 
+  // Every tick, with a swept test: a man who steps over a mine between two ticks still sets it off (running used to skip the trigger).
   updateMines() {
-    const H = this.mission.hazards;
-    for (const m of this.mines) {
-      if (m.state === 'blown') continue;
-      if (m.state === 'marked') { if (this.time > m.clearAt) { m.state = 'blown'; this.booms.push({ x: m.x, y: m.y, t: this.time, r: 3, big: false }); this.say('The marked mine is blown in place.', 'info'); } continue; }
-      for (const u of this.usUnits) {
-        if (!isActive(u)) continue;
-        const d = Math.hypot(u.x - m.x, u.y - m.y);
+    const H = this.mission.hazards, R = this.pack.doctrine.wounds.blast.triggerRadius;
+    for (const u of this.usUnits) {
+      const px = u.mpx === undefined ? u.x : u.mpx, py = u.mpy === undefined ? u.y : u.mpy; u.mpx = u.x; u.mpy = u.y;
+      if (!isActive(u)) continue;
+      const sx = u.x - px, sy = u.y - py, len2 = sx * sx + sy * sy;
+      for (const m of this.mines) {
+        if (m.state === 'blown') continue;
+        const t = len2 > 1e-6 ? Math.max(0, Math.min(1, ((m.x - px) * sx + (m.y - py) * sy) / len2)) : 1, d = Math.hypot(px + sx * t - m.x, py + sy * t - m.y);
+        if (m.state === 'marked') continue;
         const pm = this.elOf(u) && this.elOf(u).pointMan === u;
-        if (d < 0.9 && u.speedNow > 0.2) { m.state = 'blown'; this.say(`MINE! ${this.label(u)} has stepped on a mine.`, 'alert'); explode(this, m.x, m.y, 4.5, H.dmg, null, { big: true }); break; }
-        if (d < (pm ? 8 : 3) && this.rng.chance(pm ? H.findPoint : H.findOthers)) {
+        if (d < R) { m.state = 'blown'; this.say(`MINE! ${this.label(u)} has stepped on a mine.`, 'alert'); mineBlast(this, m.x, m.y); break; }
+        if (this.tick % 10 === 0 && d < (pm ? 8 : 3) && this.rng.chance(pm ? H.findPoint : H.findOthers)) {
           m.state = 'marked'; m.clearAt = this.time + 9; this.say(`${this.label(u)}: Mine! Stop, nobody move off the path. I'll mark it.`, 'alert');
           const el = this.elOf(u); if (el) el.contactT = Math.max(el.contactT, -99); break;
         }
       }
     }
+    for (const m of this.mines) if (m.state === 'marked' && this.time > m.clearAt) { m.state = 'blown'; this.booms.push({ x: m.x, y: m.y, t: this.time, r: 3, big: false }); this.say('The marked mine is blown in place.', 'info'); }
   }
 
   advanceQueue(el) {

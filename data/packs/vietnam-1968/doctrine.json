@@ -1,11 +1,143 @@
 {
-  "_note": "Tunable constants for command, movement and senses. Era/theatre specific, so they live in the pack.",
-  "comms": { "voiceRange": 30, "voiceDelay": 1.0, "radioDelay": 2.2, "noRtoDelay": 7.0, "reportDelay": 2.0 },
-  "pace": { "cautious": 0.9, "normal": 1.4, "fast": 2.3, "assault": 2.0, "crawl": 0.35 },
-  "posture": { "stand": { "radius": 0.45, "detect": 1.0, "aim": 1.0 }, "crouch": { "radius": 0.38, "detect": 0.75, "aim": 0.92 }, "prone": { "radius": 0.28, "detect": 0.5, "aim": 0.8 } },
-  "formation": { "file": 5, "wedge": 6, "line": 5 },
-  "sight": { "base": 70, "max": 140, "attenuation": 1.0, "nearAlways": 6, "firingMult": 2.5, "movingMult": 1.4, "recentFire": 1.5 },
-  "suppression": { "nearMissRadius": 4, "decay": 7, "pinBase": 28, "pinNerve": 40, "panicBase": 70 },
-  "wounds": { "woundedBelow": 55, "downBelow": 0, "killBelow": -45, "bleedOut": [150, 420], "treatTime": 14, "ltFactor": 0.65 },
-  "morale": { "friendKilled": 8, "radius": 25 }
+ "_note": "Tunable constants for command, movement and senses. Era/theatre specific, so they live in the pack.",
+ "comms": {
+  "voiceRange": 30,
+  "voiceDelay": 1.0,
+  "radioDelay": 2.2,
+  "noRtoDelay": 7.0,
+  "reportDelay": 2.0
+ },
+ "pace": {
+  "cautious": 0.9,
+  "normal": 1.4,
+  "fast": 2.3,
+  "assault": 2.0,
+  "crawl": 0.35
+ },
+ "posture": {
+  "stand": {
+   "radius": 0.45,
+   "detect": 1.0,
+   "aim": 1.0
+  },
+  "crouch": {
+   "radius": 0.38,
+   "detect": 0.75,
+   "aim": 0.92
+  },
+  "prone": {
+   "radius": 0.28,
+   "detect": 0.5,
+   "aim": 0.8
+  }
+ },
+ "formation": {
+  "file": 5,
+  "wedge": 6,
+  "line": 5
+ },
+ "sight": {
+  "base": 70,
+  "max": 140,
+  "attenuation": 1.0,
+  "nearAlways": 6,
+  "firingMult": 2.5,
+  "movingMult": 1.4,
+  "recentFire": 1.5
+ },
+ "suppression": {
+  "nearMissRadius": 4,
+  "decay": 7,
+  "pinBase": 28,
+  "pinNerve": 40,
+  "panicBase": 70
+ },
+ "wounds": {
+  "woundedBelow": 55,
+  "downBelow": 0,
+  "killBelow": -45,
+  "bleedOut": [
+   150,
+   420
+  ],
+  "treatTime": 14,
+  "ltFactor": 0.65,
+  "blast": {
+   "_note": "Mine and booby-trap blasts. The man on the mine (inside `triggerRadius`) takes the worst of it; everyone nearby rolls a grade by distance band (weights per grade; 'none' means the fragments miss). Prone or dug-in men have a chance to drop one grade. `hp` is the damage dealt for each grade (a man goes down below 0 hp and dies below -45). `perm` lists lasting injuries for grades: such a man is out for the rest of the tour.",
+   "triggerRadius": 1.1,
+   "bands": [
+    {
+     "to": 1.6,
+     "w": {
+      "killed": 0.28,
+      "critical": 0.42,
+      "serious": 0.25,
+      "light": 0.05
+     }
+    },
+    {
+     "to": 4,
+     "w": {
+      "killed": 0.06,
+      "critical": 0.2,
+      "serious": 0.4,
+      "light": 0.34
+     }
+    },
+    {
+     "to": 9,
+     "w": {
+      "critical": 0.04,
+      "serious": 0.2,
+      "light": 0.46,
+      "none": 0.3
+     }
+    }
+   ],
+   "dropGrade": 0.5,
+   "hp": {
+    "light": [
+     12,
+     30
+    ],
+    "serious": [
+     48,
+     75
+    ],
+    "critical": [
+     110,
+     145
+    ],
+    "killed": [
+     210,
+     260
+    ]
+   },
+   "perm": {
+    "critical": {
+     "chance": 0.55,
+     "kinds": [
+      "lost his left leg below the knee",
+      "lost his right leg below the knee",
+      "lost his left foot",
+      "lost his right foot",
+      "lost his right hand",
+      "blinded in one eye"
+     ]
+    },
+    "serious": {
+     "chance": 0.12,
+     "kinds": [
+      "a shattered knee",
+      "deaf in one ear",
+      "a damaged hand"
+     ]
+    }
+   }
+  }
+ },
+ "morale": {
+  "friendKilled": 8,
+  "radius": 25
+ }
 }

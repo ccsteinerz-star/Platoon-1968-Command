@@ -19,7 +19,7 @@ export function advance(pack, state, days) {
   const T = pack.tour, notes = [];
   state.cal += days;
   for (const p of Object.values(state.people)) {
-    if (p.dep === undefined || p.lt || p.status === 'kia' || p.status === 'rotated') continue;
+    if (p.dep === undefined || p.lt || p.status === 'kia' || p.status === 'rotated' || p.status === 'invalided') continue;
     const left = p.dep - state.cal, who = `${p.rank ? p.rank + ' ' : ''}${p.name}`;
     if (left <= 0) { p.status = 'rotated'; notes.push(`${who}'s tour is up. He flies home.`); }
     else if (left <= T.outprocessDays && p.status === 'active') { p.status = 'outprocessing'; notes.push(`${who} is out-processing: ${left} days to DEROS, he is off the line.`); }

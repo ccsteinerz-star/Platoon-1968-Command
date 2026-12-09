@@ -5,7 +5,7 @@ import { emitSound } from './perception.js';
 
 const OUT = { t: 0 };
 
-export function damage(w, u, amount, from, kind) {
+export function damage(w, u, amount, from, kind, wound) {
   if (!isLive(u) || u.status === 'dead') return;
   const wd = w.pack.doctrine.wounds;
   if (u.isLt) amount *= wd.ltFactor || 1;
@@ -14,7 +14,8 @@ export function damage(w, u, amount, from, kind) {
   u.hitT = w.time;
   u.supp = Math.min(100, u.supp + 25);
   if (from) from.hits++;
-  if (amount >= 3) {
+  if (wound) u.wounds.push(wound);
+  else if (amount >= 3) {
     const locs = kind === 'grenade' ? ['multiple fragment wounds'] : ['head', 'chest', 'abdomen', 'left arm', 'right arm', 'left leg', 'right leg', 'shoulder', 'hip'];
     const wts = [0.05, 0.18, 0.1, 0.1, 0.1, 0.17, 0.17, 0.08, 0.05];
     const loc = kind === 'grenade' ? locs[0] : locs[w.rng.weighted(wts)];
@@ -142,4 +143,31 @@ export function explode(w, x, y, r, dmgRange, src, o = {}) {
     if (w.rng.next() < 0.25 + 0.75 * k) damage(w, v, w.rng.range(dmgRange[0], dmgRange[1]) * k, src, 'grenade');
     else v.supp = Math.min(100, v.supp + 30);
   }
+}
+
+// A mine or booby trap goes off at (x, y). Wounds are graded (light, serious, critical, killed) by how close each man is,
+// from data (doctrine.json wounds.blast). Some serious and critical wounds are lasting (perm): the man is out for the tour.
+const GRADES = ['none', 'light', 'serious', 'critical', 'killed'];
+export function mineBlast(w, x, y) {
+  const B = w.pack.doctrine.wounds.blast, rng = w.rng, hit = [];
+  w.booms.push({ x, y, t: w.time, r: 4.5, big: true }); w.craters.push({ x, y, r: 1.6 }); w.sound('boom', x, y, { big: true });
+  for (const v of w.units) {
+    if (!isLive(v) || v.status === 'dead' || v.status === 'gone') continue;
+    const dd = Math.hypot(v.x - x, v.y - y), band = B.bands.find((b) => dd <= b.to);
+    if (!band) { if (dd < 14) v.supp = Math.min(100, v.supp + 30); continue; }
+    const keys = Object.keys(band.w); let g = keys[rng.weighted(keys.map((k) => band.w[k]))], gi = GRADES.indexOf(g);
+    if (gi > 1 && (v.posture === 'prone' || v.dugIn) && rng.chance(B.dropGrade)) gi--;
+    g = GRADES[gi];
+    v.supp = Math.min(100, v.supp + 40);
+    if (g === 'none') continue;
+    const [a, b] = B.hp[g], amt = rng.range(a, b), stepper = dd <= B.triggerRadius;
+    const wound = { t: Math.round(w.time), dmg: Math.round(amt), sev: g === 'killed' ? 'critical' : g, what: 'mine fragments', loc: stepper ? 'feet, legs and lower body' : 'multiple fragment wounds' };
+    const pm = B.perm[g];
+    if (pm && g !== 'killed' && rng.chance(pm.chance)) wound.perm = rng.pick(pm.kinds);
+    hit.push({ u: v, g, wound });
+    if (g === 'killed') { v.hp = Math.min(v.hp, 0); }
+    damage(w, v, amt, null, 'blast', wound);
+    if (g === 'light' && v.status === 'ok') { v.hp = Math.min(v.hp, 54); v.status = 'wounded'; w.event('wounded', v, null); }
+  }
+  return hit;
 }

@@ -1,0 +1,44 @@
+// Mines: a man who steps on one (even running) always sets it off, and the blast is graded and sometimes permanent.
+import { loadPack } from './loadpack.mjs';
+import { World } from '../src/sim/world.js';
+import { Campaign } from '../src/sim/campaign.js';
+const pack = loadPack(); let fails = 0;
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+// 1. a man crossing a mine at running pace between two ticks (the old code checked every half second and needed to be within 0.9 m)
+let missed = 0, N = 40;
+for (let seed = 1; seed <= N; seed++) {
+  const w = new World({ pack, seed, missionId: 'mine_trail' }), m = w.mines[0], u = w.usUnits.find((x) => x.role === 'rifleman');
+  w.tick = 1; u.x = m.x - 2; u.y = m.y; u.mpx = u.x; u.mpy = u.y; // teleported: no swept path from where he began
+  u.x = m.x + 2; u.y = m.y;                  // 4 m in one tick: stepped over it
+  w.updateMines();
+  if (m.state !== 'blown') missed++;
+}
+ok(missed === 0, `a man crossing a mine in one tick always sets it off (${N - missed}/${N})`);
+// 2. standing still on a mine (arrived slowly) also sets it off
+{ const w = new World({ pack, seed: 3, missionId: 'mine_trail' }), m = w.mines[0], u = w.usUnits.find((x) => x.role === 'rifleman'); u.x = m.x - 0.5; u.y = m.y; w.updateMines(); u.x = m.x; u.speedNow = 0; w.updateMines(); ok(m.state === 'blown', 'a slow step sets it off too'); }
+// 3. grades: the man on the mine is hurt every time, and all four grades appear across the men nearby
+const grade = {}, B = pack.doctrine.wounds.blast; let stepperHurt = 0, perms = 0, n = 0, killedAny = 0;
+for (let seed = 1; seed <= 200; seed++) {
+  const w = new World({ pack, seed, missionId: 'mine_trail' }), m = w.mines[0], us = w.usUnits.filter((x) => x.role === 'rifleman');
+  const u = us[0]; u.x = m.x; u.y = m.y;
+  // two more men at 3 m and 6 m
+  us[1].x = m.x + 3; us[1].y = m.y; us[2].x = m.x + 6; us[2].y = m.y; us[1].posture = us[2].posture = 'standing';
+  w.updateMines(); n++;
+  if (u.wounds.length || u.status === 'dead') stepperHurt++;
+  for (const v of [u, us[1], us[2]]) { const k = v.status === 'dead' ? 'killed' : (v.wounds[0] ? v.wounds[0].sev : 'none'); grade[k] = (grade[k] || 0) + 1; if (v.wounds.some((x) => x.perm)) perms++; if (v.status === 'dead') killedAny++; }
+}
+ok(stepperHurt === n, `the man on the mine is always hurt or killed (${stepperHurt}/${n})`);
+ok(['light', 'serious', 'critical', 'killed', 'none'].every((k) => grade[k] > 0), `all grades occur: ${JSON.stringify(grade)}`);
+ok(perms > 20, `some wounds are lasting (${perms} in ${n * 3} men)`);
+// 4. a lasting wound takes the man out for the tour in the campaign
+{
+  const c = Campaign.fresh(9), w = new World({ pack, seed: 4, missionId: c.missionId(pack), roster: c.rosterView(), task: c.task(pack) });
+  for (let i = 0; i < 100; i++) w.step();
+  const victim = w.usUnits.find((x) => x.role === 'rifleman'); victim.wounds.push({ t: 1, dmg: 120, sev: 'critical', what: 'mine fragments', loc: 'feet', perm: 'lost his left foot' }); victim.status = 'down'; victim.hp = -10;
+  const notes = c.apply(pack, { ...w.summary(), contact: false }, 'm');
+  ok(c.d.people[victim.slot].status === 'invalided' && notes.some((x) => /lost his left foot/.test(x)), 'a lasting wound makes him invalided and says so');
+  ok(!c.d.people[victim.slot].status.match(/active|recovering/), 'he does not come back');
+}
+// 5. marked mines are still found and not stepped on by the point man's squad (spotting still works)
+{ let marked = 0; for (let seed = 1; seed <= 8; seed++) { const w = new World({ pack, seed, missionId: 'mine_trail' }); w.elById.sq1.pointMan = w.elById.sq1.units[1]; const pm = w.elById.sq1.pointMan, m = w.mines[0]; pm.x = m.x - 5; pm.y = m.y; for (let k = 0; k < 400 && m.state === 'armed'; k++) { w.tick = 10 * (k + 1); w.updateMines(); } if (m.state === 'marked') marked++; } ok(marked >= 4, `a point man near a mine usually spots it (${marked}/8)`); }
+console.log(fails ? `${fails} FAILED` : 'all mine tests passed'); process.exit(fails ? 1 : 0);

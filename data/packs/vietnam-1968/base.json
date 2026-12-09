@@ -124,7 +124,8 @@
    "recovering": "In the aid station when you left.",
    "outprocessing": "Out-processing, a few days from going home.",
    "active": "Still with the platoon.",
-   "held": "(Held past his DEROS by battalion.)"
+   "held": "(Held past his DEROS by battalion.)",
+   "invalided": "Evacuated on {date}: he {perm}. He did not come back to the platoon."
   }
  },
  "ltDownDeath": {
