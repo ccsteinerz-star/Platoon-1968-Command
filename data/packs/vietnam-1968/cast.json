@@ -1,0 +1,278 @@
+{
+ "_note": "Recurring named people at the rear base (about ten, per VISION_V2). Each is at a `place` (base.json). Meeting one is free and records them; they greet the Lieutenant by his battalion standing (low under 40, high from 65); a `favor` costs a block and needs `minStanding`, else the `refuse` line. Names are fictional. People and what they can do are assumptions flagged in ROADMAP.",
+ "lineBands": {
+  "low": 40,
+  "high": 65
+ },
+ "cast": [
+  {
+   "id": "first_sgt",
+   "name": "Dombrowski",
+   "rank": "First Sergeant",
+   "role": "Company first sergeant",
+   "place": "orderly",
+   "intro": "A broad man with a pencil behind his ear. He has run this orderly room through two captains. \"Lieutenant. The mail comes at four. Do not lose the men's mail.\"",
+   "lines": {
+    "low": "\"Sir, the paperwork is late again. I cover for lieutenants. I do not enjoy it.\"",
+    "mid": "\"Sir. Morning report is on the table when you are ready.\"",
+    "high": "\"Sir, the captain asked after you. In a good way. I am as surprised as you are.\""
+   },
+   "favor": {
+    "label": "Ask the first sergeant who in the company to watch",
+    "cost": 1,
+    "minStanding": 40,
+    "effects": {
+     "standing": 0.5,
+     "trust": 0.5
+    },
+    "text": "He tells you which sergeants are solid and which supply clerk sells things. You write none of it down.",
+    "refuse": "\"Sir, I have a morning report to finish.\" He does not look up."
+   }
+  },
+  {
+   "id": "s1",
+   "name": "Hollis",
+   "rank": "Captain",
+   "role": "S-1, battalion personnel officer",
+   "place": "personnel",
+   "intro": "The S-1 does not stand. His desk holds the strength returns for the whole battalion. \"You are the new platoon leader. I count heads, Lieutenant. Yours had better match mine.\"",
+   "lines": {
+    "low": "\"Your reports are the ones I send back, Lieutenant.\"",
+    "mid": "\"Strength return is due daily. Keep it honest and it never becomes my problem.\"",
+    "high": "\"Your numbers have been clean. I check them less. Do not make me regret it.\""
+   },
+   "favor": {
+    "label": "Press the S-1 for replacements",
+    "cost": 1,
+    "minStanding": 55,
+    "effects": {
+     "standing": -0.5,
+     "trust": 1
+    },
+    "text": "He sighs, flips through the returns and puts your platoon near the top of the list. \"Do not make a habit of this.\"",
+    "refuse": "\"Replacements go by the list, Lieutenant. You are where you are on it.\""
+   }
+  },
+  {
+   "id": "pruitt",
+   "name": "Pruitt",
+   "rank": "Staff Sergeant",
+   "role": "Battalion supply sergeant",
+   "place": "supply_rear",
+   "intro": "He stands behind a counter made of ammunition boxes and does not offer to shake hands. \"Everything you sign for, you pay for if it walks off. That includes your men's things.\"",
+   "lines": {
+    "low": "\"Requisition goes in the pile like everyone else's, sir.\"",
+    "mid": "\"I will see what I can find, sir. No promises.\"",
+    "high": "\"For you, sir? Let me check the back.\""
+   },
+   "favor": {
+    "label": "Ask Pruitt for dry socks and ponchos for the platoon",
+    "cost": 1,
+    "minStanding": 50,
+    "effects": {
+     "morale": 3,
+     "trust": 1,
+     "to": "platoon"
+    },
+    "text": "A box turns up that was not on any list. The sergeants hand the socks out without saying where they came from.",
+    "refuse": "\"Nothing in the back, sir. Put in a requisition.\" He turns to the next man."
+   }
+  },
+  {
+   "id": "teague",
+   "name": "Teague",
+   "rank": "Major",
+   "role": "S-3, battalion operations",
+   "place": "bn_hq",
+   "intro": "The S-3 is on the radio with his back to you. When he turns he gives you the time it takes to read a map. \"Ops decides where the company goes. Keep your head down and do what the captain says.\"",
+   "lines": {
+    "low": "\"You are the lieutenant who was late on the report. Yes.\"",
+    "mid": "\"The captain speaks of you. Not much, which is fine.\"",
+    "high": "\"Come and look at the map, Lieutenant. You have earned it.\""
+   },
+   "favor": {
+    "label": "Ask the S-3 where the company is likely to go",
+    "cost": 1,
+    "minStanding": 60,
+    "effects": {
+     "standing": 0.5
+    },
+    "intel": true,
+    "text": "He shows you the grid squares the colonel is watching. He does not promise anything.",
+    "refuse": "\"Ops is not briefed to platoon level, Lieutenant.\""
+   }
+  },
+  {
+   "id": "burroughs",
+   "name": "Burroughs",
+   "rank": "Captain",
+   "role": "S-2, battalion intelligence",
+   "place": "bn_hq",
+   "intro": "The S-2 has a map covered in grease pencil and the look of a man who sleeps four hours a night. \"Everything on this wall is a guess. Some are better guesses.\"",
+   "lines": {
+    "low": "\"I give you what you need, Lieutenant. Not what you ask for.\"",
+    "mid": "\"Trails, sightings, a mine on the road near the bridge. Nothing certain.\"",
+    "high": "\"I will put you on the list for the next debrief. People who listen get more.\""
+   },
+   "favor": {
+    "label": "Ask the S-2 what has been seen near your sector",
+    "cost": 1,
+    "minStanding": 40,
+    "effects": {
+     "standing": 0.5
+    },
+    "intel": true,
+    "text": "He taps three places on the map. \"Here, here, and here. Take that how you will.\"",
+    "refuse": "\"Nothing I can give you today.\""
+   }
+  },
+  {
+   "id": "doyle",
+   "name": "Doyle",
+   "rank": "Captain",
+   "role": "Battalion chaplain",
+   "place": "chaplain",
+   "intro": "A tired man in a stole over jungle fatigues. \"I will not tell you the war is anything it is not, Lieutenant. My door is open at any hour. Most come at night.\"",
+   "lines": {
+    "low": "\"You look like you have not slept. It is not a sin to say so.\"",
+    "mid": "\"The men talk to me. I tell them nothing I hear.\"",
+    "high": "\"You wrote to the families, I hear. That counts.\""
+   },
+   "favor": {
+    "label": "Ask the chaplain for help with a letter home to a family",
+    "cost": 1,
+    "minStanding": 0,
+    "effects": {
+     "stress": -6,
+     "to": "lt"
+    },
+    "text": "He helps you find three sentences you can stand behind. The letter is shorter than you feared.",
+    "refuse": ""
+   }
+  },
+  {
+   "id": "voss",
+   "name": "Voss",
+   "rank": "Sergeant First Class",
+   "role": "Mess sergeant",
+   "place": "mess",
+   "intro": "A thick man in a stained apron who has fed the battalion on powdered eggs and pride. \"You eat after the men, sir. That is the rule here. It is a good rule.\"",
+   "lines": {
+    "low": "\"Hot chow is for men who show up on time, sir.\"",
+    "mid": "\"Chow is at six and five. There is coffee if you ask.\"",
+    "high": "\"I held back a tray for your squad leaders, sir.\""
+   },
+   "favor": {
+    "label": "Get the platoon a hot meal before they go forward",
+    "cost": 1,
+    "minStanding": 35,
+    "effects": {
+     "morale": 4,
+     "trust": 1,
+     "to": "platoon"
+    },
+    "text": "Steak that was meant for the headquarters company. The men eat it quietly and talk about it for a week.",
+    "refuse": "\"Cannot do it, sir. The colonel's party takes everything.\""
+   }
+  },
+  {
+   "id": "rivera",
+   "name": "Rivera",
+   "rank": "Staff Sergeant",
+   "role": "Motor pool sergeant",
+   "place": "motor",
+   "intro": "He is under a deuce-and-a-half with a wrench. His voice comes from underneath. \"Convoys leave when the road is swept. If a truck breaks, I am the one who gets blamed.\"",
+   "lines": {
+    "low": "\"I cannot spare a truck, sir. I have none.\"",
+    "mid": "\"Trucks run, mostly. Ask the convoy commander what he wants.\"",
+    "high": "\"I will keep you a seat on the next convoy, sir.\""
+   },
+   "favor": {
+    "label": "Ask Rivera for a truck to haul the platoon's lumber and wire",
+    "cost": 1,
+    "minStanding": 50,
+    "effects": {
+     "trust": 0.5,
+     "standing": 0.5
+    },
+    "text": "He sends a truck with a driver and a gunner. The wire and lumber arrive early.",
+    "refuse": "\"Every truck is spoken for, sir.\""
+   }
+  },
+  {
+   "id": "kessler",
+   "name": "Kessler",
+   "rank": "Warrant Officer",
+   "role": "Helicopter operations at the airfield",
+   "place": "airfield",
+   "intro": "A pilot with a stopwatch and a cigarette. \"Lift times are what they are. Fog, rain, or a crew chief who wants lunch. Do not stand in my rotor wash.\"",
+   "lines": {
+    "low": "\"I fly who I am told, Lieutenant. You will get your turn.\"",
+    "mid": "\"If it is flyable I will fly it. If not, I do not.\"",
+    "high": "\"Ask for me by name when you need a ship. I will see what I can do.\""
+   },
+   "favor": {
+    "label": "Ask Kessler to bring your lift in before dark",
+    "cost": 1,
+    "minStanding": 65,
+    "effects": {
+     "standing": -0.5,
+     "trust": 0.5
+    },
+    "text": "He writes it on his hand. \"If the weather holds. Do not count on it.\"",
+    "refuse": "\"Lift is on the board. I cannot move it.\""
+   }
+  },
+  {
+   "id": "marsh",
+   "name": "Marsh",
+   "rank": "Captain",
+   "role": "Battalion surgeon",
+   "place": "hospital",
+   "intro": "A surgeon with blood on his sleeve who has not quite learned to talk to officers. \"Your men come here and some go home. Please call before they walk in.\"",
+   "lines": {
+    "low": "\"Send them sooner, Lieutenant. They arrive worse than they should.\"",
+    "mid": "\"Every man I get back to you is one more you can use.\"",
+    "high": "\"I kept your sergeant a week longer. He needed it. I told no one.\""
+   },
+   "favor": {
+    "label": "Ask the surgeon to keep a wounded man a few more days",
+    "cost": 1,
+    "minStanding": 45,
+    "effects": {
+     "trust": 1,
+     "morale": 2,
+     "to": "recovering"
+    },
+    "text": "He writes the order on the chart. \"I will say it was a complication.\" The man will come back stronger.",
+    "refuse": "\"I need the cot, Lieutenant. I am sorry.\""
+   }
+  },
+  {
+   "id": "barrow",
+   "name": "Barrow",
+   "rank": "Sergeant",
+   "role": "Club and PX manager",
+   "place": "px",
+   "intro": "He runs the PX and the club behind it. He knows the price of everything and the story behind it. \"I keep a list of who owes me. You are not on it. Yet.\"",
+   "lines": {
+    "low": "\"Cash only for you, Lieutenant.\"",
+    "mid": "\"Beer is cold on Tuesdays. Come then.\"",
+    "high": "\"Tab is open for you and your sergeants, sir. Do not mention it.\""
+   },
+   "favor": {
+    "label": "Ask Barrow to set aside beer for the platoon's return",
+    "cost": 1,
+    "minStanding": 40,
+    "effects": {
+     "morale": 3,
+     "trust": 1,
+     "standing": -0.3,
+     "to": "platoon"
+    },
+    "text": "Two cases appear and a promise not to say who paid. The men notice.",
+    "refuse": "\"Cash only, sir. It is not personal.\""
+   }
+  }
+ ]
+}

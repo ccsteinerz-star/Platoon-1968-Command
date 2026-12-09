@@ -1,0 +1,22 @@
+// Rear base in the real page: people screen, meeting someone, the morning report form, no page errors.
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const errs = []; let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+  const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('file:///home/user/Platoon-1968-Command/index.html'); await p.waitForTimeout(400);
+  await p.getByText('New campaign').click({ force: true }).catch(() => {}); await p.waitForTimeout(300);
+  await p.fill('#lt-name', 'Dev Tester'); await p.fill('#lt-town', 'Dayton'); await p.locator('input[name=lt-com]').first().check(); await p.locator('input[name=lt-pri]').nth(1).check(); for (const i of [0, 1]) await p.locator('input[name=lt-str]').nth(i).check(); await p.locator('input[name=lt-fla]').nth(0).check(); await p.getByText('Take command').click({ force: true }); await p.waitForTimeout(400);
+  await p.getByText('Skip the arrival').click({ force: true }); await p.waitForTimeout(300);
+  await p.getByText('People at the base').click({ force: true }); ok(/You have met 2 of 11/.test(await p.locator('#modal').innerText().catch(() => p.locator('body').innerText())), 'People screen shows met count');
+  await p.getByText('Back', { exact: true }).click({ force: true });
+  await p.getByText('Personnel office (S-1)').click({ force: true }); await p.getByText('Meet Captain Hollis').click({ force: true });
+  ok(/Hollis/.test(await p.locator('body').innerText()), 'meeting the S-1 shows who he is');
+  await p.getByText('Back to the base').click({ force: true }); await p.getByText('Company orderly room').click({ force: true });
+  await p.getByText('Fill in the morning report').click({ force: true });
+  ok(await p.locator('input[data-f]').count() >= 6, 'the morning report is a form with blanks');
+  await p.locator('input[data-f="0"]').nth(1).check(); await p.getByText('Sign and file it').click({ force: true });
+  ok(/not quite the truth/.test(await p.locator('body').innerText()), 'a padded report says so');
+  await p.screenshot({ path: '/tmp/claude-0/s/198205305452/scratchpad/rear.png' });
+  ok(errs.length === 0, 'no page errors ' + errs.slice(0, 2));
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

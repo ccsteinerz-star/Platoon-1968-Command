@@ -332,6 +332,9 @@
      },
      "text": "The room is glad of it. Word reaches battalion that the lieutenant was in the enlisted club."
     }
+   ],
+   "cast": [
+    "barrow"
    ]
   },
   {
@@ -349,6 +352,10 @@
      "text": "The S-2 gives you ten minutes and a map. You are not told everything.",
      "intel": true
     }
+   ],
+   "cast": [
+    "teague",
+    "burroughs"
    ]
   },
   {
@@ -367,7 +374,16 @@
      "label": "Read the mail",
      "cost": 0,
      "info": "mail"
+    },
+    {
+     "id": "morning",
+     "label": "Fill in the morning report",
+     "cost": 1,
+     "form": "morning"
     }
+   ],
+   "cast": [
+    "first_sgt"
    ]
   },
   {
@@ -415,6 +431,9 @@
      },
      "text": "You pay out of your own pocket. The sergeants hand it out without saying where it came from."
     }
+   ],
+   "cast": [
+    "barrow"
    ]
   },
   {
@@ -443,6 +462,9 @@
      },
      "text": "He says he will go out on the next lift. The men notice."
     }
+   ],
+   "cast": [
+    "doyle"
    ]
   },
   {
@@ -475,7 +497,80 @@
    "name": "Supply room (battalion)",
    "blurb": "Stock, loadout, requisitions.",
    "special": "supply",
+   "choices": [],
+   "cast": [
+    "pruitt"
+   ]
+  },
+  {
+   "id": "personnel",
+   "name": "Personnel office (S-1)",
+   "blurb": "Strength returns, orders, awards and files.",
+   "cast": [
+    "s1"
+   ],
    "choices": []
+  },
+  {
+   "id": "mess",
+   "name": "Mess hall",
+   "blurb": "Long tables, powdered eggs and coffee that never stops.",
+   "cast": [
+    "voss"
+   ],
+   "choices": [
+    {
+     "id": "eat",
+     "label": "Eat with the men",
+     "cost": 1,
+     "effects": {
+      "morale": 2,
+      "trust": 1,
+      "stress": -2,
+      "to": "platoon"
+     },
+     "text": "You sit at the long table. The men eat and talk. Nobody stands up."
+    }
+   ]
+  },
+  {
+   "id": "motor",
+   "name": "Motor pool",
+   "blurb": "Trucks under repair and a smell of diesel.",
+   "cast": [
+    "rivera"
+   ],
+   "choices": []
+  },
+  {
+   "id": "airfield",
+   "name": "Airfield",
+   "blurb": "Hueys on the pad, a flight line and a board of lift times.",
+   "cast": [
+    "kessler"
+   ],
+   "choices": []
+  },
+  {
+   "id": "hospital",
+   "name": "Hospital",
+   "blurb": "The battalion aid station and the surgeon's tent beyond it.",
+   "cast": [
+    "marsh"
+   ],
+   "choices": [
+    {
+     "id": "visit",
+     "label": "Visit your wounded",
+     "cost": 1,
+     "effects": {
+      "trust": 1.5,
+      "morale": 2,
+      "to": "recovering"
+     },
+     "text": "You sit with the ones from your platoon. They do not say much. They notice you came."
+    }
+   ]
   }
  ],
  "personnel": {

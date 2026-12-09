@@ -4,6 +4,7 @@ import { makeRng } from '../../core/rng.js';
 import { addTrust, addStanding, addStress, stressOf, symptomOf } from './meters.js';
 import { addMorale } from '../rear.js';
 import { dateOf, areaMood } from '../company.js';
+import { castChoices, talkLines, lettersDue } from './cast.js';
 
 export const hasDays = (pack) => !!(pack.base && pack.base.days);
 const clamp = (x) => Math.max(0, Math.min(100, x));
@@ -48,6 +49,8 @@ export const squadChoices = (pack, d) => {
   return Object.keys(N).filter((k) => seen.has(k)).map((k) => ({ id: k, name: N[k] }));
 };
 export const placeById = (pack, id) => pack.base.places.find((p) => p.id === id);
+// a place's choices: its own, plus the people who are there and any letters waiting to be written
+export const choicesOf = (pack, d, pl) => [...pl.choices, ...castChoices(pack, d, pl), ...(pl.id === 'orderly' ? lettersDue(d).map(({ key, p }) => ({ id: 'letter_' + key, label: `Write to the family of ${p.rank ? p.rank + ' ' : ''}${p.name}`, cost: 1, form: 'letter', arg: key })) : [])];
 export const choiceCost = (pack, d, ch) => ch.cost;
 export const choiceState = (pack, d, ch, placeId) => {
   const s = ensureDay(pack, d);
@@ -58,12 +61,13 @@ export const choiceState = (pack, d, ch, placeId) => {
 
 // Do one place choice. Returns { ok, text } (text is the line the player reads). Nothing is spent on a refusal.
 export function visitPlace(pack, d, placeId, choiceId, arg) {
-  const s = ensureDay(pack, d), pl = placeById(pack, placeId), ch = pl && pl.choices.find((c) => c.id === choiceId);
+  const s = ensureDay(pack, d), pl = placeById(pack, placeId), ch = pl && choicesOf(pack, d, pl).find((c) => c.id === choiceId);
   if (pl && !placesFor(pack, d).some((x) => x.id === placeId)) return { ok: false, text: 'You are not there.' };
-  if (!ch || ch.info) return { ok: false, text: 'Nothing to do there.' };
+  if (!ch || ch.info || ch.form) return { ok: false, text: 'Nothing to do there.' };
   const st = choiceState(pack, d, ch, placeId);
   if (st === 'done') return { ok: false, text: 'You have already done that today.' };
   if (st === 'noblock') return { ok: false, text: 'There is not enough of the day left.' };
+  if (ch.minStanding !== undefined && d.meters.standing < ch.minStanding) return { ok: false, text: ch.refuse || 'Not today.' };
   const E = ch.effects || {}, who = E.to ? targets(pack, d, E.to, arg) : [];
   if (E.to && !who.length) return { ok: false, text: E.to === 'recovering' ? 'Nobody from your platoon is in the aid station.' : 'There is nobody there to do that for.' };
   s.used += ch.cost; s.did[placeId + ':' + ch.id] = 1;
@@ -91,6 +95,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
 
 // Free information choices: lines of plain text.
 export function infoLines(pack, d, kind, task) {
+  if (kind.startsWith('cast:')) return talkLines(pack, d, kind.slice(5));
   if (kind === 'tasking') return task ? [`${task.order || task.title}`, `Tasking: ${task.title}.`] : ['Nothing on the board.'];
   if (kind === 'symptoms') {
     const l = active(d).map(([, p]) => ({ p, s: symptomOf(pack, p) })).filter((x) => x.s && !x.p.lt).sort((a, b) => stressOf(pack, b.p) - stressOf(pack, a.p)).slice(0, 5);

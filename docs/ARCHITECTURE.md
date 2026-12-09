@@ -75,3 +75,7 @@
 - New support asset: add it to `support.json` and to a mission's `support` list. A new kind of asset needs one handler in `support.js: KINDS` (commands, check, start, update, status, optional targets/aircraft).
 - New order: add a branch in `ai.js: driveElement`, a label in `world.applyOrder`, a button in `ui.js` (`CMDS`).
 - New period: copy a pack folder, change data, add the id to `main.js` (later a pack picker).
+
+| `src/sim/base/cast.js` | Rear cast (`cast.json`), place choices for people, paperwork forms (`paperwork.json`), lie audit |
+| `src/sim/harness.js`, `tools/playtest.mjs` | Autonomous simulated players and invariant checks |
+| `src/ui/dev.js` | Dev menu (F9 or `?dev=1`) |

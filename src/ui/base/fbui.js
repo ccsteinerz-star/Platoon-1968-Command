@@ -1,5 +1,6 @@
 // Base screens that show what is going on: the status strip, the roster, the Lieutenant's own view, the firebase work details,
 // the requisition tracker and the in-tray. Menus only. Data: fbuild.json, base.json, supply.json.
+import { castList, metCount } from '../../sim/base/cast.js';
 import { dateOf } from '../../sim/company.js';
 import { wordFor, stressOf, symptomOf } from '../../sim/base/meters.js';
 import { moraleOf } from '../../sim/rear.js';
@@ -121,4 +122,10 @@ export function showCards(ui, pack, campaign, actions, back) {
   const o = open[0], d = campaign.d, left = o.until - d.cal;
   ui.showModal(`${strip(pack, campaign)}<h2>${o.def.title}</h2><p>${cardText(pack, o)}</p><p class="sub">${left <= 1 ? '<b style="color:#e0b43c">Needs an answer before the day is out.</b>' : `Open for ${left} more day${left === 1 ? '' : 's'}.`}${open.length > 1 ? ` ${open.length - 1} more waiting.` : ''}</p>`,
     [...o.def.choices.map((c, i) => [(c.label || '').replace(/\{man\}/g, o.man ? o.man.name : ''), () => { const r = campaign.answer(pack, 0, i); actions.save(); ui.showModal(`${strip(pack, campaign)}<h2>${o.def.title}</h2><p>${r.text}</p>${r.notes.length ? li(r.notes) : ''}`, [[campaign.cards(pack).length ? 'Next decision' : 'Back', () => showCards(ui, pack, campaign, actions, back)]]); }]), ['Leave it for now', back]]);
+}
+
+// The people you have met at the rear base, with where to find them and how they treat you now.
+export function showPeople(ui, pack, campaign, actions, back) {
+  const d = campaign.d, rows = castList(pack).map((c) => { const m = d.met && d.met[c.id]; const pl = pack.base.places.find((x) => x.id === c.place); return `<tr><td>${m ? `<b>${c.rank} ${c.name}</b>` : '<i>not met yet</i>'}</td><td>${m ? c.role : ''}</td><td class="sub">${pl ? pl.name : ''}</td></tr>`; }).join('');
+  ui.showModal(`${strip(pack, campaign)}<h2>People at the base</h2><p class="sub">You have met ${metCount(pack, d)} of ${castList(pack).length}. They remember how you treat them. Battalion standing: ${wordFor(pack.base.meters.standingWords, d.meters.standing)}</p><table class="rl">${rows}</table>`, [['Back', back]]);
 }

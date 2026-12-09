@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.6.0 - 2026-12-09 - Harness, dev menu, and the rear base cast (branch `fix-playtest-1`)
+- **Autonomous play-test harness** (`src/sim/harness.js`, `tools/playtest.mjs`, `tests/harness.mjs`): simulated players (careful, reckless, neglect) play whole campaigns and the harness checks invariants (NaN, men lost, stuck days, open cards). Run `node tools/playtest.mjs 12 60`.
+- **Dev menu**: F9 or `index.html?dev=1`. Autoplay report, skip a day, check invariants (`tests/browser_dev.cjs`).
+- **Rear base cast** (`cast.json`): 11 named recurring people at supply, personnel office, battalion HQ, mess hall, club/PX, motor pool, airfield, hospital, chaplain and the orderly room. Meet them, they greet you by your standing, and each offers one favor that needs enough standing. A People screen lists who you have met.
+- **Paperwork** (`paperwork.json`): morning report as a fill-in-the-blank form (truth or a lie; lies are checked on later days and cost standing and trust if caught) and a letter to a dead man's family (a personal letter lifts morale and trust, a form letter does not). `tests/cast.mjs`, `tests/browser_rear.cjs`.
+**Dylan should test:** start a campaign, press People at the base, meet the S-1 and the supply sergeant, file a padded morning report and watch later days for the audit, then write a letter after a death.
+
 ## v1.5.0 - 2026-12-09 - Playtest 1 fixes and the base restructure (branch `fix-playtest-1`, not merged to main)
 **Bug fixes (each has a test)**
 - Audio was silent until mid-mission 3: the sound player kept the last event id of the previous mission, so a new mission's sounds were skipped until ids caught up. It now resets for every new world. The Sound button tooltip and the debug line say how many sounds played or were skipped. `tests/audio.mjs`.

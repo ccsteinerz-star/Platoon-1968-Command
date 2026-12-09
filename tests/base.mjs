@@ -47,7 +47,7 @@ c.endDay(pack); const sq = c.visit(pack, 'tents', 'sit', 'sq1');
 ok(sq.ok && /1st Squad/.test(sq.text), 'sit with a squad names the squad');
 ok(!c.visit(pack, 'aid', 'visit').ok || true, 'visit refuses cleanly when nobody is in the cots');
 // the whole pack: every place choice is well-formed
-for (const pl of pack.base.places) for (const ch of pl.choices) ok(typeof ch.cost === 'number' && ch.label && (ch.info || ch.text), `place ${pl.id}/${ch.id} is well-formed`);
+for (const pl of pack.base.places) for (const ch of pl.choices) ok(typeof ch.cost === 'number' && ch.label && (ch.info || ch.form || ch.text), `place ${pl.id}/${ch.id} is well-formed`);
 // purpose rule: a choice that changes something says what it changed, and the S-2 and S-3 give real information
 { const q = Campaign.fresh(6); q.setLt(pack, { name: 'Test Lt', hometown: 'Dayton', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, 2).map((x) => x.id), flaws: [pack.lt.flaws[0].id], statement: pack.lt.statements[0] }); q.d.loc = 'rear'; q.d.arrival = false;
   const v = q.visit(pack, 'officers_club', 'drink'); ok(v.ok && /\[.*(standing|trust|stress)/.test(v.text), 'a choice shows what it changed: ' + v.text.slice(-70));

@@ -6,10 +6,11 @@ import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
-import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
+import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
 import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
 import { resolveDetail } from './base/detail.js';
+import { fileForm, auditLies, meetAtArrival } from './base/cast.js';
 import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
@@ -151,7 +152,7 @@ export class Campaign {
     if (!e) return; if (e.trust) addTrust(pack, this.d, e.trust); if (e.standing) addStanding(pack, this.d, e.standing);
     if (e.stress) { const lt = Object.values(this.d.people).find((p) => p.lt); if (lt) addStress(pack, lt, e.stress); }
   }
-  endArrival() { this.d.arrival = false; }
+  endArrival(pack) { this.d.arrival = false; if (pack) meetAtArrival(pack, this.d); }
   moveForward(pack, notes) {
     const L = pack.locations, r = makeRng(((this.d.seed * 47 + this.d.cal * 13) >>> 0) || 1);
     this.d.loc = 'firebase'; this.d.arrival = false; this.d.coForward = r.chance(L.forwardChance); this.d.pending = true; this.d.lastTaskCal = undefined;
@@ -188,6 +189,14 @@ export class Campaign {
   dayOn(pack) { return hasDays(pack) && hasCompany(pack); }
   day(pack) { const s = ensureDay(pack, this.d); return s ? { cal: s.cal, left: blocksLeft(pack, this.d), block: blockName(pack, this.d), open: taskOpen(pack, this.d), canGoOut: canGoOut(pack, this.d), did: s.did, flags: s.flags, went: !!s.went } : null; }
   visit(pack, placeId, choiceId, arg) { return visitPlace(pack, this.d, placeId, choiceId, arg); }
+  // fill in a form at a place (paperwork.json): spends the block and returns { ok, text, fx }
+  file(pack, placeId, choiceId, picks) {
+    const s = ensureDay(pack, this.d), pl = pack.base.places.find((p) => p.id === placeId), ch = pl && choicesOf(pack, this.d, pl).find((c) => c.id === choiceId);
+    if (!ch || !ch.form) return { ok: false, text: 'Nothing to fill in.', fx: [] };
+    const st = choiceState(pack, this.d, ch, placeId); if (st !== 'ok') return { ok: false, text: st === 'done' ? 'You have already done that today.' : 'There is not enough of the day left.', fx: [] };
+    s.used += ch.cost; s.did[placeId + ':' + ch.id] = 1;
+    return { ok: true, ...fileForm(pack, this.d, ch.form, picks, ch.arg) };
+  }
   info(pack, kind) { return infoLines(pack, this.d, kind, kind === 'tasking' && this.d.pending ? this.task(pack) : null); }
   // End the day: nobody left to go out today, so the calendar moves on one day. An open tasking that was not carried out costs standing.
   endDay(pack) {
@@ -198,6 +207,7 @@ export class Campaign {
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
     if (this.loc(pack) === 'rear' && !this.d.rear && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) this.moveForward(pack, notes);
+    if (!this.d.over) notes.push(...auditLies(pack, this.d));
     if (hasCards(pack) && !this.d.over) { notes.push(...expireCards(pack, this.d)); const f = drawCard(pack, this.d); if (f) notes.push(f); }
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; this.d.notesSeen = false; return notes;

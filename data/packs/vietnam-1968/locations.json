@@ -6,15 +6,20 @@
   "kind": "rear",
   "note": "Battalion base camp.",
   "places": [
-   "bn_hq",
    "orderly",
+   "personnel",
+   "bn_hq",
+   "supply_rear",
+   "mess",
    "club",
-   "officers_club",
    "px",
+   "motor",
+   "airfield",
+   "hospital",
    "chaplain",
    "finance",
-   "rr",
-   "supply_rear"
+   "officers_club",
+   "rr"
   ]
  },
  "firebase": {

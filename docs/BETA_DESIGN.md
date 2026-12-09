@@ -268,3 +268,6 @@ Music, real art and sprites, the Godot port, multiplayer, other eras, a persiste
 - Keep `node tests/fuzz.mjs 40`, the order and support tests and the balance targets passing at every commit.
 - Record performance before and after the larger map work.
 - Update `docs/ROADMAP.md`, `docs/PLAYTEST.md`, `docs/CHANGELOG.md` at every stage.
+
+## 9. VISION_V2 alignment (added 2026-12-09)
+`docs/VISION_V2.md` is Dylan's and wins where it conflicts with this file. Changes it makes here: stress is shown as visible states, not a number (stage 1/2 work); paperwork is fill-in-the-blank with truth versus lies and consequences (section 4.3, first forms done: morning report, family letter); rear places in priority order supply, personnel, battalion HQ, mess hall, club, PX, motor pool, airfield, hospital, chaplain (done); about ten recurring named people (done: `cast.json`); mission priority cordon and search, LZ security, medevac, base defense, night defense, ambush, patrol, recon, convoy; beta tour 60 days; the Slice (arrive, meet people, supply and sleeping, bare firebase, mortared within 2 days, night attacks, Man down, a letter) is the acceptance test. Every button must change something visible (purpose rule; `docs/AUDIT.md`).

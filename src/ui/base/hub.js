@@ -1,9 +1,9 @@
 // The base hub (rear base or firebase): places to go, blocks of the day, the squad picker for a patrol, and the arrival scenes. Menus only (data: base.json, locations.json).
 import { dateOf, areaMood } from '../../sim/company.js';
 import { wordFor } from '../../sim/base/meters.js';
-import { choiceState, squadChoices } from '../../sim/base/day.js';
+import { choicesOf, choiceState, squadChoices } from '../../sim/base/day.js';
 import { vacancies } from '../../sim/base/personnel.js';
-import { strip, showCards, decisionCount, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount } from './fbui.js';
+import { strip, showCards, decisionCount, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount, showPeople } from './fbui.js';
 import { hasFb } from '../../sim/base/fbuild.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
@@ -19,7 +19,7 @@ export function showBase(ui, pack, campaign, actions) {
   const blocks = D.blockNames.map((b, i) => `<span style="margin-right:10px;${i < D.blocks - dy.left ? 'opacity:.4;text-decoration:line-through' : i === D.blocks - dy.left ? 'font-weight:bold' : ''}">${b}</span>`).join('');
   const t = dy.open ? campaign.task(pack) : null;
   const here = () => showBase(ui, pack, campaign, actions), un = unreadCount(d);
-  const extra = [...(decisionCount(d) ? [[`Decisions waiting (${decisionCount(d)})`, () => showCards(ui, pack, campaign, actions, here)]] : []), [`In-tray${un ? ` (${un} new)` : ''}`, () => showInTray(ui, pack, campaign, actions, here)], ['The platoon (roster)', () => showRoster(ui, pack, campaign, actions, here)], ['Yourself', () => showSelf(ui, pack, campaign, actions, here)], ['Requisitions', () => showRequisitions(ui, pack, campaign, actions, here)], ...(hasFb(pack) ? [[rear ? 'Squad details' : 'Work details and building', () => showDetails(ui, pack, campaign, actions, here)]] : [])];
+  const extra = [...(decisionCount(d) ? [[`Decisions waiting (${decisionCount(d)})`, () => showCards(ui, pack, campaign, actions, here)]] : []), [`In-tray${un ? ` (${un} new)` : ''}`, () => showInTray(ui, pack, campaign, actions, here)], ['The platoon (roster)', () => showRoster(ui, pack, campaign, actions, here)], ['Yourself', () => showSelf(ui, pack, campaign, actions, here)], ...(rear && pack.cast ? [['People at the base', () => showPeople(ui, pack, campaign, actions, here)]] : []), ['Requisitions', () => showRequisitions(ui, pack, campaign, actions, here)], ...(hasFb(pack) ? [[rear ? 'Squad details' : 'Work details and building', () => showDetails(ui, pack, campaign, actions, here)]] : [])];
   ui.showModal(`${strip(pack, campaign)}<h2>${campaign.locName(pack)}</h2>
     <p class="sub">${dateOf(pack, d.cal)} · day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS${rear ? ' · battalion base camp' : ` · the area is ${areaMood(d.intensity ?? C.intensity.start)}`}</p>
     <p>${blocks}<span class="sub">${dy.left ? `${dy.left} of ${D.blocks} left` : 'the day is used up'}</span></p>
@@ -30,6 +30,17 @@ export function showBase(ui, pack, campaign, actions) {
     ${rear ? '<p class="sub">The company has not been tasked yet. Word is that it will be sent forward to a firebase soon.</p>' : t ? `<p class="sub">${C.commander.rank} ${C.commander.name} has a tasking for you. ${d.coForward ? 'Read it at the company CP.' : 'It came over the radio from battalion.'}</p>` : `<p class="sub">${D.quietDay}</p>`}`,
   [...extra, ...campaign.places(pack).map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
     [dy.left || dy.open ? 'End the day' : 'Turn in for the night', () => showDayEnd(ui, pack, campaign, actions)], ['Menu', () => actions.menu()]]);
+}
+
+// Fill-in-the-blank paperwork: pick one option per blank; some are the truth and some are lies that may be checked later.
+export function showForm(ui, pack, campaign, actions, placeId, ch) {
+  const F = pack.paperwork[ch.form], picks = F.fields.map(() => 0), man = ch.arg ? campaign.d.people[ch.arg] : null;
+  const render = () => {
+    ui.showModal(`${strip(pack, campaign)}<h2>${F.title}${man ? `: ${man.name}` : ''}</h2><p>${F.intro}</p>${F.fields.map((f, i) => `<p><b>${f.label}:</b><br>${f.options.map((o, j) => `<label style="display:block;margin:2px 0"><input type="radio" name="f${i}" data-f="${i}" value="${j}"${picks[i] === j ? ' checked' : ''}> ${o.text}</label>`).join('')}</p>`).join('')}`,
+      [['Sign and file it', () => { const r = campaign.file(pack, placeId, ch.id, picks); actions.save(); showPlace(ui, pack, campaign, actions, placeId, r.text + (r.fx && r.fx.length ? ` [${r.fx.join('; ')}]` : '')); }], ['Not now', () => showPlace(ui, pack, campaign, actions, placeId)]]);
+    ui.modal.querySelectorAll('input[data-f]').forEach((b) => b.addEventListener('change', () => { picks[+b.dataset.f] = +b.value; }));
+  };
+  render();
 }
 
 export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
@@ -48,10 +59,11 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
     btns.push([dy.canGoOut ? `Go out: ${t.title} (${D.missionBlocks} blocks)` : `Go out: ${t.title} (needs ${D.missionBlocks} blocks, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
   }
   if (pl.id === 'cp' && campaign.canRR(pack)) btns.push([`Put in for R&R (${pack.base.rr.days} days away)`, () => { const l = campaign.takeRR(pack); actions.save(); showBase(ui, pack, campaign, actions); }]);
-  for (const ch of pl.choices) {
+  for (const ch of choicesOf(pack, campaign.d, pl)) {
     const st = ch.info ? 'ok' : choiceState(pack, campaign.d, ch, pl.id), tag = ch.cost ? ` (${ch.cost} block)` : '';
     const label = st === 'done' ? `${ch.label} (done today)` : st === 'noblock' ? `${ch.label} (no time left)` : ch.label + tag;
     btns.push([label, () => {
+      if (ch.form) return showForm(ui, pack, campaign, actions, placeId, ch);
       if (ch.info) return showPlace(ui, pack, campaign, actions, placeId, campaign.info(pack, ch.info));
       if (st !== 'ok') return showPlace(ui, pack, campaign, actions, placeId, st === 'done' ? 'You have already done that today.' : 'There is not enough of the day left.');
       if (ch.pick) return showPlace(ui, pack, campaign, actions, placeId, null, ch);
@@ -88,10 +100,10 @@ export function showSquadPicker(ui, pack, campaign, actions, onGo) {
 // New game: reception, in-processing, assignment. Skippable. Choices have small effects on trust and standing.
 export function showArrival(ui, pack, campaign, actions, i) {
   const steps = pack.base.arrival.steps, st = steps[i];
-  if (!st) { campaign.endArrival(); actions.save(); return showBase(ui, pack, campaign, actions); }
+  if (!st) { campaign.endArrival(pack); actions.save(); return showBase(ui, pack, campaign, actions); }
   ui.showModal(`<h2>${st.title}</h2><p class="sub">${campaign.locName(pack)} · ${dateOf(pack, campaign.d.cal)} · step ${i + 1} of ${steps.length}</p><p>${fill(st.text, pack)}</p>`,
     [...st.choices.map((c) => [c.label, () => { campaign.sceneEffects(pack, c.effects); actions.save(); ui.showModal(`<h2>${st.title}</h2><p>${fill(c.text, pack)}</p>`, [[i + 1 < steps.length ? 'Continue' : 'Finish in-processing', () => showArrival(ui, pack, campaign, actions, i + 1)]]); }]),
-      ['Skip the arrival', () => { campaign.endArrival(); actions.save(); showBase(ui, pack, campaign, actions); }]]);
+      ['Skip the arrival', () => { campaign.endArrival(pack); actions.save(); showBase(ui, pack, campaign, actions); }]]);
 }
 
 export function showDayEnd(ui, pack, campaign, actions) {

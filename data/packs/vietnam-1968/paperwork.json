@@ -1,0 +1,155 @@
+{
+ "_note": "Fill-in-the-blank paperwork (VISION_V2). Each form has fields; each option is the truth or a lie. A lie gives a small gain now and is logged. Each day later a logged lie is checked (chance `catchChance`, raised for big lies); if caught the Lieutenant loses `caught` standing and trust and the battalion notes it. A letter to a family has three blanks: what happened, what you say of his death, what you promise. Effects are assumptions (ROADMAP).",
+ "morning": {
+  "title": "Morning report",
+  "place": "orderly",
+  "cost": 1,
+  "intro": "The first sergeant slides the morning report across. Strength, sick, and the day's incidents. The S-1 counts the numbers against his own.",
+  "fields": [
+   {
+    "id": "strength",
+    "label": "Present for duty",
+    "options": [
+     {
+      "text": "Exactly the men who are fit and here",
+      "truth": true
+     },
+     {
+      "text": "Count the men in the aid station as present",
+      "truth": false,
+      "lie": 2,
+      "gain": {
+       "standing": 1.0
+      },
+      "size": 1
+     }
+    ]
+   },
+   {
+    "id": "sick",
+    "label": "Sick and in quarters",
+    "options": [
+     {
+      "text": "Name them all",
+      "truth": true
+     },
+     {
+      "text": "Leave two off so the strength looks higher",
+      "truth": false,
+      "lie": 2,
+      "gain": {
+       "standing": 0.8
+      },
+      "size": 1
+     }
+    ]
+   },
+   {
+    "id": "incident",
+    "label": "Incidents",
+    "options": [
+     {
+      "text": "Report the night as it happened",
+      "truth": true
+     },
+     {
+      "text": "Report \"no incident\"",
+      "truth": false,
+      "lie": 2,
+      "gain": {
+       "trust": 0.5,
+       "standing": 0.5
+      },
+      "size": 1
+     }
+    ]
+   }
+  ],
+  "truthGain": {
+   "standing": 0.3
+  },
+  "catchChance": 0.12,
+  "perLie": 0.05,
+  "caught": {
+   "standing": -6,
+   "trust": -2
+  },
+  "caughtText": "The S-1 compared the morning report with the aid station's book and the sick roll. The numbers did not match. Battalion has noted it against you."
+ },
+ "letter": {
+  "title": "Letter to a family",
+  "intro": "You sit down with a blank sheet. Three blanks. The family will read every word.",
+  "fields": [
+   {
+    "id": "how",
+    "label": "What happened",
+    "options": [
+     {
+      "text": "He was killed in action. It was quick.",
+      "truth": true
+     },
+     {
+      "text": "He was killed in action. He did not suffer.",
+      "truth": false,
+      "soft": true,
+      "size": 1
+     },
+     {
+      "text": "He died when the platoon came under fire.",
+      "truth": true
+     }
+    ]
+   },
+   {
+    "id": "of",
+    "label": "What you say about him",
+    "options": [
+     {
+      "text": "Name something he did, a thing the squad will remember",
+      "truth": true,
+      "good": true
+     },
+     {
+      "text": "A form paragraph about duty and sacrifice",
+      "truth": true,
+      "form": true
+     }
+    ]
+   },
+   {
+    "id": "promise",
+    "label": "What you promise",
+    "options": [
+     {
+      "text": "That you will write again after the tour",
+      "truth": true
+     },
+     {
+      "text": "Nothing",
+      "truth": true
+     },
+     {
+      "text": "That his death was not in vain",
+      "truth": true,
+      "form": true
+     }
+    ]
+   }
+  ],
+  "effectBy": {
+   "good": {
+    "trust": 1.5,
+    "morale": 2,
+    "stress": -4
+   },
+   "form": {
+    "trust": -0.5,
+    "stress": 2
+   },
+   "default": {
+    "trust": 0.3,
+    "stress": -2
+   }
+  }
+ }
+}

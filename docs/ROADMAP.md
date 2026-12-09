@@ -76,3 +76,10 @@ The owner's beta plan is `docs/BETA_DESIGN.md`. This is Claude's comparison of t
 - The staff-job offer is moved to day 40 in the beta profile; its text no longer says "six months".
 - Stage 0's 60-day simulation uses a crude scripted platoon leader, so its casualty numbers are a floor, not a forecast for a skilled or careless player.
 - Per the plan's section 0.7, every historical detail (forms, medals, weather, events) will be researched before it is written. Until then forms and medals use generic names.
+
+## Addendum: VISION_V2 alignment (2026-12-09)
+Order of work follows VISION_V2 section 8: bug fixes (done), purpose audit (`docs/AUDIT.md`, small fixes done, big cuts wait for Dylan's yes), autonomous harness and dev menu (done), reshaped rear base (in progress).
+- Done: rear places supply, personnel office, battalion HQ, mess hall, club, PX, motor pool, airfield, hospital, chaplain; 11 named recurring people; morning report and family letter as fill-in-the-blank paperwork with truth versus lies.
+- Next in the rear: sleeping and quarters, supply tasks while waiting for assignment, awards, leave and Article 15 forms, AAR and casualty report forms, arrival scenes that show their effect numbers, folding the old stand-down screen into the hub.
+- After the rear: stress as visible states (calm, shaken, rattled, panicked, shut down); "Man down!" caption; fog of war that follows what men see; bare firebase with a mortar attack within about 2 days then night attacks; mission variety (cordon and search, LZ security, medevac, base defense).
+- **Assumptions to confirm:** the cast's names, ranks and favors are invented; standing thresholds for favors (35 to 65) and the audit chance (12 percent plus 5 percent per lie) are guesses; letter effects are guesses; whether the S-1 would really check a morning report against the aid station book is unverified.
