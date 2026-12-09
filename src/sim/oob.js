@@ -1,5 +1,6 @@
 // Build order-of-battle from the data pack. Friendly platoon from oob.json; enemy from enemy.json.
 import { makeUnit } from './units.js';
+import { hasPersonality, profileFor, mult, has } from './personality.js';
 // the supply item that feeds a weapon (supply.json); null when the pack has no supply or the weapon has none
 const itemFor = (w, weapon) => { const it = w.pack.supply && Object.entries(w.pack.supply.items).find(([, i]) => i.weapon === weapon); return it ? it[0] : null; };
 
@@ -40,6 +41,13 @@ export function buildFriendly(w, mission) {
         u.nerve *= R.moraleNerve[0] + (R.moraleNerve[1] - R.moraleNerve[0]) * mo / 100;
         if (saved.drill) u.aim *= 1 - R.drill.aimPerDrill * Math.min(R.drill.max, saved.drill);
       }
+      if (w.roster && w.roster.seed !== undefined && hasPersonality(w.pack)) { // personality: a pure function of (campaign seed, name, slot)
+        const P = w.pack.personality, pr = keep && saved.traits ? saved : profileFor(w.pack, w.roster.seed, u.name, slot), tr = pr.traits;
+        u.traits = tr; u.bio = { age: pr.age, town: pr.town, nick: pr.nick };
+        u.nerve *= mult(w.pack, tr, 'nerve'); u.aim *= mult(w.pack, tr, 'aim'); u.detect *= mult(w.pack, tr, 'detect');
+        u.eager = has(w.pack, tr, 'eager'); u.treatMult = mult(w.pack, tr, 'treat');
+        if (keep && saved.dep !== undefined && w.roster.cal !== undefined && saved.dep - w.roster.cal <= P.shortTimer.days) { u.nerve *= P.shortTimer.nerve; u.shortTimer = true; }
+      }
       u.slot = slot; u.replacement = replacement; u.career = keep ? { kills: saved.kills, wounds: saved.wounds, missions: saved.missions } : null;
       el.units.push(u);
       return u;
@@ -63,6 +71,10 @@ export function buildFriendly(w, mission) {
     if (leaderUnit) { const t0 = { id: 'L', units: [leaderUnit] }; if (ed.kind !== 'weapons') el.teams.unshift(t0); }
     // order units by seniority: leader first, then team leaders, then rest
     const rank = (u) => (u === leaderUnit ? 0 : u.role === 'team_ldr' || u.role === 'plt_sgt' ? 1 : u.role === 'rto' || u.role === 'medic' ? 2 : 3);
+    if (w.pack.personality) for (const l of el.units) { // a natural leader steadies the others in his squad
+      const sn = (l.traits || []).reduce((a, id) => a * (w.pack.personality.traits[id].squadNerve || 1), 1);
+      if (sn !== 1) for (const o of el.units) if (o !== l) o.nerve *= sn;
+    }
     el.units.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
     el.units.forEach((u, i) => (u.order = i));
     el.leaderId = leaderUnit ? leaderUnit.id : el.units[0].id;

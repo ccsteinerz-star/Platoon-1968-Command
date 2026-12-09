@@ -1,6 +1,7 @@
 // Rear-area downtime: the stand-down at base camp, day events, leave. No DOM. Seeded from the campaign seed and day.
 // Data: rear.json. Morale (0-100) lives on each roster person and becomes nerve in the next mission (see oob.js).
 import { makeRng } from '../core/rng.js';
+import { hasPersonality, mult, sum } from './personality.js';
 
 export const hasRear = (pack) => !!pack.rear;
 export const moraleOf = (pack, p) => (p.morale === undefined ? pack.rear.morale.start : p.morale);
@@ -40,6 +41,11 @@ export function restDay(pack, state, choiceId) {
   const ev = R.events[rng.weighted(R.events.map((e) => e.weight))];
   lines.push(ev.text);
   for (const [, p] of here) addMorale(pack, p, ev.morale || 0);
+  if (hasPersonality(pack)) { // jokers lift his squad, grumblers drag it down (applied once a day)
+    const bySq = {};
+    for (const [slot, p] of here) { const d = sum(pack, p.traits, 'squadMorale'); if (d) (bySq[slot.split(':')[0]] = bySq[slot.split(':')[0]] || []).push([slot, d]); }
+    for (const [slot, p] of here) for (const [s2, d] of bySq[slot.split(':')[0]] || []) if (s2 !== slot) addMorale(pack, p, d);
+  }
   if (ev.casualtyChance && here.length && rng.chance(ev.casualtyChance)) {
     const [, p] = here[rng.int(0, here.length - 1)];
     const dead = rng.chance(ev.killChance);
@@ -52,7 +58,7 @@ export function restDay(pack, state, choiceId) {
     for (const slot of state.rear.leave) {
       const p = people[slot]; if (!p || p.status !== 'active') continue;
       const m = moraleOf(pack, p);
-      const w = R.leave.outcomes.map((o) => o.weight * (o.trouble ? 0.6 + (100 - m) / 100 : 1)); // sour men find more trouble
+      const w = R.leave.outcomes.map((o) => o.weight * (o.trouble ? (0.6 + (100 - m) / 100) * (hasPersonality(pack) ? mult(pack, p.traits, 'trouble') : 1) : 1)); // sour men find more trouble
       const o = R.leave.outcomes[rng.weighted(w)];
       addMorale(pack, p, o.morale || 0);
       if (o.missNext) p.status = 'recovering';

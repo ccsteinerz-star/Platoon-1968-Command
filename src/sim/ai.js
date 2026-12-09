@@ -356,7 +356,11 @@ export function updateUnit(w, u, dt) {
 function fireControl(w, u, dt, el, pinned) {
   if (u.dry && !u.mag) return;
   if (u.holdFire) return;
-  const fm = u.side === 'us' && el ? el.fireMode || 'free' : 'free';
+  let fm = u.side === 'us' && el ? el.fireMode || 'free' : 'free';
+  if (u.eager && fm !== 'free') { // trigger-happy: cannot hold fire with a visible enemy inside 50 m
+    if ((w.tick + u.id) % 6 === 0) { const pt = pickTarget(w, u, false); if (pt && pt.vis && pt.k.unit && Math.hypot(pt.k.unit.x - u.x, pt.k.unit.y - u.y) < 50) u.eagerT = w.time; }
+    if (w.time - (u.eagerT ?? -99) < 2) fm = 'free';
+  }
   if (fm === 'return' && !(el.contactT > w.time - 20)) return;
   // 'signal': hold fire until somebody else opens up (or we are shot at), then everyone joins in. The ambush trigger.
   if (fm === 'signal' && !(w.time - w.usFiredT < 25 || u.supp > 10 || w.time - u.hitT < 5)) { u.burstLeft = 0; return; }
@@ -476,7 +480,7 @@ function aidTick(w, u, dt, pinned, el) {
       const spot = coverSpot(w, best, th, 14);
       if (spot && Math.hypot(spot.x - best.x, spot.y - best.y) > 2.5) { u.drag = { c: best, dest: spot, hold: true }; w.say(`${w.label(u)} is dragging ${w.label(best)} into cover.`, 'medic'); return; }
     }
-    u.treating = best; u.treatT = D.treatTime * (u.medic ? 1 : 2); u.intent = null;
+    u.treating = best; u.treatT = D.treatTime * (u.medic ? 1 : 2) * (u.treatMult || 1); u.intent = null;
     w.say(u.medic ? `Doc ${u.name} is working on ${w.label(best)}.` : `${w.label(u)} is bandaging ${w.label(best)}.`, 'medic');
     return;
   }

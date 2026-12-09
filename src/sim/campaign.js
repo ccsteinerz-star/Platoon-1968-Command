@@ -1,6 +1,7 @@
 import { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf } from './company.js';
 import { hasTour, assignDeros, advance as advanceTour, daysLeft } from './tour.js';
 import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver, needFor } from './supply.js';
+import { hasPersonality, profileFor } from './personality.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
@@ -44,7 +45,9 @@ export class Campaign {
   // Called whenever the calendar moves: routine resupply, then deliveries that are due. Notes go to the campaign log.
   supplyStep(pack, days, notes) {
     if (!hasSupply(pack)) return;
-    const st = this.stock(pack); routine(pack, st, days); notes.push(...deliver(pack, this.d, this.d.cal));
+    const st = this.stock(pack); routine(pack, st, days);
+    if (hasPersonality(pack)) { const n = Object.values(this.d.people).filter((p) => p.status === 'active' && (p.traits || []).some((t) => pack.personality.traits[t].scrounge)).length; if (n) for (const k of ['meal', 'm16_mag', 'battery']) if (pack.supply.items[k]) st[k] = Math.min(pack.supply.items[k].cap, (st[k] || 0) + Math.round(pack.supply.items[k].routineDay * 0.1 * n * days)); }
+    notes.push(...deliver(pack, this.d, this.d.cal));
   }
   // ---- tour clock (tour.json)
   advanceCalendar(pack, days, notes) {
@@ -77,7 +80,7 @@ export class Campaign {
     if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
     return lines;
   }
-  rosterView() { return { people: this.d.people }; }
+  rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
   apply(pack, summary, missionTitle) {
@@ -88,6 +91,7 @@ export class Campaign {
     for (const m of summary.men) {
       let p = this.d.people[m.slot];
       if (!p || m.replacement) { p = this.d.people[m.slot] = { name: m.name, rank: m.rank, role: m.role, exp: m.exp, kills: 0, contact: 0, wounds: 0, missions: 0, status: 'active', replacement: !!m.replacement }; if (m.replacement) notes.push(`${m.rank} ${m.name} arrives as a replacement (${m.role}).`); }
+      if (hasPersonality(pack) && !p.traits) Object.assign(p, profileFor(pack, this.d.seed, p.name, m.slot));
       p.missions++; p.kills += m.kills; p.rank = m.rank; if (m.isLt) p.lt = true; // the player's own man
       if (hasTour(pack) && p.dep === undefined) assignDeros(pack, this.d.seed, m.slot, p, this.d.cal, m.isLt ? 'lt' : m.replacement ? 'arrival' : 'initial');
       if (summary.contact) p.contact++;

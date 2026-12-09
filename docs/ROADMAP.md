@@ -33,8 +33,8 @@ Base art, more scenarios and period packs, port to Godot if warranted. Move to C
 
 ## Work order for the autonomous batch (v0.6.1 onward)
 1. Firebase loop and company commander tasking
-2. Rear-area downtime and leave
+2. Rear-area downtime and leave (done v0.8)
 3. Tour clock and rotation
 4. Item-level supply and requisition
-5. Soldier personalities
+5. Soldier personalities (done v1.1; to do later: personality-driven rear events, barracks fights, traits that grow from combat)
 6. Helicopter resupply and helipads (then attached platoons)

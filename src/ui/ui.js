@@ -5,6 +5,7 @@ import { leaderOf } from '../sim/ai.js';
 import { lzScore } from '../sim/support.js';
 import { dateOf, areaMood } from '../sim/company.js';
 import { shortages } from '../sim/supply.js';
+import { traitNames, traitTexts } from '../sim/personality.js';
 
 const CMDS = [
   { id: 'move', label: 'Move', key: 'm', pt: true },
@@ -227,6 +228,8 @@ export class UI {
     c.classList.remove('hidden');
     c.innerHTML = `<div class="rh"><b>${w.label(u)}</b><button class="btn sm" id="cx">×</button></div>
       <div class="sub2">${u.roleName} · ${w.elOf(u).name} · ${u.exp}</div>
+      ${u.bio ? `<div class="sub2">${u.bio.nick ? '“' + u.bio.nick + '” · ' : ''}age ${u.bio.age} · ${u.bio.town}${u.shortTimer ? ' · <b class="warn">short-timer</b>' : ''}</div>` : ''}
+      ${u.traits && u.traits.length ? `<div class="sub2" title="${traitTexts(w.pack, u.traits).join(' ').replace(/"/g, '')}">${traitNames(w.pack, u.traits).join(', ')}: ${traitTexts(w.pack, u.traits).join(' ')}</div>` : ''}
       <div>${cond}${extra ? '<br>' + extra : ''}</div>
       <div class="bars"><span>Health</span><div class="bar2"><i style="width:${hp}%;background:${hp > 55 ? '#7bb661' : hp > 25 ? '#e0b43c' : '#d9473a'}"></i></div>
       <span>Under fire</span><div class="bar2"><i style="width:${Math.min(100, u.supp / pin * 100)}%;background:#e98a3c"></i></div></div>
@@ -335,7 +338,7 @@ export class UI {
     const head = `<h2>${R.base.name}</h2><p class="sub">${dateOf(pack, d.cal)} · stand-down, day ${r.day + 1} of ${r.of}</p>`;
     if (!r.picked) {
       const o = campaign.leaveOffer(pack);
-      this.showModal(`${head}<p>${o.text}</p><div class="leave">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}, morale ${Math.round(c.morale ?? R.morale.start)}</span></label>`).join('')}</div>`,
+      this.showModal(`${head}<p>${o.text}</p><div class="leave">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}${c.traits && c.traits.length ? ', ' + traitNames(pack, c.traits).join('/').toLowerCase() : ''}${c.town ? ', ' + c.town : ''}, morale ${Math.round(c.morale ?? R.morale.start)}</span></label>`).join('')}</div>`,
         [['Send them on leave', () => { const slots = [...this.modal.querySelectorAll('input:checked')].map((i) => i.dataset.slot); campaign.setLeave(pack, slots); actions.save(); this.showRear(pack, campaign, actions); }], ['Nobody goes', () => { campaign.setLeave(pack, []); actions.save(); this.showRear(pack, campaign, actions); }]]);
       const boxes = [...this.modal.querySelectorAll('input')];
       boxes.forEach((b) => b.addEventListener('change', () => { const n = boxes.filter((x) => x.checked).length; boxes.forEach((x) => { x.disabled = !x.checked && n >= o.quota; }); }));

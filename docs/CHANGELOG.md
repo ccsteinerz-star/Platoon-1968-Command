@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.1.0 - 2026-12-09 - soldier personalities
+- New `personality.json`, `sim/personality.js`. In campaign mode every man gets 0 to 2 traits (steady, jumpy, sharpshooter, poor shot, keen-eyed, daydreamer, trigger-happy, medic's hands, natural leader, joker, grumbler, drinker, straight arrow, hothead, scrounger), plus age, hometown and sometimes a nickname. All fixed by campaign seed + name + slot, so no random numbers are used and single missions are unchanged.
+- Effects: nerve, aim, spotting, treatment speed; trigger-happy men open fire under hold fire when an enemy is within 50 m; natural leaders steady their squad; jokers and grumblers move squad morale in the rear; drinkers and hotheads find more trouble on leave (straight arrows far less); scroungers add supplies. Men inside 30 days of DEROS ("short-timers") are more cautious.
+- Inspector card shows nickname, age, hometown, traits; the leave list shows traits and hometown.
+- Tests: `tests/people.mjs`. Test: PLAYTEST.md "Personalities".
+
 ## v1.0.0 - 2026-12-09 - item-level supply and requisition
 - New `supply.json`, `sim/supply.js`. Seven items; loadouts; shortages thin the men's loads; dressings, water, rations and radio batteries have real effects; requisitions with delay, partial fill, late and lost convoys; routine resupply.
 - Campaign firebase screen has a Supply and loadout screen. Single missions and tests are unchanged.
