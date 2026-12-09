@@ -28,7 +28,7 @@ Item-level supplies and requisition, medical system (wound types, evac chain), p
 Base art, more scenarios and period packs, port to Godot if warranted. Move to Claude Code + git when multi-file work gets heavy.
 
 ## Added from play-testing notes (Dylan)
-- **Helicopter resupply and helipads.** A support asset in `support.json` (a new `KINDS` handler, per `docs/SUPPORT.md`) plus a supply mechanic: a helipad at the firebase and a landing point in the field, loads of ammunition, water, rations, medical stores, mail, and men. Depends on item-level supply (Phase 4).
+- **Helicopter resupply and helipads.** (v1.2 done: the resupply ship `Slick` and the field LZ. Still to do: a permanent firebase helipad, mail and men on the lift, lift availability tied to weather and intensity.) A support asset in `support.json` (a new `KINDS` handler, per `docs/SUPPORT.md`) plus a supply mechanic: a helipad at the firebase and a landing point in the field, loads of ammunition, water, rations, medical stores, mail, and men. Depends on item-level supply (Phase 4).
 - **Attached platoons under a company commander.** The company commander tasks several platoons, not just the player's. Other platoons are attached and report in, can be asked for support or relief, and have their own fights on the radio net.
 
 ## Work order for the autonomous batch (v0.6.1 onward)

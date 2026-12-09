@@ -10,7 +10,7 @@ const w = new World({ pack, seed: 21 });
 while (w.ambush.mode === 'hidden') w.step();
 for (let i = 0; i < 20 * 20; i++) w.step();
 const S = w.support; w.checkEnd = () => {};
-ok(S.assets.length === 6, 'six assets loaded from mission list');
+ok(S.assets.length === 7, 'seven assets loaded from mission list');
 let en = w.enemyUnits.find(isActive); const ex = { x: en.x, y: en.y };
 // radio: kill RTO radio proximity check
 let r = S.request('mortar_81', 'fire_he', ex); console.log(' mortar ->', JSON.stringify(r));

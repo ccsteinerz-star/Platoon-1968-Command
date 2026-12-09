@@ -205,7 +205,7 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a.head);
       ctx.fillStyle = a.kind === 'jet' ? '#cfd6dc' : '#394536'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
       if (a.kind === 'jet') { ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -9); ctx.lineTo(-6, 0); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      else { ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillRect(-18, -1, 9, 2); if (a.kind === 'medevac') { ctx.fillStyle = '#fff'; ctx.fillRect(-3, -3, 6, 6); ctx.fillStyle = '#d82f24'; ctx.fillRect(-0.8, -2.5, 1.6, 5); ctx.fillRect(-2.5, -0.8, 5, 1.6); } ctx.rotate(t); ctx.strokeStyle = 'rgba(230,230,230,.8)'; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.moveTo(0, -14); ctx.lineTo(0, 14); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillRect(-18, -1, 9, 2); if (a.kind === 'resupply') { ctx.fillStyle = '#9a7b3c'; ctx.fillRect(-4, -3, 8, 6); ctx.strokeStyle = '#2a1f0c'; ctx.strokeRect(-4, -3, 8, 6); } if (a.kind === 'medevac') { ctx.fillStyle = '#fff'; ctx.fillRect(-3, -3, 6, 6); ctx.fillStyle = '#d82f24'; ctx.fillRect(-0.8, -2.5, 1.6, 5); ctx.fillRect(-2.5, -0.8, 5, 1.6); } ctx.rotate(t); ctx.strokeStyle = 'rgba(230,230,230,.8)'; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.moveTo(0, -14); ctx.lineTo(0, 14); ctx.stroke(); }
       ctx.restore();
     }
     // landing zone preview while choosing one

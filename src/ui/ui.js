@@ -399,7 +399,7 @@ export class UI {
         <li>Pick a squad (click it or its card), choose an order, then click the map. <b>Shift</b>-click queues orders. Keys: M H X A S W C O Q E.</li>
         <li>Orders reach squads after a delay: voice if you are close, radio if not.</li>
         <li><b>Space</b> pauses; orders can be given while paused. Click a man to inspect his wounds.</li>
-        <li><b>R</b> opens the radio: mortars, artillery, gunship, air strike, medevac, smoke. The RTO must be within 30 m of you.</li>
+        <li><b>R</b> opens the radio: mortars, artillery, gunship, air strike, medevac, resupply, smoke. The RTO must be within 30 m of you.</li>
         <li>Brown dots are trunks, grey are rocks: hard cover. Light green blobs are foliage: hides you but bullets pass through.</li>
         <li>Route (quick / trail / direct), pace, formation, fire discipline and point man are set per squad in the bar at the bottom.</li>
       </ul>`, [['Begin', () => { this.setSpeed(2); }], ['Menu', () => this.actions.menu()]]);

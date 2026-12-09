@@ -17,6 +17,7 @@ Everything here is data plus a handler per kind. Data: `data/packs/<id>/support.
 | `gunship` | Cobra | inbound, orbits on station, rocket and minigun passes on the marked point or nearest contact, shift fire, release |
 | `airstrike` | Misty | bombs or napalm on a run line; aborts if friendlies are inside half the danger radius unless danger close was confirmed |
 | `medevac` | Dustoff | needs a clearing for the LZ (`lzScore`), waves off a hot LZ and retries, loads casualties within 26 m, they leave the map as `evac` |
+| `resupply` | Slick: lands on a clearing like medevac, unloads a pallet (`pallet` in data) to men within `dropRadius`; refills magazines, dressings, water, battery; `lifts` per mission; costs firebase stock |
 | `marker` | M79 smoke | thrown by a grenadier in range; smoke blocks sight (`world.smokeAt`) and marks targets and LZs |
 
 ## Add or remove an asset

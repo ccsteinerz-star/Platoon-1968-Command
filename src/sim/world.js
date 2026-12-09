@@ -408,6 +408,8 @@ export class World {
     const use = {};
     for (const [id, it] of Object.entries(S.items)) if (it.weapon) { const mag = this.pack.weapons[it.weapon].mag; use[id] = Math.ceil(this.usUnits.filter((u) => u.wkey === it.weapon).reduce((a, u) => a + u.shots, 0) / mag); }
     use.dressing = this.usUnits.reduce((a, u) => a + (u.dressUsed || 0), 0);
+    const rs = this.support && this.support.assets.find((a) => a.def.kind === 'resupply'); // a lift draws its pallet from the firebase stock
+    if (rs && this.liftsDone) for (const [k, q] of Object.entries(rs.def.pallet || {})) use[k] = (use[k] || 0) + q * this.liftsDone;
     if (this.issue) { use.water = Math.round(this.issue.need.water * this.issue.avail.water); use.meal = Math.round(this.issue.need.meal * this.issue.avail.meal); use.battery = this.radioDead ? 0 : this.issue.need.battery; }
     return use;
   }

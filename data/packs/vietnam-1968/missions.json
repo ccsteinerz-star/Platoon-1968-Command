@@ -46,6 +46,7 @@
    "gunship",
    "airstrike",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Patrol into contact",
@@ -100,6 +101,7 @@
    "gunship",
    "airstrike",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Sniper on the trail",
@@ -154,6 +156,7 @@
    "gunship",
    "airstrike",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Mined trail",
@@ -219,6 +222,7 @@
    "gunship",
    "airstrike",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Bunker complex",
@@ -280,6 +284,7 @@
    "gunship",
    "airstrike",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Hot landing zone",
@@ -350,6 +355,7 @@
    "arty_105",
    "gunship",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Ambush",
@@ -412,6 +418,7 @@
    "gunship",
    "airstrike",
    "medevac",
+   "resupply",
    "smoke"
   ],
   "title": "Firebase under attack",

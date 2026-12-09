@@ -54,6 +54,12 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - In a fight, a medic with no dressings improvises with a torn shirt and the bleeding may not stop.
 - Screenshot-checked: the supply screen and the briefing after it.
 
+## Helicopter resupply (new in v1.2)
+- Open the radio (R), choose Resupply ship "Slick", pick a clearing (green marker). It takes a minute or two to arrive. Pop smoke if you like.
+- When it lands, the men within 40 m are topped up (the log says how many magazines and dressings). Two loads per mission, then "No more loads today".
+- Try it with a dead radio (campaign with no spare battery: the pallet brings one, but you need the radio to call it, so plan ahead).
+- A hot LZ makes it wave off and try again; it can abort. Each lift uses firebase stock; check the debrief and Supply screen afterwards.
+
 ## Personalities (new in v1.1)
 - Campaign only. Click any of your men: the card shows nickname, age, hometown, and his traits with a one-line description. Short-timers (under 30 days left) are marked.
 - Leave screen: each man's traits and hometown are listed. Send a Drinker or Hothead and a Straight arrow and compare how often they come back in trouble over a few stand-downs.

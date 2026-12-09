@@ -8,6 +8,50 @@ const rr = (w, a) => w.rng.range(a[0], a[1]);
 const near = (w, x, y, r) => w.usUnits.filter((u) => isActive(u) || u.status === 'down').some((u) => Math.hypot(u.x - x, u.y - y) < r);
 const edgePoint = (w, x, y) => { const S = w.map.size; const d = [x, S - x, y, S - y], m = Math.min(...d), i = d.indexOf(m); return [{ x: 0, y }, { x: S, y }, { x, y: 0 }, { x, y: S }][i]; };
 
+const liftUpdate = (w, a, dt, done) => {
+  const h = a.heli; if (!h) return;
+  const sp = a.def.speed;
+  if (a.state === 'inbound' || a.state === 'approach') {
+    const dx = a.lz.x - h.x, dy = a.lz.y - h.y, d = Math.hypot(dx, dy) || 1;
+    h.x += dx / d * sp * dt; h.y += dy / d * sp * dt; h.head = Math.atan2(dy, dx);
+    if (a.state === 'inbound' && d < 160) { a.state = 'approach'; w.say(`${a.def.callsign}: Short final. Mark your LZ.`, 'support'); }
+    if (d < 14) {
+      const hot = w.isHot(a.lz.x, a.lz.y, 130) && !(w.smokeNear(a.lz.x, a.lz.y, 45) && w.rng.chance(0.3));
+      if (hot && a.tries < a.def.retry) { a.tries++; a.state = 'waveoff'; a.until = w.time + 40; w.say(`${a.def.callsign}: LZ is hot. Waving off, will try again.`, 'support'); }
+      else if (hot) { a.state = 'leaving'; w.say(`${a.def.callsign}: Too hot. Aborting. Suppress it and call again.`, 'support'); }
+      else { a.state = 'loading'; a.until = w.time + a.def.load; w.say(`${a.def.callsign}: Touching down.`, 'support'); }
+    }
+  } else if (a.state === 'waveoff') {
+    h.x += Math.cos(h.head + 0.8) * sp * dt; h.y += Math.sin(h.head + 0.8) * sp * dt;
+    if (w.time > a.until) a.state = 'inbound';
+  } else if (a.state === 'loading') {
+    h.x = a.lz.x; h.y = a.lz.y;
+    if (w.time > a.until) { done(w, a); a.state = 'leaving'; }
+  } else if (a.state === 'leaving') {
+    const e = edgePoint(w, h.x, h.y), dx = e.x - h.x, dy = e.y - h.y, d = Math.hypot(dx, dy) || 1;
+    h.x += dx / d * sp * 1.2 * dt; h.y += dy / d * sp * 1.2 * dt; h.head = Math.atan2(dy, dx);
+    if (d < 10) { a.heli = null; a.state = 'ready'; a.cool = w.time + 20; }
+  }
+};
+
+const medevacLoad = (w, a) => {
+  const load = w.usUnits.filter((u) => u.status === 'down' && Math.hypot(u.x - a.lz.x, u.y - a.lz.y) < 26).slice(0, a.def.capacity - a.carried);
+  for (const u of load) { u.status = 'gone'; u.evac = true; a.carried++; }
+  w.say(`${a.def.callsign}: ${load.length ? `Loaded ${load.length}. Lifting.` : 'Nobody to load. Lifting.'}`, 'support');
+};
+// the resupply ship: the pallet goes to the men around the LZ (and a spare battery brings a dead radio back)
+const resupplyDrop = (w, a) => {
+  const D = a.def, men = w.usUnits.filter((u) => (isActive(u) || u.status === 'wounded') && Math.hypot(u.x - a.lz.x, u.y - a.lz.y) < D.dropRadius);
+  let mags = 0, dress = 0;
+  for (const u of men) {
+    if (u.magsStart !== undefined && u.mags < u.magsStart) { mags += u.magsStart - u.mags; u.mags = u.magsStart; u.dry = false; }
+    if (u.dressStart !== undefined && u.dressings < u.dressStart) { dress += u.dressStart - u.dressings; u.dressings = u.dressStart; }
+    if (u.moveMult !== undefined && u.moveMult < 1) u.moveMult = 1;
+  }
+  const rad = w.radioDead; w.radioDead = false; a.lifts++; w.liftsDone = (w.liftsDone || 0) + 1;
+  w.say(`${D.callsign}: Resupply on the ground. ${men.length ? `${men.length} men reached: ${mags} magazines, ${dress} dressings, water and rations.` : 'Nobody was at the LZ to take it. Pallet left on the ground.'}${rad ? ' A fresh battery for the radio: it is working again.' : ''}`, 'support');
+  a.carried = 0;
+};
 export const KINDS = {
   // ------------------------------------------------------------ mortars and artillery
   indirect: {
@@ -143,38 +187,29 @@ export const KINDS = {
       const down = w.usUnits.filter((u) => u.status === 'down').length;
       w.say(`${a.def.callsign}: Inbound to your LZ. ${down ? '' : 'No casualties on the net, but we will check. '}Pop smoke when we are close.`, 'support');
     },
-    update: (w, a, dt) => {
-      const h = a.heli; if (!h) return;
-      const sp = a.def.speed;
-      if (a.state === 'inbound' || a.state === 'approach') {
-        const dx = a.lz.x - h.x, dy = a.lz.y - h.y, d = Math.hypot(dx, dy) || 1;
-        h.x += dx / d * sp * dt; h.y += dy / d * sp * dt; h.head = Math.atan2(dy, dx);
-        if (a.state === 'inbound' && d < 160) { a.state = 'approach'; w.say(`${a.def.callsign}: Short final. Mark your LZ.`, 'support'); }
-        if (d < 14) {
-          const hot = w.isHot(a.lz.x, a.lz.y, 130) && !(w.smokeNear(a.lz.x, a.lz.y, 45) && w.rng.chance(0.3));
-          if (hot && a.tries < a.def.retry) { a.tries++; a.state = 'waveoff'; a.until = w.time + 40; w.say(`${a.def.callsign}: LZ is hot. Waving off, will try again.`, 'support'); }
-          else if (hot) { a.state = 'leaving'; w.say(`${a.def.callsign}: Too hot. Aborting. Suppress it and call again.`, 'support'); }
-          else { a.state = 'loading'; a.until = w.time + a.def.load; w.say(`${a.def.callsign}: Touching down.`, 'support'); }
-        }
-      } else if (a.state === 'waveoff') {
-        h.x += Math.cos(h.head + 0.8) * sp * dt; h.y += Math.sin(h.head + 0.8) * sp * dt;
-        if (w.time > a.until) a.state = 'inbound';
-      } else if (a.state === 'loading') {
-        h.x = a.lz.x; h.y = a.lz.y;
-        if (w.time > a.until) {
-          const load = w.usUnits.filter((u) => u.status === 'down' && Math.hypot(u.x - a.lz.x, u.y - a.lz.y) < 26).slice(0, a.def.capacity - a.carried);
-          for (const u of load) { u.status = 'gone'; u.evac = true; a.carried++; }
-          w.say(`${a.def.callsign}: ${load.length ? `Loaded ${load.length}. Lifting.` : 'Nobody to load. Lifting.'}`, 'support');
-          a.state = 'leaving';
-        }
-      } else if (a.state === 'leaving') {
-        const e = edgePoint(w, h.x, h.y), dx = e.x - h.x, dy = e.y - h.y, d = Math.hypot(dx, dy) || 1;
-        h.x += dx / d * sp * 1.2 * dt; h.y += dy / d * sp * 1.2 * dt; h.head = Math.atan2(dy, dx);
-        if (d < 10) { a.heli = null; a.state = 'ready'; a.cool = w.time + 20; }
-      }
-    },
+    update: (w, a, dt) => liftUpdate(w, a, dt, medevacLoad),
     status: (w, a) => ({ ready: 'standing by', inbound: 'inbound', approach: 'short final', waveoff: 'waved off, circling', loading: 'on the ground, loading', leaving: 'departing' }[a.state] || a.state),
     targets: (w, a) => (a.lz && a.state !== 'ready' ? [{ x: a.lz.x, y: a.lz.y, r: a.def.lzRadius, label: 'LZ', lz: true }] : []),
+    aircraft: (w, a) => (a.heli ? [a.heli] : []),
+  },
+
+  // ------------------------------------------------------------ resupply helicopter
+  resupply: {
+    commands: () => [{ id: 'request', label: 'Request resupply (pick the LZ)', say: 'resupply, LZ', target: 'lz' }, { id: 'cancel', label: 'Cancel resupply', target: 'none' }],
+    init: (w, a) => { a.state = 'ready'; a.heli = null; a.lz = null; a.carried = 0; a.lifts = 0; },
+    check: (w, a, cmd, pt) => {
+      if (cmd.id === 'cancel') return { ok: true };
+      if (a.lifts >= a.def.lifts) return { ok: false, msg: `${a.def.callsign}: No more loads today.` };
+      return KINDS.medevac.check(w, a, cmd, pt);
+    },
+    start: (w, a, cmd, pt) => {
+      if (cmd.id === 'cancel') { if (a.state !== 'ready') { a.state = 'leaving'; w.say(`${a.def.callsign}: Roger, aborting.`, 'support'); } return; }
+      a.lz = pt; a.state = 'inbound'; a.tries = 0; const e = edgePoint(w, pt.x, pt.y); a.heli = { x: e.x, y: e.y, kind: 'resupply', head: 0 };
+      w.say(`${a.def.callsign}: Loaded with ammo, water and dressings. Inbound to your LZ. Pop smoke when we are close.`, 'support');
+    },
+    update: (w, a, dt) => liftUpdate(w, a, dt, resupplyDrop),
+    status: (w, a) => (a.lifts >= a.def.lifts && a.state === 'ready' ? 'no loads left' : KINDS.medevac.status(w, a)),
+    targets: (w, a) => KINDS.medevac.targets(w, a),
     aircraft: (w, a) => (a.heli ? [a.heli] : []),
   },
 
