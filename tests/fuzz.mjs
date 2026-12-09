@@ -7,7 +7,7 @@ const pack = loadPack(), N = +process.argv[2] || 30;
 const TYPES = ['move', 'halt', 'hold', 'assault', 'suppress', 'withdraw', 'casevac', 'overwatch', 'flankL', 'flankR', 'firemode'];
 const problems = []; let steps = 0, ms = 0, outcomes = {};
 for (let seed = 1; seed <= N; seed++) {
-  const mids = Object.keys(pack.missions), w = new World({ pack, seed, missionId: mids[seed % mids.length] }), S = w.support, rnd = (a, b) => a + Math.random() * (b - a);
+  const mids = Object.keys(pack.missions), w = new World({ pack, seed, missionId: mids[seed % mids.length], returnLeg: seed % 2 === 0 }), S = w.support, rnd = (a, b) => a + Math.random() * (b - a);
   let t0 = Date.now();
   try {
     for (let i = 0; i < 20 * 700 && !w.result; i++) {

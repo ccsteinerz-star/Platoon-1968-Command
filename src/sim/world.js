@@ -1,7 +1,7 @@
 // The simulation. No DOM, no rendering: step(dt) advances everything; the UI reads state.
 import { makeRng } from '../core/rng.js';
 import { generateMap } from './mapgen.js';
-import { buildFriendly, buildEnemy } from './oob.js';
+import { buildFriendly, buildEnemy, addEnemySquad } from './oob.js';
 import { isActive } from './units.js';
 import { driveElement, driveEnemy, driveColumn, updateUnit, leaderOf, tailOf } from './ai.js';
 import { kill as killUnit, damage, explode, mineBlast } from './combat.js';
@@ -11,7 +11,8 @@ import { SupportNet } from './support.js';
 export const DT = 0.05;
 
 export class World {
-  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null, issue = null, squads = null }) {
+  constructor({ pack, seed = 1, missionId = 'patrol_contact', roster = null, task = null, issue = null, squads = null, returnLeg = false }) {
+    this.returnLeg = !!returnLeg; this.phase = 'out'; // campaign: every patrol ends with the trip home (walk back or lift out)
     this.squads = squads; // campaign: the squads that went out (null = the whole platoon); the others hold the firebase
     this.roster = roster; this.pack = pack; this.seed = seed; this.rng = makeRng(seed);
     this.issue = issue; this.radioDead = !!(issue && !issue.batteryOk); // no spare battery: the radio is dead
@@ -445,13 +446,14 @@ export class World {
     if (this.lt.status === 'dead' || this.lt.status === 'down') return this.finish('lt_down', 'The platoon leader is down. The platoon loses its commander.');
     const act = us.filter(isActive).length;
     if (act < this.startUs * 0.4) return this.finish('ineffective', 'The platoon is combat ineffective and breaks off.');
+    if (this.phase === 'return') return this.checkReturn();
     if (this.ambush.mode !== 'hidden') {
       const enAct = en.filter(isActive).length;
-      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.finish('held', 'The ambush is over and the platoon holds the ground.'); }
+      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.complete('held', 'The ambush is over and the platoon holds the ground.'); }
       else this.clearT = null;
     }
-    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.finish('missed', this.quiet ? 'Nothing came down the trail. The platoon waited all day and the ambush caught nothing.' : 'The column has marched out of the area without contact. The ambush caught nothing.');
-    if (this.quiet && this.complex && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r + 50)) return this.finish('no_contact', 'The bunkers are empty: old fighting positions, cold ashes, a few spent cartridges. Whoever was here has gone.');
+    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.complete('missed', this.quiet ? 'Nothing came down the trail. The platoon waited all day and the ambush caught nothing.' : 'The column has marched out of the area without contact. The ambush caught nothing.');
+    if (this.quiet && this.complex && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r + 50)) return this.complete('no_contact', 'The bunkers are empty: old fighting positions, cold ashes, a few spent cartridges. Whoever was here has gone.');
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
     if (this.cache) { // find the cache first (a man close enough to see it), then reach it
@@ -459,7 +461,85 @@ export class World {
       if (!ca.found && us.some((u) => isActive(u) && Math.hypot(u.x - ca.x, u.y - ca.y) < CA.spotR)) { ca.found = true; this.checkpoint = { x: ca.x, y: ca.y, r: CA.reachR }; this.say('Someone has found it: sacks and crates under a tarp, off the trail. The cache is marked on the map.', 'alert'); }
     }
     const cp = this.checkpoint;
-    if (cp && !(cp.approx) && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.finish('no_contact', this.mission.arriveText || 'The patrol reached its checkpoint without contact.');
+    if (cp && !(cp.approx) && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.complete('no_contact', this.mission.arriveText || 'The patrol reached its checkpoint without contact.');
+  }
+
+  // the objective is done: with the return leg on, the platoon now has to get home; otherwise the mission ends here
+  complete(outcome, text) {
+    if (!this.returnLeg || this.phase === 'return') return this.finish(outcome, text);
+    this.beginReturn(outcome, text);
+  }
+
+  beginReturn(outcome, text) {
+    const R = this.pack.doctrine.returnLeg, map = this.map, rng = this.rng, M = this.mission;
+    const kind = M.end.return || (M.start && M.start.type === 'lz' ? 'extract' : 'walk');
+    this.phase = 'return'; this.ret = { kind, outcome, text, t0: this.time, ambushDone: false };
+    const act = this.elements.filter((e) => e.units.some(isActive));
+    let spot;
+    if (kind === 'extract') {
+      const lz = map.lz, lead = leaderOf(this, act[0] || this.elements[0]);
+      spot = lz ? { x: lz.x, y: lz.y } : { x: lead.x, y: lead.y };
+      this.checkpoint = { x: spot.x, y: spot.y, r: R.extractR, label: 'PICKUP' };
+      this.ret.eta = this.time + rng.range(R.extractEta[0], R.extractEta[1]);
+      this.say(R.extractMsg, 'sys');
+    } else {
+      spot = map.trailAt(R.startAt);
+      this.checkpoint = { x: spot.x, y: spot.y, r: R.walkR, label: 'RETURN' };
+      this.say(R.walkMsg, 'sys');
+    }
+    this.ret.spot = spot;
+    this.mission = { ...M, checkpointLabel: kind === 'extract' ? 'PICKUP' : 'WIRE' };
+    // the way home may be watched
+    const chance = R.ambushChance[kind] * (this.quiet ? 0.5 : 1) * (outcome === 'held' ? R.afterFightMult : 1);
+    if (rng.chance(chance)) this.placeReturnAmbush(spot, kind);
+    // orders: walk back along the trail, or hold the pickup zone
+    const col = act;
+    col.forEach((e, i) => {
+      e.formation = 'file';
+      const lead = leaderOf(this, e);
+      if (kind === 'extract') e.order = { type: 'move', x: spot.x + (i - 1.5) * 6, y: spot.y + (i % 2 ? 5 : -5), pace: 'normal', route: 'quick', formation: 'wedge', t: 0, ignoreContact: false };
+      else e.order = { type: 'move', x: spot.x, y: spot.y + (i - (col.length - 1) / 2) * 5, pace: 'normal', route: 'trail', formation: 'file', t: 0, ignoreContact: false };
+    });
+  }
+
+  placeReturnAmbush(spot, kind) {
+    const R = this.pack.doctrine.returnLeg, map = this.map, rng = this.rng;
+    const el = addEnemySquad(this, R.force, 'R');
+    let cx, cy;
+    if (kind === 'extract') { const a = rng.range(0, 6.283); cx = spot.x + Math.cos(a) * rng.range(R.ring[0], R.ring[1]); cy = spot.y + Math.sin(a) * rng.range(R.ring[0], R.ring[1]); }
+    else { const lead = leaderOf(this, this.elements.find((e) => e.units.some(isActive)) || this.elements[0]); let best = null; for (let s = 0; s < map.trailLen; s += 5) { const p = map.trailAt(s), dEnd = Math.hypot(p.x - spot.x, p.y - spot.y), dMe = Math.hypot(p.x - lead.x, p.y - lead.y); if (dMe > R.ahead[0] && dMe < R.ahead[1] && dEnd < Math.hypot(lead.x - spot.x, lead.y - spot.y)) { best = p; break; } } if (!best) best = map.trailAt(R.startAt + 40); cx = best.x; cy = best.y; }
+    el.units.forEach((u) => {
+      for (let tries = 0; tries < 80; tries++) {
+        const side = rng.chance(0.5) ? 1 : -1, off = side * rng.range(R.offset[0], R.offset[1]);
+        const x = cx + rng.range(-8, 8) + (kind === 'walk' ? 0 : off * 0.3), y = cy + rng.range(-8, 8) + off * (kind === 'walk' ? 0.3 : 0.2);
+        if (x < 12 || y < 12 || x > map.size - 12 || y > map.size - 12 || map.grid.blockedAt(x, y)) continue;
+        const t = map.terrainTypes[map.grid.terrain[map.grid.idx(map.grid.cx(x), map.grid.cy(y))]];
+        if (t.id === 'trail' || t.id === 'stream' || t.id === 'clearing') continue;
+        u.x = x; u.y = y; u.heading = rng.range(0, 6.283); break;
+      }
+    });
+    let ex = { x: cx, y: cy }; for (let r = 120; r > 20; r -= 10) { const a = rng.range(0, 6.283), x = Math.max(15, Math.min(map.size - 15, cx + Math.cos(a) * r)), y = Math.max(15, Math.min(map.size - 15, cy + Math.sin(a) * r)); if (!map.grid.blockedAt(x, y)) { ex = { x, y }; break; } }
+    el.exfil = ex;
+    this.ambush = { mode: 'hidden', t0: 0, dur: rng.range(40, 70), trig: R.trigger };
+    this.clearT = null; this.ret.ambush = true;
+  }
+
+  checkReturn() {
+    const R = this.pack.doctrine.returnLeg, us = this.usUnits.filter(isActive), ret = this.ret;
+    if (this.time - ret.t0 > R.maxSeconds) return this.finish(ret.outcome, ret.text + ' ' + R.timeoutText);
+    // a fight on the way home: when it is over, the walk resumes (the orders are still standing)
+    if (this.ambush.mode !== 'hidden') {
+      const enAct = this.enemyUnits.filter(isActive).length;
+      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('The shooting stops. Quiet again.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) { this.ambush.mode = 'hidden'; this.ret.ambushFought = true; this.say(R.resumeMsg, 'info'); for (const e of this.elements) if (e.units.some(isActive) && !e.order) e.order = { type: 'move', x: ret.spot.x, y: ret.spot.y, pace: 'normal', route: ret.kind === 'walk' ? 'trail' : 'quick', formation: 'file', t: 0, ignoreContact: false }; } }
+      else this.clearT = null;
+      return;
+    }
+    const cp = this.checkpoint, near = us.filter((u) => Math.hypot(u.x - cp.x, u.y - cp.y) < R.groupR).length;
+    const home = us.length && near >= us.length * R.groupFrac && us.some((u) => Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r);
+    if (ret.kind === 'extract') {
+      if (!ret.landed && this.time >= ret.eta && home) { ret.landed = true; this.say(R.liftMsg, 'sys'); ret.liftT = this.time + R.loadSeconds; }
+      if (ret.landed && this.time >= ret.liftT) return this.finish(ret.outcome, ret.text + ' ' + R.extractDone);
+    } else if (home) return this.finish(ret.outcome, ret.text + ' ' + R.walkDone);
   }
 
   finish(outcome, text) {

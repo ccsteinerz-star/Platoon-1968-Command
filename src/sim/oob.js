@@ -117,3 +117,21 @@ export function buildEnemy(w, mission) {
   }
   w.enemyEls = els;
 }
+
+// a late ambush team (the return leg): one more enemy squad appended to the world. The caller places it
+export function addEnemySquad(w, forceId, tag) {
+  const { enemy } = w.pack, force = enemy.forces[forceId];
+  const el = { id: 'e' + tag, side: 'enemy', name: 'Enemy group ' + tag, kind: 'enemy', units: [], teams: [], order: null, mode: 'hidden', formation: 'line', pace: 'normal', bound: null };
+  for (const rid of force.squad) {
+    const r = enemy.roles[rid];
+    const exp = r.exp || ['green', 'seasoned', 'veteran'][w.rng.weighted(force.expMix)];
+    const u = makeUnit(w, { side: 'enemy', name: `NVA-${w.units.length}`, rank: '', role: rid, roleName: r.name, elId: el.id, teamId: 'A', order: el.units.length, exp, weapon: r.weapon, mags: r.mags, detectMult: r.detectMult, seeThru: r.seeThru });
+    u.posture = 'prone'; u.holdFire = true;
+    if (!w.units.includes(u)) w.units.push(u);
+    el.units.push(u);
+  }
+  el.teams.push({ id: 'A', units: el.units.slice() });
+  el.leaderId = el.units[0].id;
+  w.enemyEls.push(el); w.elementsAll.push(el); w._elMap.set(el.id, el); w.enemyUnits.push(...el.units);
+  return el;
+}

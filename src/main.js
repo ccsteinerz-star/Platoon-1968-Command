@@ -21,7 +21,7 @@ const store = {
 
 function newWorld(sameSeed) {
   if (!sameSeed) seed = (Math.random() * 1e9) | 0;
-  world = new World({ pack, seed, missionId, roster: mode === 'campaign' ? campaign.rosterView() : null, task: mode === 'campaign' ? campaign.task(pack) : null, issue: mode === 'campaign' ? campaign.issue(pack) : null, squads: mode === 'campaign' ? campaign.squadsOut(pack) : null });
+  world = new World({ pack, seed, missionId, roster: mode === 'campaign' ? campaign.rosterView() : null, task: mode === 'campaign' ? campaign.task(pack) : null, issue: mode === 'campaign' ? campaign.issue(pack) : null, returnLeg: mode === 'campaign', squads: mode === 'campaign' ? campaign.squadsOut(pack) : null });
   world.autoMine = false; // the player decides what to do about a spotted mine
   mapCv = prerenderMap(world);
   const lt = world.lt; cam.x = lt.x; cam.y = lt.y; cam.zoom = 4;

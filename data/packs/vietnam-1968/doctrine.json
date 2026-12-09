@@ -182,5 +182,45 @@
    }
   ],
   "reportText": "{who}: Hold up! Something here. Might be a mine."
+ },
+ "returnLeg": {
+  "_note": "Every patrol ends with the trip home. 'walk': back down the trail to the wire (startAt metres along the trail, walkR). 'extract': helicopters from the pickup point (the LZ, or where the patrol stands) after an ETA; lift waits while there is a fight. ambushChance is per kind; afterFightMult scales it when the platoon already fought. The ambush team is one squad of `force`, placed `ahead` metres in front of the point man on the trail (walk) or in a ring `ring` around the pickup (extract). groupFrac of the active men must be within groupR to leave. These are assumptions, not research: see ROADMAP.",
+  "startAt": 8,
+  "walkR": 14,
+  "extractR": 30,
+  "groupFrac": 0.6,
+  "groupR": 45,
+  "maxSeconds": 900,
+  "extractEta": [
+   120,
+   200
+  ],
+  "loadSeconds": 25,
+  "ambushChance": {
+   "walk": 0.18,
+   "extract": 0.12
+  },
+  "afterFightMult": 0.6,
+  "force": "nva_ambush",
+  "ahead": [
+   70,
+   140
+  ],
+  "ring": [
+   40,
+   65
+  ],
+  "offset": [
+   10,
+   22
+  ],
+  "trigger": 22,
+  "walkMsg": "Mission done. Head back down the trail to the wire. The way home is not always quiet.",
+  "extractMsg": "Mission done. Battalion is sending the lift to the pickup zone. Bring the platoon in tight and wait.",
+  "resumeMsg": "The platoon re-forms. Carry on to the way home.",
+  "liftMsg": "Slicks inbound. Smoke out, load them up.",
+  "walkDone": "The platoon walks back through the wire.",
+  "extractDone": "The helicopters lift the platoon out and back to the firebase.",
+  "timeoutText": "It was a long way home, and the platoon straggled in after dark."
  }
 }
