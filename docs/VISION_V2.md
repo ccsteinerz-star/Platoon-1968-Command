@@ -106,6 +106,7 @@ A playtester should come away saying "I felt upset when I lost (name)", or "we g
 - Co-op: playing another LT or a squad sergeant.
 - LT-eye-view fog toggle.
 - Music, voice lines, visible wounds, full 365-day tour.
+- **Multiday patrols and field camps** (recorded at Dylan's request, not to be built yet): one camp system with three tiers (night position, patrol base, firebase). It depends on the larger map, food, water and rest systems, and fog of war. Design in `docs/ROADMAP.md`, section "Future: field camps".
 
 ## 7. Assumptions (Dylan didn't answer or they conflict)
 

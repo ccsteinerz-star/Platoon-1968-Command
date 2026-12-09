@@ -82,3 +82,5 @@
 | `src/sim/formation.js` | Formations, spacing, techniques, sectors, human factors, platoon offsets |
 | `src/sim/tactics.js` | NCO initiative, VC rear guard/flank/sniper moves, mine placement on bends |
 | `docs/references/` | Manuals the tactics come from |
+
+**Planned:** `fbuild` (firebase construction) is to become the build layer of a general camp system with three tiers (night position, patrol base, firebase). See ROADMAP, "Future: field camps". Not built yet.

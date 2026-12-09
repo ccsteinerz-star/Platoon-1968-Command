@@ -95,3 +95,34 @@ Done: squad formations (file, staggered column, wedge, line, vee) with spacing s
 - Night spacing needs a night flag on missions, which no mission has yet (the hook is in place).
 - The sector of fire is shown and held but does not yet change detection (perception is all-round).
 - Not done: VC baiting, fighting from villages among civilians, mines in front of ambush positions, re-ambush, stand-to, FM 21-50 layouts.
+
+## Future: field camps (multiday patrols), recorded 2026-12-09, NOT BUILT
+**Why:** platoons spent much of their time on multiday jungle patrols, so the game needs places to stop. Do not build until these exist: the larger persistent map, food, water and rest systems, and fog of war that follows what men see. (VISION_V2 section 6 lists it under Defer.)
+
+**One camp system, three tiers.** They share the same parts and differ in size, time and how much gets built:
+| Tier | Stay | Typical use | Built from the shared parts |
+|---|---|---|---|
+| Night position (night defensive position) | one night | stop on a multiday patrol, or a company night laager | site, perimeter, security, positions, fire plan; almost nothing built |
+| Patrol base | one to several days | platoon halts to rest, plan, send out reconnaissance, wait for resupply | all of the above plus rest rotation, water and food, resupply, a plan to break camp |
+| Firebase | weeks to months | the platoon's home (what `fbuild.json` and `src/sim/base/fbuild.js` do now) | all of the above, plus the long build list (bunkers, wire, tents, aid post, mortar pit, LZ) |
+**The firebase work already built is the largest tier, not a separate thing.** When this is built, `fbuild` becomes the build-out layer of the camp system (tier 3): its structures, labor, defense share, comfort, details and readiness become the shared model, and the two smaller tiers use the same state with fewer structures. Until then, do not add firebase-only concepts that the smaller tiers could not reuse. Keep the existing names generic where possible (a `camp` with `tier`, `site`, `built`, `details`, `ready`).
+
+**Shared parts**
+1. **Site selection** (player chooses): ground (high and dry, defensible, not in a draw), water, concealment, distance from trails, fields of fire, enough room to disperse, a way out. A bad site costs something visible (a night in a wash, no water).
+2. **Perimeter and positions**: sectors per squad, gun positions, fighting positions (scrapes then holes then bunkers by tier and time), claymores and trip flares, a rally point.
+3. **Security**: listening posts and observation posts out, watches in the perimeter, the **alert percentage** (stand-to at dusk and dawn, then a fraction awake), a clear priority list ("priorities of work": security first).
+4. **Fire support planning**: mortar and artillery defensive targets registered around the camp, illumination plan, how to call it in the dark.
+5. **Noise and light discipline**: no fires or lights, quiet digging, hand signals, no talking; discipline fails in green or tired men.
+6. **Rest and sleep rotation**: who sleeps when; fatigue builds if the plan is bad; interacts with stress.
+7. **Water and food**: carried, found or resupplied; shortage slows and weakens men.
+8. **Resupply**: by air drop or lift to a cleared spot (reveals the position), or carried in.
+9. **Breaking camp**: a plan, a clean-up (leave nothing: the VC reuse and booby-trap old sites), a route out, a rally point if hit while leaving.
+**Control split:** the player chooses sites and sets security and priorities. The men do the work. The NCOs do what NCOs should: post the watches, check the positions, wake the relief, correct noise discipline, report. The player should not have to place every man.
+
+**Objective rally points (ORP)** belong to the same system as a very small, short-stay point: the last covered position before an objective, where the leader checks and the packs may be left.
+
+**Real doctrine to follow (research notes, with what is unverified)**
+- Verified in material I could read (FMFRP 12-40, in `docs/references/`): Marines in Vietnam kept ambushes 500 to 1000 m from night positions; used "stand to" half an hour before and after dawn and dusk with everyone in position and weapons manned (sniping and harassing fire came at dusk and dawn); a night patrol should check for noisy gear; the VC searched abandoned positions for materiel, so a daylight ambush may be left in a position that was occupied at night.
+- From summaries of the current manuals (FM 3-21.8 and its successors) via web search, not from the Vietnam-era text: a patrol base is a security perimeter set up when a patrol halts for an extended time; the plan covers an alert plan and a withdrawal plan with routes and a rally point; reconnaissance and security teams check the site before the unit moves in; a listening post or observation post is left at a 90 degree turn on the approach; priorities of work are a task, a time and a standard, security first. **One note cites at least 33 percent security at all times; this came from a student note and is unverified.**
+- **FM 7-10 and FM 21-75 are not in `docs/references/`** (only the seven manuals listed in its README). I could not get the Vietnam-era FM 7-10 (1960s editions), FM 7-11 perimeter defense, or FM 21-75 text. The 50 percent alert, stand-to, claymore and listening-post layouts are therefore unconfirmed for the era. Next step: Dylan adds those PDFs, or ask me to find the 1960s editions on DTIC or archive.org.
+- Not yet checked: how long platoons really stayed in one patrol base, how often they moved, how often air resupply was used for a platoon patrol, whether Marine and Army practice differed (FMFRP 12-40 is Marine).
