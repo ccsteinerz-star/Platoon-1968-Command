@@ -27,6 +27,12 @@
 | `sim/tour.js` | tour clock: calendar days, each man's DEROS, out-processing, rotation, holdovers; data in `tour.json` |
 | `sim/personality.js` | traits as a pure function of (seed, name, slot); `mult`/`sum`/`has` helpers over a man's traits |
 | `sim/supply.js` | item-level supply: stock, needs, loadouts (`makeIssue`), consumption, routine resupply, requisitions with fill rates, late and lost convoys; data in `supply.json` |
+| `sim/base/personnel.js` | per-slot vacancies, replacement trickle, recovery return days, invalided |
+| `sim/base/gen.js` | mission generation from the situation (data: `gen.json`) |
+| `sim/base/garrison.js` | the firebase perimeter garrison and off-screen probe resolution |
+| `sim/base/day.js` | blocks, places by location (`locations.json`), radio tasking |
+| `World` return leg | `phase` 'out' then 'return': `complete()` starts `beginReturn()` (walk or extract), `checkReturn()` ends it; a late ambush squad is added with `addEnemySquad` (oob.js). Data: `doctrine.json` `returnLeg` |
+| `World` mines | `updateMines`: armed, spotted, marked/working, blown/cleared. `mineBlast` in combat.js grades wounds. `autoMine` true in tests, false in the game |
 | `sim/campaign.js` | persistent platoon between missions (roster by slot, KIA replaced, evacuees sit out, promotion) |
 | `render/draw.js, camera.js` | canvas drawing, camera, fog of war |
 | `ui/audio.js` | synthesized sound (Web Audio) driven by `world.sfx` events |

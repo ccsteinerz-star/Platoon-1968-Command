@@ -45,6 +45,11 @@ Base art, more scenarios and period packs, port to Godot if warranted. Move to C
 - Next: 1c the event card engine and about 30 cards; 1d paperwork forms (morning report, AAR, letters to families, requisitions, awards and promotions, leave and R&R, Article 15, equipment loss); 1e the Captain's personality and bad orders; 1f the 9-line medevac with autopause; 1g settings and the hotkey sheet.
 - Gaps in 1a to revisit: the Lieutenant's traits do not yet change relations with the Captain (no Captain personality yet); `navigation` on `mapreader` is stored and unused until Stage 2; the epilogue has no medals or letters yet (those come with 1d); stress has no visible effect in the NCO or medic reports yet (needs the aid station menu).
 
+## Playtest-1 design corrections (branch fix-playtest-1, v1.5.0)
+Dylan's playtest changed BETA_DESIGN sections 3, 4.2 and 4.17 to 4.20. Built: A two location kinds with a data model (`locations.json`), B arrival and in-processing, C generated missions and radio taskings, D squad choice and a firebase garrison, E return leg and extraction, F trickling green replacements, G mine and booby-trap spotting and decisions. Still open: a clickable map (later), folding the stand-down into the rear hub, hand-testing the garrison probe and the firebase attack.
+**Assumptions to confirm (nothing here is researched):** the rear and firebase building lists; how long a company stays at a firebase before moving; replacement and recovery day counts; the intel rating scale A to F and 1 to 6 (from memory); grid references are generic; leaders, gunner, medic and RTO are filled instantly in the field; return-ambush chances and lift wait times; the mine spotting multipliers by experience; engineer arrival time. A web check of firebase rotation, in-processing and replacement practice is still to do.
+**Balance warning:** the crude tour-sim bot now loses its LT often and averages around 76 percent strength. Mines are far deadlier on unswept trails (a passive column hits about two on the cache mission). A human who marks and avoids should do much better, but this needs a real playtest.
+
 ## Beta plan (docs/BETA_DESIGN.md): what the code already does, and where it disagrees
 The owner's beta plan is `docs/BETA_DESIGN.md`. This is Claude's comparison of that plan with the v1.2 code. Stage numbers are the plan's.
 

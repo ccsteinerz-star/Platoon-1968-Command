@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.5.0 - 2026-12-09 - Playtest 1 fixes and the base restructure (branch `fix-playtest-1`, not merged to main)
+**Bug fixes (each has a test)**
+- Audio was silent until mid-mission 3: the sound player kept the last event id of the previous mission, so a new mission's sounds were skipped until ids caught up. It now resets for every new world. The Sound button tooltip and the debug line say how many sounds played or were skipped. `tests/audio.mjs`.
+- Mines almost never hurt: blasts are now graded by distance (light, serious, critical, killed) from `doctrine.json` `wounds.blast`, and the worst can leave a permanent injury that invalids the man home (new status `invalided`). `tests/mines.mjs`.
+- Could not get back to the firebase: I could not reproduce a lock. Every mission end now returns to a base screen, and a **Return to base** button is always on the mission screen as an escape. See BUGS.md.
+- Platoon fully remanned after every mission: replacements are now individual men arriving over days (`base.json` `personnel`), green, and the platoon is usually understrength. Wounded come back only after their recovery days. `tests/personnel.mjs`.
+- Missions are generated from the situation (area heat, recent contact, who the CO is hearing from) instead of picked from a list: `data/.../gen.json`, `src/sim/base/gen.js`. `tests/gen.mjs`.
+- Soldier card X now closes it; clicking empty ground deselects the squad. `tests/browser_card.cjs`.
+**Design corrections (BETA_DESIGN sections 3, 4.2 and 4.17 to 4.20)**
+- Two kinds of place: the rear base (battalion HQ, in-processing, clubs, PX, chaplain, finance, R&R) and the firebase (platoon tents, company CP, aid station, mortar pit, bunkers, perimeter, supply point). Data in `locations.json`; buildings and defendable areas are positioned so a clickable map can use them later.
+- New campaign opens with a skippable arrival and in-processing at the rear, ending with assignment. Time passes at the rear until the company is tasked and moves forward. Trips back only for stand-down, R&R, being ordered back or rotation.
+- Missions are delivered at the company CP; extra radio taskings arrive when the company is forward.
+- You pick which squads go out. The rest hold the firebase perimeter and can be probed while you are away; the platoon must leave a minimum garrison (`garrison.minMen`). Off-screen probes are resolved by the garrison rules.
+- **Return leg (E):** reaching the objective starts the trip home: walk back down the trail to the wire, or helicopter extraction (lift missions). An ambush on the way is possible (18 percent walking, 12 percent at a pickup; data in `doctrine.json` `returnLeg`). `tests/return.mjs`.
+- **Mines and booby traps (G):** the point man and experienced men may spot a mine. The squad stops, the game pauses, "Something here". You choose: mark it and go around, probe, blow it, or call engineers. Green men spot fewer.
+- R&R is offered from the company CP.
+**Not done in this version:** a clickable map for the bases; wounded-return timing tuned from real data; the stand-down screen is still the old one and is not folded into the rear base hub.
+
 ## v1.4.0 - 2026-12-09 - Stage 1b: the three-block day and the base hub
 - The base is now a menu of places (TOC, aid station, supply room, perimeter, your hooch, EM club, company office) instead of one screen. Data: `base.json` `places` and `days`.
 - A day has three blocks (morning, afternoon, evening). A mission takes two. Quick looks (read the tasking, ask the medic, the casualty board) are free and use no block.

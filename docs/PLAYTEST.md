@@ -60,6 +60,20 @@ Headless browser screenshot checks are listed per feature below. Anything marked
 - Fight a few missions. Losing men should cost trust; clean results and quiet days raise it a little. Click a man after a bad fight: a symptom line ("His hands shake...") can appear. A stand-down day lowers stress.
 - Get the Lieutenant killed (stand him in the open): the campaign ends with the "Killed in action" screen listing the men you led. If he is only down, the debrief says you were evacuated but came back, or the campaign ends. Not screenshot-checked: the symptom line on a man's card.
 
+## Playtest-1 fixes and the base restructure (new in v1.5, branch fix-playtest-1)
+Test in this order. Build with `node tools/build.mjs`, open `index.html`.
+1. **New campaign start:** you should arrive at the rear base. The arrival scenes are skippable. After assignment you wait at the rear until the company moves forward; then you are at the firebase.
+2. **Squad picker:** when you go out you choose squads. Try sending only one; the rest hold the wire. Try sending too many (the platoon must keep a minimum garrison).
+3. **Sound:** the first mission should have sound from the first shot. Hover the Sound button for the counters.
+4. **Mines:** walk the mined trail mission. A man should stop and say "Something here" and the game should pause with four choices. Choose each once. Walk the trail with the "go" option and see if the blast wounds or kills (graded). A man with a permanent injury leaves the platoon.
+5. **Return leg:** when you reach the objective the message changes to "Mission done. Head back". Walk back to the wire; the end only comes when most of the platoon is back. On air-assault missions a helicopter lifts you out after a wait. Sometimes there is an ambush on the way home.
+6. **Return to base button:** press it at any time; it asks first.
+7. **Manpower:** after a costly mission check that the platoon is short, and that replacements arrive a few at a time over several days, green. Wounded come back only after their recovery days.
+8. **Generated missions:** two campaigns should not get the same sequence of taskings. Tasking text should change if the CO is forward or hearing from battalion.
+9. **R&R and radio tasking:** the CP offers R&R; while forward a radio tasking can come in after a mission.
+10. **Soldier card:** click a man, the X closes it; click empty ground to deselect.
+- Not checked by eye: the arrival scenes beyond the first, the garrison probe text, the return ambush look and sound, the extraction lift, the engineer arrival. Tests cover the logic only. The firebase attack and hot LZ balance are unverified by hand. Return-leg chances (18 percent and 12 percent) and the extraction wait (2 to 3 minutes) are my guesses, not researched.
+
 ## The base day (new in v1.4)
 Start a campaign and you land in a menu of places instead of the old single screen.
 - **Blocks:** Morning, Afternoon, Evening are shown at the top; used ones are struck out. A mission takes two blocks. Try going out in the morning and then using the evening at the EM club.
