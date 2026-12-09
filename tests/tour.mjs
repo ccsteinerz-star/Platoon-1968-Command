@@ -23,7 +23,7 @@ c2.people[slot].dep = c2.d.cal + 2; const n2 = []; c2.advanceCalendar(pack, 3, n
 ok(c2.people[slot].status === 'rotated' && n2.some((x) => x.includes(name) && /tour is up/.test(x)), `${name}'s tour is up and he goes home`);
 const m2 = mission(c2); const repl = m2.w.usUnits.find((u) => u.slot === slot);
 ok(repl && repl.replacement && repl.exp === 'green' && repl.name !== name, `a green replacement takes his slot (${repl && repl.name})`);
-ok(c2.people[slot].status === 'active' && c2.people[slot].dep - c2.d.cal > T.tourDays - 10, 'the new man has a fresh year to serve');
+ok(c2.people[slot].status === 'active' && c2.people[slot].dep - c2.d.cal > (T.arrivalDays ?? T.tourDays) - 10, 'the new man has a fresh year to serve');
 // out-processing: a week before DEROS the man is off the line
 const c3 = Campaign.fresh(35); mission(c3);
 const s3 = Object.keys(c3.people).find((k) => !c3.people[k].lt && c3.people[k].role === 'Rifleman');

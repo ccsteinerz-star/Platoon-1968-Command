@@ -263,6 +263,7 @@
      16
     ],
     "triggerRange": 1,
+    "openAt": 6,
     "duration": [
      70,
      110
@@ -425,5 +426,81 @@
   "brief": "The enemy is attacking the firebase perimeter. Your platoon holds a sector. Fire support, the gunship and medevac are on the net.",
   "startMessage": "Incoming! The perimeter is under attack.",
   "goal": "Hold the perimeter."
+ },
+ "cache_check": {
+  "name": "Patrol into contact",
+  "map": {
+   "size": 420,
+   "cell": 2
+  },
+  "trail": {
+   "width": 3,
+   "wobble": 28
+  },
+  "start": {
+   "distToKillZone": 150
+  },
+  "friendly": {
+   "fill": 0.9,
+   "expMix": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "enemy": {
+   "force": "nva_ambush",
+   "strength": 0.6,
+   "ambush": {
+    "killZoneLen": 60,
+    "offset": [
+     8,
+     16
+    ],
+    "triggerRange": 22,
+    "duration": [
+     40,
+     80
+    ],
+    "withdrawCasualtyFrac": 0.4
+   }
+  },
+  "end": {
+   "afterClearSeconds": 20,
+   "cache": {
+    "offset": [
+     22,
+     42
+    ],
+    "fuzz": 28,
+    "searchR": 55,
+    "spotR": 22,
+    "reachR": 8
+   }
+  },
+  "support": [
+   "mortar_81",
+   "arty_105",
+   "gunship",
+   "airstrike",
+   "medevac",
+   "resupply",
+   "smoke"
+  ],
+  "title": "Check the air-recon cache",
+  "brief": "An air observer spotted what looks like an enemy cache off an old trail. You have only a rough search area on the map: the cache itself will not show until a man is close enough to see it. Engineers say the trail is wired. Find the cache, reach it, and be ready for whoever guards it.",
+  "startMessage": "2nd Platoon is moving out. Air observer marks a search area off the old trail.",
+  "goal": "Find the cache and reach it, or beat what guards it.",
+  "hazards": {
+   "mines": 5,
+   "dmg": [
+    70,
+    170
+   ],
+   "findPoint": 0.3,
+   "findOthers": 0.03
+  },
+  "checkpointLabel": "CACHE",
+  "arriveText": "The patrol reaches the cache: sacks of rice, a few crates, and fresh boot prints. Someone was here not long ago. Report it and bring it back."
  }
 }

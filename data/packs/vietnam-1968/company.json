@@ -33,14 +33,14 @@
   },
   {
    "id": "cache",
-   "mission": "mine_trail",
+   "mission": "cache_check",
    "pref": 0.4,
    "weight": 1.0,
    "light": true,
    "title": "Check the air-recon cache",
-   "order": "{callsign}, this is {co}. An air observer saw what looks like a rice cache off an old trail, marked on your map. Go and check it. The trail is old and the engineers say it may be wired. Use a point man. Over.",
-   "brief": "An air observer spotted what looks like an enemy cache beside an old trail that has been used for months. Engineers say it is wired with mines and booby traps, and the far end may be covered. Reach the cache and search it.",
-   "goal": "Reach the cache without losing men to mines, or beat what covers it.",
+   "order": "{callsign}, this is {co}. An air observer saw what looks like a rice cache off an old trail. I can only give you a rough area: it will not be marked until you are on top of it. The trail may be wired. Use a point man. Over.",
+   "brief": "An air observer spotted what looks like an enemy cache beside an old trail. You have a search area, not a point. Find it, reach it and search it. Engineers say the trail is wired and someone may be guarding it.",
+   "goal": "Find the cache and reach it, or beat what guards it.",
    "checkpointLabel": "CACHE",
    "arriveText": "The patrol reaches the cache: sacks of rice, a few crates, and fresh boot prints. Someone was here not long ago. Report it and bring it back."
   },

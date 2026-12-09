@@ -147,6 +147,19 @@ export class World {
         this.mines.push({ x: p.x - Math.sin(p.heading) * off, y: p.y + Math.cos(p.heading) * off, state: 'armed' });
       }
     }
+    // a cache off the trail: the platoon is given only a rough search area and must find it (new rng draws only for missions that have one)
+    const CA = M.end.cache; this.cache = null;
+    if (CA) {
+      const endP = map.trailAt(map.trailLen - 12); let spot = null;
+      for (let tries = 0; tries < 40 && !spot; tries++) {
+        const side = rng.chance(0.5) ? 1 : -1, off = rng.range(CA.offset[0], CA.offset[1]);
+        const x = endP.x - Math.sin(endP.heading) * side * off, y = endP.y + Math.cos(endP.heading) * side * off;
+        if (x > 12 && y > 12 && x < map.size - 12 && y < map.size - 12 && !map.grid.blockedAt(x, y)) spot = { x, y };
+      }
+      if (!spot) spot = { x: endP.x, y: endP.y };
+      this.cache = { x: spot.x, y: spot.y, found: false };
+      this.checkpoint = { x: spot.x + rng.range(-1, 1) * CA.fuzz, y: spot.y + rng.range(-1, 1) * CA.fuzz, r: CA.searchR, approx: true };
+    }
   }
 
   // The enemy marches down the trail in file toward the platoon: a point man well ahead of the main body, then
@@ -325,7 +338,8 @@ export class World {
           for (const k of e.known.values()) if (k.unit && k.unit.side === 'us' && k.vis && this.time - k.seenT < 2) { trig = 'spotted'; break; }
           if (trig) break;
         }
-      } else for (const e of en) {
+      } else if (cfg.openAt !== undefined && this.time >= cfg.openAt) trig = 'opened fire'; // the enemy opens up on its own timetable (hot LZ)
+      else for (const e of en) {
         if (!isActive(e)) continue;
         if (e.supp > 8 || e.hitT > -50) { trig = 'fired on'; break; }
         for (const f of this.usUnits) {
@@ -393,8 +407,12 @@ export class World {
     if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.finish('missed', 'The column has marched out of the area without contact. The ambush caught nothing.');
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
+    if (this.cache) { // find the cache first (a man close enough to see it), then reach it
+      const ca = this.cache, CA = this.mission.end.cache;
+      if (!ca.found && us.some((u) => isActive(u) && Math.hypot(u.x - ca.x, u.y - ca.y) < CA.spotR)) { ca.found = true; this.checkpoint = { x: ca.x, y: ca.y, r: CA.reachR }; this.say('Someone has found it: sacks and crates under a tarp, off the trail. The cache is marked on the map.', 'alert'); }
+    }
     const cp = this.checkpoint;
-    if (cp && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.finish('no_contact', this.mission.arriveText || 'The patrol reached its checkpoint without contact.');
+    if (cp && !(cp.approx) && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.finish('no_contact', this.mission.arriveText || 'The patrol reached its checkpoint without contact.');
   }
 
   finish(outcome, text) {

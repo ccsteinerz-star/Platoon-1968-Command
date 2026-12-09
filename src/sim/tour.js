@@ -9,7 +9,7 @@ const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 
 export function assignDeros(pack, seed, slot, person, cal, kind) {
   const T = pack.tour;
   if (kind === 'lt') person.dep = T.tourDays;
-  else if (kind === 'arrival') person.dep = cal + T.tourDays;
+  else if (kind === 'arrival') person.dep = cal + (T.arrivalDays ?? T.tourDays);
   else { const r = makeRng(((seed * 13 + hash(slot)) >>> 0) || 1); person.dep = cal + r.int(T.initialRemaining[0], T.initialRemaining[1]); }
 }
 export const daysLeft = (person, cal) => (person.dep === undefined ? null : person.dep - cal);

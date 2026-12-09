@@ -136,8 +136,8 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
   if (w.checkpoint) {
     const c = w.checkpoint, x = cam.sx(c.x), y = cam.sy(c.y), r = c.r * zoom;
     ctx.strokeStyle = '#f0d36a'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#f0d36a'; ctx.font = '700 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText(w.mission.checkpointLabel || 'CHECKPOINT', x, y - r - 5);
-    ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 7, y + 6); ctx.lineTo(x - 7, y + 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f0d36a'; ctx.font = '700 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText((w.mission.checkpointLabel || 'CHECKPOINT') + (c.approx ? ' (search area)' : ''), x, y - r - 5);
+    if (!c.approx) { ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 7, y + 6); ctx.lineTo(x - 7, y + 6); ctx.closePath(); ctx.fill(); }
   }
   // craters
   ctx.fillStyle = 'rgba(20,12,6,.55)';

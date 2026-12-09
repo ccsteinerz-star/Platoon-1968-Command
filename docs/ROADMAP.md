@@ -38,3 +38,25 @@ Base art, more scenarios and period packs, port to Godot if warranted. Move to C
 4. Item-level supply and requisition
 5. Soldier personalities (done v1.1; to do later: personality-driven rear events, barracks fights, traits that grow from combat)
 6. Helicopter resupply and helipads (then attached platoons)
+
+## Beta plan (docs/BETA_DESIGN.md): what the code already does, and where it disagrees
+The owner's beta plan is `docs/BETA_DESIGN.md`. This is Claude's comparison of that plan with the v1.2 code. Stage numbers are the plan's.
+
+**Already in the code (extend, do not rebuild)**
+- Stage 1: a firebase screen with the Captain's tasking (`company.json`, `sim/company.js`), a stand-down with leave and a daily event (`rear.js`), supply and requisition screens (`supply.js`), personalities with traits, hometowns and nicknames (`personality.js`), a medevac and a resupply ship (`support.js`), morale per man, a tour clock with DEROS and a staff job offer (`tour.js`), campaign autosave, the F8 debug copy. These become the seeds of the Office, TOC, Supply, EM club and Hooch menus.
+- Stage 2: fog of war, auto-cover, bounding and suppressive fire in `ai.js`, `On signal` fire discipline, the point man. Squad leaders and men are not yet fallible (no getting lost, no MIA).
+- Stage 3: loadout and a locked-supply idea exist only as a firebase-screen purchase, not as a multi-day operation.
+
+**Where the plan and the code disagree (the owner should know)**
+1. **The Lieutenant does not die in the campaign.** `campaign.apply` sets the LT back to `active` after every mission (`m.isLt` carries on). A mission ends with `lt_down`, but the campaign goes on. The plan says the campaign ends if the LT dies, with an epilogue. Stage 1 must change this (and add an epilogue stub).
+2. **No character creation.** The LT is a roster slot with a generated name. The plan requires creating him from scratch every time.
+3. **Calendar versus the plan's day.** Today one campaign step is one mission and the calendar jumps `daysPerMission` days. The plan wants a day of three time blocks. Stage 1 replaces the step.
+4. **No event cards, paperwork, trust or battalion-standing meters.** There is a single `standing` number (the first sergeant's detail raises it) and morale per man. Nothing else of section 4.3 to 4.5 exists.
+5. **Missions are 420 m maps**, one fixed timeout of 1200 s. The plan's 1 to 2 km maps are Stage 2 work (rendering and sim performance not yet measured).
+6. **The hot LZ and cache tasks:** fixed in Stage 0 (see CHANGELOG v1.2.1).
+
+**Assumptions Claude is making (owner to confirm)**
+- The beta calendar runs 2 days per mission (`daysPerMission` 2 in the `beta` profile of `tour.json`) so that 60 days is roughly 25 to 30 missions plus stand-downs. Replacements arrive with a full 365-day tour (`arrivalDays`), the LT and the campaign end on day 60.
+- The staff-job offer is moved to day 40 in the beta profile; its text no longer says "six months".
+- Stage 0's 60-day simulation uses a crude scripted platoon leader, so its casualty numbers are a floor, not a forecast for a skilled or careless player.
+- Per the plan's section 0.7, every historical detail (forms, medals, weather, events) will be researched before it is written. Until then forms and medals use generic names.

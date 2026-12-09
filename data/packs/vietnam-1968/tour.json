@@ -1,5 +1,5 @@
 {
- "_note": "Tour clock. One campaign step is a field day, but calendar time runs faster: a mission stands for several days of routine around it. Every man has a DEROS (the day he rotates home). New arrivals serve `tourDays`; the men who start with the platoon are part way through theirs. Battalion can hold men on station longer than promised.",
+ "_note": "Tour clock. One campaign step is a field day, but calendar time runs faster: a mission stands for several days of routine around it. Every man has a DEROS (the day he rotates home). New arrivals serve `tourDays`; the men who start with the platoon are part way through theirs. Battalion can hold men on station longer than promised. `profile` picks a set from `profiles` (beta is the 60-day campaign, full the 365-day tour); its values are merged over the top-level ones when the pack loads. `arrivalDays` is how long a replacement serves.",
  "tourDays": 365,
  "daysPerMission": 5,
  "daysPerRestDay": 1,
@@ -21,5 +21,33 @@
  "ltStaff": {
   "day": 180,
   "text": "Battalion has a staff job open: you have commanded the platoon for six months, and officers are normally moved to the rear after that. You can take it (your tour in the field ends here) or stay with your men until your DEROS."
- }
+ },
+ "profile": "beta",
+ "profiles": {
+  "beta": {
+   "tourDays": 60,
+   "daysPerMission": 2,
+   "initialRemaining": [
+    20,
+    330
+   ],
+   "ltStaff": {
+    "day": 40,
+    "text": "Battalion has a staff job open. You have commanded the platoon for several weeks, and the colonel likes to move lieutenants to the rear. You can take it (your tour in the field ends here) or stay with your men until your DEROS."
+   }
+  },
+  "full": {
+   "tourDays": 365,
+   "daysPerMission": 5,
+   "initialRemaining": [
+    40,
+    330
+   ],
+   "ltStaff": {
+    "day": 180,
+    "text": "Battalion has a staff job open: you have commanded the platoon for six months, and officers are normally moved to the rear after that. You can take it (your tour in the field ends here) or stay with your men until your DEROS."
+   }
+  }
+ },
+ "arrivalDays": 365
 }
