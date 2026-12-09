@@ -83,3 +83,15 @@ Order of work follows VISION_V2 section 8: bug fixes (done), purpose audit (`doc
 - Next in the rear: sleeping and quarters, supply tasks while waiting for assignment, awards, leave and Article 15 forms, AAR and casualty report forms, arrival scenes that show their effect numbers, folding the old stand-down screen into the hub.
 - After the rear: stress as visible states (calm, shaken, rattled, panicked, shut down); "Man down!" caption; fog of war that follows what men see; bare firebase with a mortar attack within about 2 days then night attacks; mission variety (cordon and search, LZ security, medevac, base defense).
 - **Assumptions to confirm:** the cast's names, ranks and favors are invented; standing thresholds for favors (35 to 65) and the audit chance (12 percent plus 5 percent per lie) are guesses; letter effects are guesses; whether the S-1 would really check a morning report against the aid station book is unverified.
+
+## Addendum: formations, movement techniques and autonomous tactics (2026-12-09)
+Done: squad formations (file, staggered column, wedge, line, vee) with spacing set by ground, foliage, mines and expected contact; techniques (traveling, traveling overwatch, bounding overwatch) chosen by contact risk, with a manual override; platoon column, wedge and vee moves (lead squad, HQ behind it, MGs up, others flanking); security sectors and all-around halts; human factors (green or shaken men bunch and drift, NCOs correct them in the log); formation icon on the unit card and drawn on the map; spread-out squads hear orders later. Squad leaders take initiative after contact; VC rear guard, support-triggered break, flank, sniper shoot-and-move; mines on bends. Sources: `docs/references/` (see its README).
+**Unverified, flagged:**
+- Spacing numbers (file 5 m, staggered 7 m, wedge 8 m, line 7 m, vee 8 m) and the terrain, mine and night multipliers are tuned for the sim. Sources gave "about 10 m in a wedge" and "at least 10 m for platoon formations" in the current manual FM 3-21.8 only as typical values; I found no Vietnam-era figure. A 5 m staggered interval is not confirmed.
+- Whether the vee is used by a squad in Vietnam-era doctrine, I could not confirm. It is in the game for platoon use and available to squads.
+- The FM 7-8 text itself was not available to me; I used FM 3-21.8 summaries (which supersede it) and the 1963 FM 23-12. The 1968-era FM 7-8 may differ.
+- Staggered column as the default on roads and trails is Dylan's instruction; the sources I found list column, wedge, file and line.
+- Reaction times, hesitation chances, cooldowns, break thresholds and the VC flank, rear guard and sniper numbers are invented.
+- Night spacing needs a night flag on missions, which no mission has yet (the hook is in place).
+- The sector of fire is shown and held but does not yet change detection (perception is all-round).
+- Not done: VC baiting, fighting from villages among civilians, mines in front of ambush positions, re-ambush, stand-to, FM 21-50 layouts.

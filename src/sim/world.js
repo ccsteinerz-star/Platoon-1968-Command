@@ -3,6 +3,8 @@ import { makeRng } from '../core/rng.js';
 import { generateMap } from './mapgen.js';
 import { buildFriendly, buildEnemy, addEnemySquad } from './oob.js';
 import { isActive } from './units.js';
+import { platoonOffsets } from './formation.js';
+import { supportBreak, markRearGuard, nudgeToBend } from './tactics.js';
 import { driveElement, driveEnemy, driveColumn, updateUnit, leaderOf, tailOf } from './ai.js';
 import { kill as killUnit, damage, explode, mineBlast } from './combat.js';
 import { separate } from './movement.js';
@@ -28,7 +30,7 @@ export class World {
     this.map = generateMap({ terrain: pack.terrain, mission: this.mission, rng: this.rng });
     buildFriendly(this, this.mission);
     buildEnemy(this, this.mission);
-    for (const e of this.elements) { e.queue = []; e.lastPendT = -1; e.settings = { pace: 'normal', route: 'quick', formation: 'file', point: false }; e.fireMode = 'free'; }
+    for (const e of this.elements) { e.queue = []; e.lastPendT = -1; e.settings = { pace: 'normal', route: 'quick', formation: 'auto', technique: 'auto', point: false }; e.fireMode = 'free'; }
     this.usUnits = this.units.filter((u) => u.side === 'us');
     this.enemyUnits = this.units.filter((u) => u.side === 'enemy');
     this.elementsAll = [...this.elements, ...this.enemyEls];
@@ -91,7 +93,7 @@ export class World {
       col.forEach((e, i) => {
         e.formation = 'file';
         if (M.start.type === 'ambush') { e.order = { type: 'halt', t: 0 }; return; } // the platoon is already at the ambush site, halted
-        e.order = i === 0 ? { type: 'move', x: endP.x, y: endP.y, pace: 'normal', route: 'trail', formation: 'file', t: 0, ignoreContact: false } : { type: 'follow', targetEl: col[i - 1].id, gap: 5, pace: 'normal', t: 0, ignoreContact: false };
+        e.order = i === 0 ? { type: 'move', x: endP.x, y: endP.y, pace: 'normal', route: 'trail', formation: 'auto', t: 0, ignoreContact: false } : { type: 'follow', targetEl: col[i - 1].id, gap: 5, pace: 'normal', t: 0, ignoreContact: false };
       });
     }
     // enemy placement: along a kill zone (ambush, sniper), around a bunker complex, or in a ring around the LZ
@@ -148,8 +150,8 @@ export class World {
     const H = M.hazards;
     if (H && H.mines) {
       for (let k = 0, n = H.mines; k < n; k++) {
-        const s = rng.range(headS + 40, map.trailLen - 25), p = map.trailAt(s), off = rng.range(-1.2, 1.2);
-        if (s > this.kz.s0 - 8 && s < this.kz.s1 + 8) continue;
+        const s0 = rng.range(headS + 40, map.trailLen - 25), s = nudgeToBend(this, map, s0), p = map.trailAt(s), off = rng.range(-1.2, 1.2);
+        if (s0 > this.kz.s0 - 8 && s0 < this.kz.s1 + 8) continue;
         this.mines.push({ x: p.x - Math.sin(p.heading) * off, y: p.y + Math.cos(p.heading) * off, state: 'armed' });
       }
     }
@@ -207,12 +209,35 @@ export class World {
       delay = d <= C.voiceRange ? C.voiceDelay : rto && !this.radioDead && Math.hypot(rto.x - this.lt.x, rto.y - this.lt.y) < 25 ? C.radioDelay : C.noRtoDelay;
     }
     delay *= this.rng.range(0.85, 1.25);
+    const TW = this.pack.doctrine.formations && this.pack.doctrine.formations.tooWide;
+    if (TW && el.spNow > TW.above) delay *= 1 + TW.orderLagPerMetre * (el.spNow - TW.above); // widely spread men are harder to control
     const when = Math.max(this.time + delay, el.lastPendT + 0.05); // orders to one squad arrive in the order given
     el.lastPendT = when;
-    if (spec.pace || spec.route || spec.formation || spec.point !== undefined) el.settings = { pace: spec.pace || el.settings.pace, route: spec.route || el.settings.route, formation: spec.formation || el.settings.formation, point: spec.point !== undefined ? spec.point : el.settings.point };
+    if (spec.pace || spec.route || spec.formation || spec.technique || spec.point !== undefined) el.settings = { pace: spec.pace || el.settings.pace, route: spec.route || el.settings.route, formation: spec.formation || el.settings.formation, technique: spec.technique || el.settings.technique, point: spec.point !== undefined ? spec.point : el.settings.point };
     this.pendingOrders.push({ t: when, el, spec: { ...spec }, queued });
     el.pending = (el.pending || 0) + 1;
     return delay;
+  }
+
+  // Move the whole platoon in a formation (doctrine.json formations.platoon): the lead squad walks to the point, every other element holds its place
+  // relative to the lead squad's leader. HQ (LT, sergeant, radio, medic) sits behind the lead squad, the machine guns where they can support it.
+  // Each element's order still goes through command delay.
+  orderPlatoon(spec) {
+    if (this.result) return false;
+    const off = platoonOffsets(this, spec.kind || 'column'); if (!off) return false;
+    const live = this.elements.filter((e) => e.units.some(isActive));
+    const squads = live.filter((e) => e.kind === 'squad'), lead = squads.find((e) => e.id === spec.lead) || squads[0];
+    if (!lead) return false;
+    this.platoonForm = spec.kind || 'column'; this.platoonFormT = this.time;
+    const base = { type: 'move', pace: spec.pace || 'normal', route: spec.route || 'quick', formation: spec.formation || 'auto', technique: spec.technique, point: !!spec.point };
+    let maxDelay = 0;
+    for (const e of live) {
+      let o; const rest = squads.filter((q) => q !== lead);
+      if (e === lead) o = { ...base, x: spec.x, y: spec.y };
+      else { const key = e.kind === 'hq' ? 'hq' : e.kind === 'weapons' ? 'wpn' : rest.indexOf(e) === 0 ? 'sq2' : 'sq3'; o = { ...base, guide: lead.id, off: off[key] || [30, 0], x: spec.x, y: spec.y }; }
+      const d = this.order(e.id, o); if (d !== false) maxDelay = Math.max(maxDelay, d);
+    }
+    return maxDelay;
   }
 
   applyOrder(el, spec, queued = false) {
@@ -416,8 +441,10 @@ export class World {
       const frac = out / total;
       let pressed = false;
       if (frac > 0.2) for (const e of en) { if (!isActive(e)) continue; for (const f of this.usUnits) if (isActive(f) && Math.hypot(f.x - e.x, f.y - e.y) < 15) { pressed = true; break; } if (pressed) break; }
-      if (frac >= cfg.withdrawCasualtyFrac || this.time - A.t0 > A.dur || pressed) {
-        A.mode = 'withdraw';
+      const guns = supportBreak(this, A); // artillery or air on the way: they do not stay to be hit by it
+      if (frac >= cfg.withdrawCasualtyFrac || this.time - A.t0 > A.dur || pressed || guns) {
+        A.mode = 'withdraw'; markRearGuard(this, en);
+        if (guns) this.say('The enemy is breaking off. They do not want to be here when the support lands.', 'info');
         this.say('The enemy fire is slackening. They may be pulling out.', 'info');
       }
     }
@@ -498,7 +525,7 @@ export class World {
       e.formation = 'file';
       const lead = leaderOf(this, e);
       if (kind === 'extract') e.order = { type: 'move', x: spot.x + (i - 1.5) * 6, y: spot.y + (i % 2 ? 5 : -5), pace: 'normal', route: 'quick', formation: 'wedge', t: 0, ignoreContact: false };
-      else e.order = { type: 'move', x: spot.x, y: spot.y + (i - (col.length - 1) / 2) * 5, pace: 'normal', route: 'trail', formation: 'file', t: 0, ignoreContact: false };
+      else e.order = { type: 'move', x: spot.x, y: spot.y + (i - (col.length - 1) / 2) * 5, pace: 'normal', route: 'trail', formation: 'auto', t: 0, ignoreContact: false };
     });
   }
 
@@ -530,7 +557,7 @@ export class World {
     // a fight on the way home: when it is over, the walk resumes (the orders are still standing)
     if (this.ambush.mode !== 'hidden') {
       const enAct = this.enemyUnits.filter(isActive).length;
-      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('The shooting stops. Quiet again.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) { this.ambush.mode = 'hidden'; this.ret.ambushFought = true; this.say(R.resumeMsg, 'info'); for (const e of this.elements) if (e.units.some(isActive) && !e.order) e.order = { type: 'move', x: ret.spot.x, y: ret.spot.y, pace: 'normal', route: ret.kind === 'walk' ? 'trail' : 'quick', formation: 'file', t: 0, ignoreContact: false }; } }
+      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('The shooting stops. Quiet again.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) { this.ambush.mode = 'hidden'; this.ret.ambushFought = true; this.say(R.resumeMsg, 'info'); for (const e of this.elements) if (e.units.some(isActive) && !e.order) e.order = { type: 'move', x: ret.spot.x, y: ret.spot.y, pace: 'normal', route: ret.kind === 'walk' ? 'trail' : 'quick', formation: 'auto', t: 0, ignoreContact: false }; } }
       else this.clearT = null;
       return;
     }

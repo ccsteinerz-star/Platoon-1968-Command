@@ -180,9 +180,19 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
         }
       }
     }
+    if (el.fmtShown && zoom > 1.2) { // the formation, drawn: links between neighbours, and each man's sector of fire
+      const act = el.units.filter(isActive);
+      ctx.strokeStyle = col; ctx.globalAlpha = selected ? 0.5 : 0.22; ctx.lineWidth = 1; ctx.beginPath();
+      act.forEach((u, i) => { const p = act[Math.max(0, el.fmtShown === 'file' || el.fmtShown === 'stagger' ? i - 1 : 0)]; ctx.moveTo(cam.sx(p.x), cam.sy(p.y)); ctx.lineTo(cam.sx(u.x), cam.sy(u.y)); }); ctx.stroke();
+      if (selected || zoom > 4) for (const u of act) {
+        if (!u.sector) continue; const R = (u.sector.kind === 'overwatch' ? 16 : 8) * zoom, x = cam.sx(u.x), y = cam.sy(u.y);
+        ctx.fillStyle = col; ctx.globalAlpha = selected ? 0.16 : 0.08; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, u.sector.dir - 0.45, u.sector.dir + 0.45); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     if (zoom > 2.2) {
       const L = el.units.find(isActive);
-      if (L) { ctx.fillStyle = col; ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText(el.name.replace(' Squad', '').replace('Platoon ', ''), cam.sx(L.x), cam.sy(L.y) - r - 6); }
+      if (L) { ctx.fillStyle = col; ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText((el.fmtShown && w.pack.doctrine.formations ? w.pack.doctrine.formations.types[el.fmtShown].icon + ' ' : '') + el.name.replace(' Squad', '').replace('Platoon ', ''), cam.sx(L.x), cam.sy(L.y) - r - 6); }
     }
   }
 

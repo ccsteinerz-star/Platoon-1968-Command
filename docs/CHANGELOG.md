@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.7.0 - 2026-12-09 - Formations, techniques, autonomous tactics (branch `fix-playtest-1`)
+- New `src/sim/formation.js`, `src/sim/tactics.js`; data in `doctrine.json` `formations` and `tactics`.
+- Formations: file, staggered column, wedge, line, vee; Auto picks from ground and threat, or click one to override. Techniques: traveling, overwatch, bounding. Buttons added to the bottom bar; "Platoon column/wedge/vee" moves the whole platoon. Formation icon on the unit card and map.
+- Spacing responds to terrain, mines and contact; a mine hurts about twice as many men in a bunched column as in a staggered one (`tests/formation.mjs`).
+- Squad leaders act on their own after contact (toggle: Leader initiative). VC rear guard, support makes them break, flank, snipers move. Mines go on bends (`tests/tactics.mjs`).
+- Balance check, patrol_contact assault bot: KIA 4.0, LT down 0 in 12 (was 4.8 and 2 in 12). Not tuned further.
+- `docs/references/` holds the manuals Dylan supplied, with a README.
+**Dylan should test:** play a patrol with Formation Auto, watch it change between file in thick jungle and wedge in the open; try Bounding; click Platoon wedge and a map point; leave a squad alone in a fight and read the radio log.
 ## v1.6.0 - 2026-12-09 - Harness, dev menu, and the rear base cast (branch `fix-playtest-1`)
 - **Autonomous play-test harness** (`src/sim/harness.js`, `tools/playtest.mjs`, `tests/harness.mjs`): simulated players (careful, reckless, neglect) play whole campaigns and the harness checks invariants (NaN, men lost, stuck days, open cards). Run `node tools/playtest.mjs 12 60`.
 - **Dev menu**: F9 or `index.html?dev=1`. Autoplay report, skip a day, check invariants (`tests/browser_dev.cjs`).

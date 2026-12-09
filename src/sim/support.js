@@ -294,6 +294,7 @@ export class SupportNet {
     const delay = ack + (a.def.response && isReq ? rr(w, a.def.response) : cmd.id === 'cease' || cmd.id === 'off' || cmd.id === 'cancel' ? 0 : a.def.response ? rr(w, [2, 4]) : 3);
     w.queue.push({ t: w.time + ack, fn: () => w.say(`${a.def.callsign}: Roger, wait.`, 'support') });
     w.queue.push({ t: w.time + delay, fn: () => K.start(w, a, cmd, pt) });
+    if (isReq && (cmd.id.startsWith('fire_') || cmd.id === 'on' || cmd.id === 'shift')) w.supportCallT = w.time + delay; // the enemy hears the guns and the rotors coming
     return { ok: true, delay };
   }
   update(dt) {

@@ -79,3 +79,6 @@
 | `src/sim/base/cast.js` | Rear cast (`cast.json`), place choices for people, paperwork forms (`paperwork.json`), lie audit |
 | `src/sim/harness.js`, `tools/playtest.mjs` | Autonomous simulated players and invariant checks |
 | `src/ui/dev.js` | Dev menu (F9 or `?dev=1`) |
+| `src/sim/formation.js` | Formations, spacing, techniques, sectors, human factors, platoon offsets |
+| `src/sim/tactics.js` | NCO initiative, VC rear guard/flank/sniper moves, mine placement on bends |
+| `docs/references/` | Manuals the tactics come from |

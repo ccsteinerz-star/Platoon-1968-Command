@@ -30,7 +30,7 @@ export class UI {
   constructor(root, cam, getWorld, actions) {
     this.root = root; this.cam = cam; this.getWorld = getWorld; this.actions = actions;
     this.sel = null; this.targeting = null; this.hover = null; this.follow = true;
-    this.pace = 'normal'; this.fmt = 'file'; this.route = 'quick'; this.queueMode = false; this.inspect = null; this.mineOpen = false; this.radioOpen = false; this.supportCmd = null; this.radioSig = ''; this.speed = 0; this.logN = 0; this.shown = 0; this.rosterOpen = false;
+    this.pace = 'normal'; this.fmt = 'auto'; this.tech = 'auto'; this.route = 'quick'; this.queueMode = false; this.inspect = null; this.mineOpen = false; this.radioOpen = false; this.supportCmd = null; this.radioSig = ''; this.speed = 0; this.logN = 0; this.shown = 0; this.rosterOpen = false;
     this.build();
   }
   get w() { return this.getWorld(); }
@@ -59,12 +59,15 @@ export class UI {
     this.cmdBtns = CMDS.map((c) => { const b = el('button', 'btn cmd', `${c.label}<small>${c.key.toUpperCase()}</small>`); b.onclick = () => this.command(c); this.cmdRow.appendChild(b); return b; });
     this.optRow = el('div', 'row opts');
     this.paceBtns = ['cautious', 'normal', 'fast'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('pace', p); }; return b; });
-    this.fmtBtns = ['file', 'wedge', 'line'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('formation', p); }; return b; });
+    this.fmtBtns = ['auto', 'file', 'stagger', 'wedge', 'line', 'vee'].map((p) => { const b = el('button', 'btn sm', p); b.dataset.k = p; b.onclick = () => { this.setOpt('formation', p); }; return b; });
+    this.techBtns = ['auto', 'traveling', 'overwatch', 'bounding'].map((p) => { const b = el('button', 'btn sm', p); b.dataset.k = p; b.onclick = () => { this.setOpt('technique', p); }; return b; });
+    this.platBtns = ['column', 'wedge', 'vee'].map((p) => { const b = el('button', 'btn sm', 'Platoon ' + p); b.title = 'Move the whole platoon in a ' + p + ': lead squad, HQ behind it, machine guns up, others on the flanks or behind'; b.onclick = () => { this.targeting = 'pmove:' + p; this.updateHint(); }; return b; });
     this.routeBtns = ['quick', 'trail', 'direct'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('route', p); }; return b; });
     this.btnQueue = el('button', 'btn sm', 'Queue: off'); this.btnQueue.title = 'Add orders to a squad plan (or hold Shift)'; this.btnQueue.onclick = () => { this.queueMode = !this.queueMode; this.refreshOpts(); this.updateHint(); };
     this.fireBtns = [['free', 'Weapons free'], ['return', 'Return fire'], ['hold', 'Hold fire'], ['signal', 'On signal']].map(([m, t]) => { const b = el('button', 'btn sm', t); b.dataset.m = m; b.onclick = () => { if (!this.sel) return; const d = this.w.order(this.sel.id, { type: 'firemode', mode: m }); if (d !== false) this.w.say(`Order to ${this.sel.name}: ${t}. (reaches them in ~${d.toFixed(0)}s)`, 'order'); this.sel.fireModeUI = m; this.refreshOpts(); }; return b; });
+    this.btnInit = el('button', 'btn sm', 'Leader initiative: on'); this.btnInit.title = 'The squad leader acts on his own after contact: assault, flank, break contact, answer snipers. Turn off to keep full control.'; this.btnInit.onclick = () => { if (!this.sel) return; const off = (this.sel.settings && this.sel.settings.initiative) === 'off'; this.sel.settings = { ...this.sel.settings, initiative: off ? 'on' : 'off' }; this.refreshOpts(); };
     this.btnPoint = el('button', 'btn sm', 'Point man: off'); this.btnPoint.onclick = () => { if (!this.sel) return; this.point = !this.point; this.sel.settings = { ...this.sel.settings, point: this.point }; this.refreshOpts(); };
-    this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint);
+    this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Technique'), ...this.techBtns, ...this.platBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint, this.btnInit);
     this.oob = el('div', 'oob');
     bottom.append(this.hint, this.cmdRow, this.optRow, this.oob);
     this.roster = el('div', 'roster hidden'); this.card = el('div', 'card2 hidden'); this.radio = el('div', 'radio hidden');
@@ -99,7 +102,7 @@ export class UI {
     this.btnFollow.classList.toggle('on', this.follow);
   }
   setOpt(k, v) {
-    if (k === 'pace') this.pace = v; else if (k === 'route') this.route = v; else this.fmt = v;
+    if (k === 'pace') this.pace = v; else if (k === 'route') this.route = v; else if (k === 'technique') this.tech = v; else this.fmt = v;
     if (this.sel) this.sel.settings = { ...(this.sel.settings || {}), [k]: v };
     this.refreshOpts();
   }
@@ -108,15 +111,19 @@ export class UI {
     this.paceBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.pace));
     this.fmtBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.fmt));
     this.routeBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.route));
+    this.techBtns.forEach((b) => b.classList.toggle('on', b.textContent === this.tech));
+    const F = this.w && this.w.pack.doctrine.formations;
+    if (F) { this.fmtBtns.forEach((b) => { b.title = b.dataset.k === 'auto' ? 'The squad picks a formation from the ground and the threat. Click another to override.' : F.types[b.dataset.k].text; }); this.techBtns.forEach((b) => { b.title = b.dataset.k === 'auto' ? 'The squad picks a movement technique from how likely contact is. Click another to override.' : F.technique.names[b.dataset.k]; }); }
     const fm = this.sel ? this.sel.fireModeUI || this.sel.fireMode || 'free' : 'free';
     this.fireBtns.forEach((b) => b.classList.toggle('on', b.dataset.m === fm));
+    { const off = this.sel && this.sel.settings && this.sel.settings.initiative === 'off'; this.btnInit.textContent = 'Leader initiative: ' + (off ? 'off' : 'on'); this.btnInit.classList.toggle('on', !off); }
     this.btnPoint.textContent = 'Point man: ' + (this.point ? 'on' : 'off'); this.btnPoint.classList.toggle('on', !!this.point);
   }
 
   select(el_) {
     this.sel = el_; this.targeting = null;
     const st = el_ && el_.settings; // each squad remembers how it was last told to move
-    if (st) { this.pace = st.pace; this.route = st.route; this.fmt = st.formation; this.point = !!st.point; }
+    if (st) { this.pace = st.pace; this.route = st.route; this.fmt = st.formation || 'auto'; this.tech = st.technique || 'auto'; this.point = !!st.point; }
     this.refreshOpts(); this.updateHint(); this.renderRoster();
   }
 
@@ -136,9 +143,10 @@ export class UI {
   place(wx, wy, shift) {
     const w = this.w, t = this.targeting;
     if (t === 'support') { this.callSupport({ x: wx, y: wy }); return; }
+    if (typeof t === 'string' && t.startsWith('pmove:')) { const d = w.orderPlatoon({ x: wx, y: wy, kind: t.slice(6), pace: this.pace, route: this.route, formation: this.fmt, technique: this.tech, point: !!this.point }); this.targeting = null; w.say(`Order to the platoon: move in a ${t.slice(6)}. (reaches the squads in ~${(d || 0).toFixed(0)}s)`, 'order'); this.updateHint(); return; }
     if (!t || !this.sel) return;
     const queued = !!(shift || this.queueMode) && t !== 'halt' && t !== 'hold';
-    const d = w.order(this.sel.id, { type: t, x: wx, y: wy, pace: this.pace, formation: this.fmt, route: this.route, point: !!this.point }, queued);
+    const d = w.order(this.sel.id, { type: t, x: wx, y: wy, pace: this.pace, formation: this.fmt, technique: this.tech, route: this.route, point: !!this.point }, queued);
     this.sent(CMDS.find((c) => c.id === t).label, d, queued);
   }
   lzCheck(x, y, r) { const k = (x | 0) + ',' + (y | 0); if (this._lzk !== k) { this._lzk = k; this._lzr = lzScore(this.w, x, y, r); } return this._lzr; }
@@ -180,7 +188,8 @@ export class UI {
   }
   updateHint() {
     if (this.targeting === 'support') return;
-    if (this.targeting) this.hint.innerHTML = `<b>${CMDS.find((c) => c.id === this.targeting).label}</b> ${this.sel ? this.sel.name : ''}: tap the map to place it. ${this.queueMode ? '<b>Queue on:</b> keep tapping to add steps, <u>Esc</u> to finish.' : '<u>Shift</u>-tap queues it, <u>Esc</u> cancels.'}`;
+    if (typeof this.targeting === 'string' && this.targeting.startsWith('pmove:')) this.hint.innerHTML = `<b>Platoon ${this.targeting.slice(6)}</b>: tap the map where the lead squad should go. <u>Esc</u> cancels.`;
+    else if (this.targeting) this.hint.innerHTML = `<b>${CMDS.find((c) => c.id === this.targeting).label}</b> ${this.sel ? this.sel.name : ''}: tap the map to place it. ${this.queueMode ? '<b>Queue on:</b> keep tapping to add steps, <u>Esc</u> to finish.' : '<u>Shift</u>-tap queues it, <u>Esc</u> cancels.'}`;
     else if (this.sel) this.hint.innerHTML = `<b style="color:${EL_COLORS[this.sel.id]}">${this.sel.name}</b> selected. Choose an order.`;
     else this.hint.textContent = 'Select a squad below, then give it an order.';
   }
@@ -234,6 +243,13 @@ export class UI {
     else { this.inspect = null; this.renderCard(); if (this.sel) this.select(null); } // click on empty ground: let go of the squad and close the man's card
   }
 
+  // formation icon, technique and sector for the man's card
+  formLine(u) {
+    const w = this.w, el = w.elOf(u), F = w.pack.doctrine.formations; if (!F || !el || !el.fmtShown) return '';
+    const T = F.types[el.fmtShown], tn = F.technique.names[el.techShown || 'traveling'], sec = u.sector ? u.sector.kind : '';
+    const dis = u.disorder > 0.55 ? ' <b class="warn">bunching, out of position</b>' : u.disorder > 0.35 ? ' drifting out of position' : '';
+    return `<div title="${T.text.replace(/"/g, '')}"><span class="fico">${T.icon}</span> ${T.name}${el.autoForm ? ' (auto)' : ''} · ${F.technique.icons[el.techShown || 'traveling']} ${tn}${el.autoTech ? ' (auto)' : ''}${sec ? ' · watching ' + sec : ''}${dis}</div>`;
+  }
   renderCard() {
     const u = this.inspect, c = this.card;
     if (!u) { c.classList.add('hidden'); this.cardHtml = ''; return; }
@@ -258,6 +274,7 @@ export class UI {
       <span>Under fire</span><div class="bar2"><i style="width:${Math.min(100, u.supp / pin * 100)}%;background:#e98a3c"></i></div></div>
       <div>${u.wdef.name}: ${u.mag} in mag, ${u.mags} spare${u.dry ? ' <b class="bad">(dry)</b>' : ''}</div>
       <div>Nerve: ${nerve}</div>
+      ${this.formLine(u)}
       <div>Record: ${u.kills} kill${u.kills === 1 ? '' : 's'}, ${u.shots} shots, ${u.hits} hits</div>
       <div class="wl"><b>Wounds</b><ul>${wl}</ul></div>`;
     if (html !== this.cardHtml) { this.cardHtml = html; c.innerHTML = html; }

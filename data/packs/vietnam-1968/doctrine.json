@@ -222,5 +222,256 @@
   "walkDone": "The platoon walks back through the wire.",
   "extractDone": "The helicopters lift the platoon out and back to the firebase.",
   "timeoutText": "It was a long way home, and the platoon straggled in after dark."
+ },
+ "formations": {
+  "_note": "Formations, movement techniques, spacing and human factors. Shapes follow FM 7-8 / FM 3-21.8 (file, column/staggered column, wedge, line); spacing figures are tuned for the sim and several are NOT verified against the Vietnam-era manuals (see ROADMAP). `spacing` is metres between men along the line of march (lateral for wedge/line/vee).",
+  "types": {
+   "file": {
+    "name": "File",
+    "icon": "I",
+    "spacing": 5,
+    "text": "One man behind the next. Dense jungle and narrow trails. Best control, worst for a flank ambush."
+   },
+   "stagger": {
+    "name": "Staggered column",
+    "icon": "Z",
+    "spacing": 7,
+    "lateral": 0.4,
+    "text": "Two offset files. Default on roads and trails with room either side. Every man has a clear sector."
+   },
+   "wedge": {
+    "name": "Wedge",
+    "icon": "V",
+    "spacing": 8,
+    "text": "Open or uncertain ground. All-round firepower, easy to switch to a line."
+   },
+   "line": {
+    "name": "Line",
+    "icon": "=",
+    "spacing": 7,
+    "text": "Assault and open ground. All weapons forward, nobody covering the rear."
+   },
+   "vee": {
+    "name": "Vee",
+    "icon": "Y",
+    "spacing": 8,
+    "text": "Two wings ahead of the leader. Used when contact is expected from the front. (Squad use not verified, platoon use is in the manuals.)"
+   }
+  },
+  "spacingMult": {
+   "dense": 0.7,
+   "medium": 0.9,
+   "open": 1.3,
+   "mines": 1.4,
+   "night": 0.75,
+   "expectContact": 0.9,
+   "min": 2.5,
+   "max": 16
+  },
+  "tooWide": {
+   "above": 11,
+   "orderLagPerMetre": 0.05,
+   "note": "widely spread men are harder to control: orders reach them later"
+  },
+  "technique": {
+   "names": {
+    "traveling": "Traveling",
+    "overwatch": "Traveling overwatch",
+    "bounding": "Bounding overwatch"
+   },
+   "icons": {
+    "traveling": "\u00bb",
+    "overwatch": "\u00bb\u00b7",
+    "bounding": "\u21af"
+   },
+   "contactBelowTraveling": 0.25,
+   "contactBelowOverwatch": 0.6,
+   "weights": {
+    "recentContact": 0.5,
+    "dangerArea": 0.35,
+    "threatKnown": 0.3,
+    "intensity": 0.25,
+    "mines": 0.1
+   },
+   "overwatchGap": 22,
+   "boundLen": 32,
+   "boundTimeout": 22,
+   "dangerLook": 26
+  },
+  "human": {
+   "base": 0.1,
+   "exp": {
+    "green": 0.35,
+    "seasoned": 0.1,
+    "veteran": 0
+   },
+   "supp": 0.5,
+   "nerve": 1,
+   "contact": 0.25,
+   "night": 0.15,
+   "bunch": 0.45,
+   "driftSec": 3,
+   "correctEvery": 30,
+   "correctPower": {
+    "green": 0.35,
+    "seasoned": 0.6,
+    "veteran": 0.85
+   },
+   "correctAbove": 0.35,
+   "shouts": [
+    "Spread out! Keep your interval!",
+    "Close it up, you are all over the place!",
+    "Watch your spacing, don't bunch up!",
+    "Get back in your slot!"
+   ]
+  },
+  "security": {
+   "flankDeg": 75,
+   "rearDeg": 180,
+   "haltAllAround": true
+  },
+  "platoon": {
+   "column": {
+    "name": "Platoon column",
+    "offsets": {
+     "lead": [
+      0,
+      0
+     ],
+     "hq": [
+      14,
+      0
+     ],
+     "wpn": [
+      26,
+      8
+     ],
+     "sq2": [
+      40,
+      0
+     ],
+     "sq3": [
+      66,
+      0
+     ]
+    }
+   },
+   "wedge": {
+    "name": "Platoon wedge",
+    "offsets": {
+     "lead": [
+      0,
+      0
+     ],
+     "hq": [
+      16,
+      0
+     ],
+     "wpn": [
+      10,
+      -12
+     ],
+     "sq2": [
+      24,
+      -34
+     ],
+     "sq3": [
+      24,
+      34
+     ]
+    }
+   },
+   "vee": {
+    "name": "Platoon vee",
+    "offsets": {
+     "lead": [
+      0,
+      0
+     ],
+     "hq": [
+      4,
+      0
+     ],
+     "wpn": [
+      8,
+      12
+     ],
+     "sq2": [
+      -26,
+      -34
+     ],
+     "sq3": [
+      -26,
+      34
+     ]
+    },
+    "note": "two squads forward, lead squad at the base. Offsets are [metres behind the lead squad's leader, metres to the right]; negative means ahead."
+   }
+  }
+ },
+ "tactics": {
+  "_note": "Autonomous tactics, from docs/references: US squad leaders (FM 23-12 base of fire and fire-and-movement; FMFRP 12-40 immediate action: react fast, hit the weak flank, break contact by bounds, answer snipers with volume of fire and watch for movers) and the VC (FMFRP 12-40 'four quicks and one slow', L-shaped ambush, sniper shoot-and-move, quick withdrawal under support; NIC 088/68 'sticking to the target' and fleeing air and artillery). The numbers are tuned for the sim, not taken from the manuals (see ROADMAP).",
+  "us": {
+   "react": {
+    "green": 12,
+    "seasoned": 7,
+    "veteran": 4
+   },
+   "cooldown": 25,
+   "maneuverRange": [
+    25,
+    150
+   ],
+   "maxPinned": 0.4,
+   "minStrength": 0.6,
+   "maxVisible": 6,
+   "breakCasualty": 0.35,
+   "breakPinned": 0.6,
+   "breakBack": 55,
+   "suppressSec": 12,
+   "hesitate": {
+    "green": 0.45,
+    "seasoned": 0.15,
+    "veteran": 0.03
+   },
+   "shouts": {
+    "flank": "Contact! {base} team, base of fire! {mover} team, on me, flank {side}!",
+    "break": "Break contact! Fall back by bounds, bring the wounded!",
+    "suppress": "Put fire on that treeline! Watch for him moving!",
+    "assault": "Contact, close! Everybody on line, assault through them!"
+   },
+   "assaultRange": 22
+  },
+  "vc": {
+   "supportBreakChance": 0.8,
+   "supportBreakDelay": [
+    4,
+    10
+   ],
+   "rearGuard": {
+    "sec": [
+     8,
+     14
+    ],
+    "extra": 1
+   },
+   "flank": {
+    "after": 14,
+    "minStrength": 0.6,
+    "minMen": 4,
+    "men": 2,
+    "offset": 38,
+    "maxSec": 35,
+    "chance": 0.6
+   },
+   "sniper": {
+    "shots": 3,
+    "move": 26,
+    "cool": 10
+   }
+  },
+  "mines": {
+   "curveBias": 15
+  }
  }
 }

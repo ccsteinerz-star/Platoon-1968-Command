@@ -4,11 +4,13 @@ import { isActive } from './units.js';
 import { scan } from './perception.js';
 import { fireRound, fireGrenade, damage } from './combat.js';
 import { goTo, paceSpeed, dropCrumb, pointBehind } from './movement.js';
+import { ncoInitiative, vcFlank, sniperMove } from './tactics.js';
+import { hasFormations, resolve, spacingFor, slotFor, sectorFor, keepOrder, meanSpacing, offsetPoint, platoonOffsets } from './formation.js';
 
 export const leaderOf = (el) => { for (const u of el.units) if (isActive(u)) return u; return null; };
 export const tailOf = (el) => { for (let i = el.units.length - 1; i >= 0; i--) if (isActive(el.units[i])) return el.units[i]; return null; };
 
-const stay = (u, post, area) => { u.intent = { pace: null, post: post || null, area: area || null }; };
+const stay = (u, post, area, face) => { u.intent = { pace: null, post: post || null, area: area || null, face: face || null }; };
 const go = (u, x, y, pace, o = {}) => { u.intent = { gx: x, gy: y, pace, post: o.post || null, area: o.area || null, noFire: !!o.noFire, tol: o.tol, route: o.route || 'direct' }; };
 
 export function inContactFor(w, el) {
@@ -33,6 +35,15 @@ function formationSlot(w, el, act, i, L, fmt) {
   const fx = Math.cos(h), fy = Math.sin(h);
   return { x: L.x - fx * back - fy * lat, y: L.y - fy * back + fx * lat };
 }
+
+// where man i stands: the new formation model (spacing from ground and threat, technique gap, human drift) or the old fixed one
+function slotAt(w, el, act, i, L, fmt, ctx) {
+  if (!ctx) return formationSlot(w, el, act, i, L, fmt);
+  const half = Math.ceil(act.length / 2), gap = ctx.tech === 'overwatch' && i >= half ? w.pack.doctrine.formations.technique.overwatchGap : 0;
+  return slotFor(w, el, act, i, L, ctx.fmt, ctx.sp, ctx.fmt === 'file' ? (i === half ? gap : 0) : gap);
+}
+function formCtx(w, el, L, o) { if (!hasFormations(w)) return null; const r = resolve(w, el, L, o); return { fmt: r.fmt, tech: r.tech, sp: spacingFor(w, el, r.fmt, L) }; }
+function faceOf(u, sec) { return { x: u.x + Math.cos(sec.dir) * 30, y: u.y + Math.sin(sec.dir) * 30 }; }
 
 function groups(el) {
   const g = [[], []];
@@ -62,6 +73,7 @@ export function driveElement(w, el, dt) {
       return driveElement(w, el, dt);
     }
   }
+  if (el.side === 'us' && ncoInitiative(w, el, act)) return driveElement(w, el, dt);
   const type = o ? o.type : 'halt';
   if (type === 'move' && el.settings && el.settings.point && act.length > 2) {
     // point man: a rifleman walks ahead of the squad leader and the rest string out behind him
@@ -73,21 +85,31 @@ export function driveElement(w, el, dt) {
   if (type === 'move' || type === 'follow') {
     const pace = o.pace || 'normal';
     let gx, gy, tol = 2.5;
-    if (type === 'move') { gx = o.x; gy = o.y; }
+    if (type === 'move' && o.guide) { // platoon formation: hold a place relative to the lead squad
+      const ge = w.elById[o.guide], G = ge && leaderOf(ge);
+      if (!G || !ge.order || !['move', 'follow'].includes(ge.order.type)) { el.order = { type: 'halt', t: w.time, arrived: true }; return; }
+      const p = offsetPoint(G, o.off[0], o.off[1]); gx = p.x; gy = p.y; tol = 2;
+    } else if (type === 'move') { gx = o.x; gy = o.y; }
     else {
       const te = w.elById[o.targetEl]; const tt = te && tailOf(te);
       if (!tt) { el.order = { type: 'halt', t: w.time }; return; }
       const p = pointBehind(tt, o.gap || 6); gx = p.x; gy = p.y; tol = 1.0;
     }
-    const arrived = Math.hypot(L.x - gx, L.y - gy) < tol && type === 'move';
+    const ctx = formCtx(w, el, L, o);
+    if (ctx) { el.spNow = meanSpacing(act); keepOrder(w, el, act, L); }
+    if (ctx && ctx.tech === 'bounding' && act.length >= 4 && type === 'move' && !o.guide) return driveBounding(w, el, act, L, o, gx, gy, pace, ctx);
+    const arrived = Math.hypot(L.x - gx, L.y - gy) < tol && type === 'move' && !o.guide;
     if (arrived) { el.order = { type: 'halt', t: w.time, arrived: true }; w.say(`${el.name}: in position.`, 'radio'); w.advanceQueue(el); return; }
-    go(L, gx, gy, pace, { post: pace === 'cautious' ? 'crouch' : null, route: type === 'move' ? (o.route || 'quick') : 'direct' });
+    const gd = Math.hypot(L.x - gx, L.y - gy), lpace = o.guide && gd > 8 ? 'fast' : pace; // a squad that has fallen out of its place hurries to regain it
+    go(L, gx, gy, lpace, { post: pace === 'cautious' ? 'crouch' : null, route: type === 'move' ? (o.route || 'quick') : 'direct', tol: o.guide ? 1.5 : undefined });
     for (let i = 1; i < act.length; i++) {
-      const s = formationSlot(w, el, act, i, L, o.formation || el.formation);
-      const d = Math.hypot(s.x - act[i].x, s.y - act[i].y);
+      const s = slotAt(w, el, act, i, L, o.formation || el.formation, ctx);
+      const d = Math.hypot(s.x - act[i].x, s.y - act[i].y), sec = ctx ? sectorFor(w, ctx.fmt, i, act.length, L, false) : null;
+      if (sec) act[i].sector = sec;
       if (d > 1.8) go(act[i], s.x, s.y, d > 9 ? 'fast' : d > 5 ? (pace === 'cautious' ? 'normal' : 'fast') : pace, { post: pace === 'cautious' ? 'crouch' : null, tol: 1.2 });
-      else stay(act[i], pace === 'cautious' ? 'crouch' : null);
+      else stay(act[i], pace === 'cautious' ? 'crouch' : null, null, sec ? faceOf(act[i], sec) : null);
     }
+    if (ctx) L.sector = sectorFor(w, ctx.fmt, 0, act.length, L, false);
     return;
   }
   if (type === 'overwatch') {
@@ -99,22 +121,45 @@ export function driveElement(w, el, dt) {
   if (type === 'casevac') return driveCasevac(w, el, act, L, o);
   if (type === 'assault' || type === 'withdraw') return driveBound(w, el, act, L, o, type === 'withdraw');
   if (type === 'suppress') {
-    if (w.time - o.t > (o.dur || 30)) { el.order = { type: 'hold', t: w.time }; w.advanceQueue(el); return; }
+    if (w.time - o.t > (o.dur || 30)) { el.order = { type: 'hold', t: w.time, auto: !!o.auto }; w.advanceQueue(el); return; }
     for (const u of act) stay(u, 'prone', { x: o.x, y: o.y });
     return;
   }
   // halt / hold: close up in place
   const inContact = inContactFor(w, el);
   const post = type === 'hold' || inContact ? 'prone' : 'crouch';
-  stay(L, post);
+  const hctx = formCtx(w, el, L, null);
+  if (hctx) { el.spNow = meanSpacing(act); keepOrder(w, el, act, L); }
+  const hsec = (i) => (hctx ? sectorFor(w, hctx.fmt, i, act.length, L, true) : null);
+  const s0 = hsec(0); if (s0) L.sector = s0;
+  stay(L, post, null, s0 ? faceOf(L, s0) : null);
   for (let i = 1; i < act.length; i++) {
-    const s = formationSlot(w, el, act, i, L, el.formation);
-    const d = Math.hypot(s.x - act[i].x, s.y - act[i].y);
+    const s = slotAt(w, el, act, i, L, el.formation, hctx);
+    const d = Math.hypot(s.x - act[i].x, s.y - act[i].y), sc = hsec(i);
+    if (sc) act[i].sector = sc;
     if (inContact) { seekCoverIntent(w, el, act[i], 'prone'); continue; }
     if (d > 2.2 && d < 40) go(act[i], s.x, s.y, 'normal', { post, tol: 1.2 });
-    else stay(act[i], post);
+    else stay(act[i], post, null, sc ? faceOf(act[i], sc) : null);
   }
   if (inContact) seekCoverIntent(w, el, L, post);
+}
+
+// Bounding overwatch (alternate bounds): half the squad watches the front from a halt while the other half moves forward past them, then they swap.
+function driveBounding(w, el, act, L, o, gx, gy, pace, ctx) {
+  const T = w.pack.doctrine.formations.technique, h = Math.ceil(act.length / 2), g = [act.slice(0, h), act.slice(h)];
+  if (Math.min(...act.map((u) => Math.hypot(u.x - gx, u.y - gy))) < 3) { el.order = { type: 'halt', t: w.time, arrived: true }; el.bnd = null; w.say(`${el.name}: in position.`, 'radio'); w.advanceQueue(el); return; }
+  const cen = (a) => ({ x: a.reduce((q, u) => q + u.x, 0) / a.length, y: a.reduce((q, u) => q + u.y, 0) / a.length });
+  if (!el.bnd || el.bnd.o !== o) el.bnd = { o, m: 1, t0: -99, goal: null, n: 0 };
+  const B = el.bnd;
+  const next = () => { const over = g[1 - B.m], c = cen(over), dx = gx - c.x, dy = gy - c.y, dd = Math.hypot(dx, dy) || 1, k = Math.min(T.boundLen, dd); B.goal = { x: c.x + dx / dd * k, y: c.y + dy / dd * k }; B.t0 = w.time; B.n++; const m0 = g[B.m][0]; B.tmax = Math.max(T.boundTimeout, Math.hypot(m0.x - B.goal.x, m0.y - B.goal.y) / 0.8 + 8); };
+  if (!B.goal) { B.m = 0; next(); }
+  const mv = g[B.m], over = g[1 - B.m];
+  if (Math.hypot(mv[0].x - B.goal.x, mv[0].y - B.goal.y) < 4 || w.time - B.t0 > B.tmax) { B.m = 1 - B.m; next(); return; }
+  const face = { x: gx, y: gy };
+  for (const u of over) { stay(u, el.contactT > w.time - 30 ? 'prone' : 'crouch', null, face); u.sector = { dir: Math.atan2(gy - u.y, gx - u.x), kind: 'overwatch' }; }
+  const ml = mv[0]; const tense = el.contactT > w.time - 30, bp = tense ? 'crouch' : null;
+  go(ml, B.goal.x, B.goal.y, pace, { post: bp, route: o.route || 'quick' });
+  for (let i = 1; i < mv.length; i++) { const s = slotFor(w, el, mv, i, ml, ctx.fmt, ctx.sp, 0); go(mv[i], s.x, s.y, Math.hypot(s.x - mv[i].x, s.y - mv[i].y) > 5 ? 'fast' : pace, { post: bp, tol: 1.2 }); mv[i].sector = sectorFor(w, ctx.fmt, i, mv.length, ml, false); }
 }
 
 function driveCasevac(w, el, act, L, o) {
@@ -246,6 +291,7 @@ export function driveEnemy(w, el, dt) {
   if (w.column && A.mode === 'hidden') return; // driven by driveColumn
   if (A.mode === 'hidden') { for (const u of act) { u.holdFire = true; stay(u, 'prone'); } return; }
   if (A.mode === 'engaged') {
+    vcFlank(w, el, act, A);
     for (const u of act) {
       u.holdFire = false;
       const adv = w.mission.enemy.ambush.advance; // an attacking force closes on our men until it can see someone, then fights from where it is
@@ -255,13 +301,15 @@ export function driveEnemy(w, el, dt) {
       }
       if (w.column && u.breaks) { enemyBreak(w, el, u); continue; }
       if (w.column) { enemyCover(w, u); continue; }
+      const sm = sniperMove(w, u); if (sm) { go(u, sm.x, sm.y, 'fast', { post: 'crouch', tol: 2 }); continue; }
+      if (u.flank && Math.hypot(u.flank.x - u.x, u.flank.y - u.y) > 3) { go(u, u.flank.x, u.flank.y, 'fast', { post: 'crouch', tol: 2 }); continue; }
       // pressed units in the open crawl to nearest trunk; otherwise hold
       stay(u, u.supp > 25 ? 'prone' : 'crouch');
     }
     return;
   }
   // withdraw: fall back to exfil point, fighting only when pressed
-  for (const u of act) { u.holdFire = false; enemyBreak(w, el, u); }
+  for (const u of act) { u.holdFire = false; if (u.rearGuard && w.time < u.rearGuard) { stay(u, 'prone'); continue; } enemyBreak(w, el, u); }
 }
 
 function enemyBreak(w, el, u) {
