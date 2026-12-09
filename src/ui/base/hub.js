@@ -3,7 +3,7 @@ import { dateOf, areaMood } from '../../sim/company.js';
 import { wordFor } from '../../sim/base/meters.js';
 import { choiceState, squadChoices } from '../../sim/base/day.js';
 import { vacancies } from '../../sim/base/personnel.js';
-import { strip, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount } from './fbui.js';
+import { strip, showCards, decisionCount, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount } from './fbui.js';
 import { hasFb } from '../../sim/base/fbuild.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
@@ -19,7 +19,7 @@ export function showBase(ui, pack, campaign, actions) {
   const blocks = D.blockNames.map((b, i) => `<span style="margin-right:10px;${i < D.blocks - dy.left ? 'opacity:.4;text-decoration:line-through' : i === D.blocks - dy.left ? 'font-weight:bold' : ''}">${b}</span>`).join('');
   const t = dy.open ? campaign.task(pack) : null;
   const here = () => showBase(ui, pack, campaign, actions), un = unreadCount(d);
-  const extra = [[`In-tray${un ? ` (${un} new)` : ''}`, () => showInTray(ui, pack, campaign, actions, here)], ['The platoon (roster)', () => showRoster(ui, pack, campaign, actions, here)], ['Yourself', () => showSelf(ui, pack, campaign, actions, here)], ['Requisitions', () => showRequisitions(ui, pack, campaign, actions, here)], ...(hasFb(pack) ? [[rear ? 'Squad details' : 'Work details and building', () => showDetails(ui, pack, campaign, actions, here)]] : [])];
+  const extra = [...(decisionCount(d) ? [[`Decisions waiting (${decisionCount(d)})`, () => showCards(ui, pack, campaign, actions, here)]] : []), [`In-tray${un ? ` (${un} new)` : ''}`, () => showInTray(ui, pack, campaign, actions, here)], ['The platoon (roster)', () => showRoster(ui, pack, campaign, actions, here)], ['Yourself', () => showSelf(ui, pack, campaign, actions, here)], ['Requisitions', () => showRequisitions(ui, pack, campaign, actions, here)], ...(hasFb(pack) ? [[rear ? 'Squad details' : 'Work details and building', () => showDetails(ui, pack, campaign, actions, here)]] : [])];
   ui.showModal(`${strip(pack, campaign)}<h2>${campaign.locName(pack)}</h2>
     <p class="sub">${dateOf(pack, d.cal)} · day ${d.cal + 1} of ${pack.tour.tourDays}, ${Math.max(0, campaign.ltDaysLeft(pack) ?? 0)} days to your DEROS${rear ? ' · battalion base camp' : ` · the area is ${areaMood(d.intensity ?? C.intensity.start)}`}</p>
     <p>${blocks}<span class="sub">${dy.left ? `${dy.left} of ${D.blocks} left` : 'the day is used up'}</span></p>

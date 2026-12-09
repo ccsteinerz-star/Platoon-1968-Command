@@ -1,0 +1,1004 @@
+{
+ "_note": "Event cards. Each: id, title, text (short, period voice; see docs/WRITING.md), where (rear and/or firebase), who (optional: any, green, veteran, stressed, shorttimer, replacement, trait:<id>) names a man shown as {man} or {full}, when (conditions: dayMin dayMax trustMin trustMax standingMin standingMax moraleMin moraleMax minGreen defenseMax contactWithin quietFor flag notFlag), weight, cooldown (days before it may return), once, days (how long a decision stays open), choices [{label, text, effects}], ignore (effects if still open when the deadline passes), ignoreText. Cards without choices are flavor: their `effects` apply at once. effects: trust standing ltStress morale stressAll manMorale manStress manExp supply{item:n} flag{name:days} drill labor hurtMan.",
+ "perDay": 0.7,
+ "maxOpen": 3,
+ "defaultDays": 2,
+ "defaultIgnoreText": "A matter was left unattended, and people noticed.",
+ "defaultIgnore": {
+  "trust": -1,
+  "standing": -1
+ },
+ "cards": [
+  {
+   "id": "letter_home",
+   "title": "A letter from home",
+   "text": "{full} gets a thick letter from home and reads it three times before he puts it away.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 6,
+   "who": "any",
+   "effects": {
+    "manMorale": 4
+   }
+  },
+  {
+   "id": "beer_issue",
+   "title": "Beer and soda",
+   "text": "A pallet of warm beer and soda comes up with the supply run. The first sergeant says there is one can each and he is counting.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 14,
+   "effects": {
+    "morale": 2
+   }
+  },
+  {
+   "id": "ball_game",
+   "title": "A ball game",
+   "text": "The men get up a game of ball in the red dirt. Somebody keeps score. Somebody argues about it.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 14,
+   "effects": {
+    "morale": 2.5
+   }
+  },
+  {
+   "id": "radio_music",
+   "title": "The radio",
+   "text": "Somebody finds Armed Forces Radio on a transistor and the men drift over to listen. For an hour nobody talks about the war.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "effects": {
+    "morale": 2
+   }
+  },
+  {
+   "id": "monsoon_rain",
+   "title": "Rain",
+   "text": "The rain comes in sideways and stays all day. Everything is wet: boots, rations, letters, tempers.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 10,
+   "effects": {
+    "morale": -2
+   }
+  },
+  {
+   "id": "stomach_bug",
+   "title": "Stomach trouble",
+   "text": "Half a squad has the runs. The medic blames the water and the flies.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 15,
+   "effects": {
+    "morale": -1.5
+   }
+  },
+  {
+   "id": "stray_dog",
+   "title": "A stray dog",
+   "text": "A thin yellow dog walks in through the wire and is adopted by the third squad before anyone can object.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 30,
+   "effects": {
+    "morale": 1.5
+   },
+   "once": true
+  },
+  {
+   "id": "chaplain_stop",
+   "title": "The chaplain",
+   "text": "The chaplain comes through with a jeep and a field kit. He holds a short service. Not many come; the ones who do stay a while afterward.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 14,
+   "effects": {
+    "morale": 1,
+    "stressAll": -1
+   }
+  },
+  {
+   "id": "rumor_rotation",
+   "title": "Rumors",
+   "text": "Word goes around that the Army is cutting the length of the tour. Word goes around the next day that it is not. Nobody believes either.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 20,
+   "effects": {
+    "morale": -1
+   }
+  },
+  {
+   "id": "package_home",
+   "title": "A box from home",
+   "text": "A box arrives for {full}: cookies in crumbs, socks, a magazine. He splits it with the squad.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 10,
+   "who": "any",
+   "effects": {
+    "manMorale": 3,
+    "morale": 0.5,
+    "supply": {
+     "meal": 6
+    }
+   }
+  },
+  {
+   "id": "dear_john",
+   "title": "A bad letter",
+   "text": "{full} got a letter from home. His girl is leaving him. He is sitting alone on a sandbag, not talking.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "any",
+   "choices": [
+    {
+     "label": "Sit with him a while",
+     "text": "You sit with him until dark. He does not say much, but he does not look so lost when you leave.",
+     "effects": {
+      "ltStress": 2,
+      "manMorale": 3,
+      "manStress": -3,
+      "trust": 1
+     }
+    },
+    {
+     "label": "Have his squad leader keep an eye on him",
+     "text": "The sergeant takes it from there. It is probably the right call, and the man knows who did not come.",
+     "effects": {
+      "manMorale": 1,
+      "manStress": -1
+     }
+    },
+    {
+     "label": "Tell him there is a war on",
+     "text": "He nods and picks up his rifle. The word goes around.",
+     "effects": {
+      "trust": -2,
+      "manStress": 2
+     }
+    }
+   ],
+   "ignore": {
+    "manMorale": -5,
+    "manStress": 6
+   },
+   "ignoreText": "Nobody talked to {man} about his letter. He has gone quiet and the men have noticed.",
+   "days": 2
+  },
+  {
+   "id": "fng_question",
+   "title": "The new man",
+   "text": "{full}, a replacement, asks you whether it is always like this. He has not slept.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "replacement",
+   "choices": [
+    {
+     "label": "Pair him with a veteran",
+     "text": "You put him with a veteran who will show him the ropes. He sleeps that night.",
+     "effects": {
+      "trust": 1,
+      "manMorale": 2,
+      "manStress": -2
+     }
+    },
+    {
+     "label": "Tell him he will get used to it",
+     "text": "He thanks you. He does not look reassured.",
+     "effects": {
+      "manMorale": -1
+     }
+    },
+    {
+     "label": "Send him to the medic",
+     "text": "The medic gives him a pill and a lecture. He feels like he failed a test.",
+     "effects": {
+      "manMorale": -2,
+      "manStress": -1
+     }
+    }
+   ],
+   "ignore": {
+    "manStress": 4,
+    "manMorale": -2
+   },
+   "ignoreText": "{man} has not been looked after. He is making mistakes.",
+   "days": 2
+  },
+  {
+   "id": "short_timer",
+   "title": "Short and nervous",
+   "text": "{full} has few days left in country and has started to flinch at noises. He asks to stay off the next patrol.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "shorttimer",
+   "choices": [
+    {
+     "label": "Keep him on the wire for a week",
+     "text": "The squad takes it well. The rest of the platoon notices.",
+     "effects": {
+      "manMorale": 3,
+      "manStress": -3,
+      "trust": -1
+     }
+    },
+    {
+     "label": "Treat him like any other man",
+     "text": "He goes out with the rest. He is steady, but not happy.",
+     "effects": {
+      "trust": 1,
+      "manStress": 2
+     }
+    }
+   ],
+   "ignore": {
+    "manStress": 3,
+    "trust": -1
+   },
+   "ignoreText": "{man} asked you something and heard nothing back.",
+   "days": 2
+  },
+  {
+   "id": "barracks_fight",
+   "title": "A fight",
+   "text": "Two men of one squad had a fistfight over a card game. The first sergeant is holding both by the collar.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "any",
+   "choices": [
+    {
+     "label": "Article 15 for both",
+     "text": "Both men are fined and restricted. Battalion approves; the squad grumbles.",
+     "effects": {
+      "standing": 1,
+      "trust": -2,
+      "manMorale": -3
+     }
+    },
+    {
+     "label": "Settle it yourself",
+     "text": "You make them shake hands and dig a latrine together. The squad respects it.",
+     "effects": {
+      "trust": 2,
+      "standing": -1
+     }
+    },
+    {
+     "label": "Pretend you did not see",
+     "text": "You walk on. The first sergeant says nothing, loudly.",
+     "effects": {
+      "trust": -1
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -2
+   },
+   "ignoreText": "The fight in the squad was never dealt with. Battalion heard about it.",
+   "days": 1
+  },
+  {
+   "id": "pilfered_rations",
+   "title": "Missing rations",
+   "text": "The mess sergeant says a case of rations has gone missing from the supply tent. Nobody knows anything.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Investigate it",
+     "text": "It takes half a day. You find nobody, but the stock is counted properly and the men know you look.",
+     "effects": {
+      "standing": 1,
+      "trust": -1
+     }
+    },
+    {
+     "label": "Write it off as lost in the convoy",
+     "text": "The paperwork goes through. The supply sergeant is grateful.",
+     "effects": {
+      "supply": {
+       "meal": -6
+      },
+      "standing": -1
+     }
+    },
+    {
+     "label": "Tell the men to put it back, no questions",
+     "text": "The case is back by morning, a little lighter.",
+     "effects": {
+      "trust": 2,
+      "supply": {
+       "meal": -2
+      }
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -1,
+    "supply": {
+     "meal": -6
+    }
+   },
+   "ignoreText": "The missing rations were never looked into. Supply noticed the count was off.",
+   "days": 2
+  },
+  {
+   "id": "brass_visit",
+   "title": "Visiting brass",
+   "text": "The battalion commander will be through tomorrow with a staff officer and a photographer.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Spit and polish",
+     "text": "The platoon turns out clean. The colonel says a few good words. The men resent every minute.",
+     "effects": {
+      "standing": 3,
+      "morale": -2.5
+     }
+    },
+    {
+     "label": "Let him see it as it is",
+     "text": "He sees the platoon as it is. He grunts. It is hard to tell if that is approval.",
+     "effects": {
+      "trust": 1,
+      "standing": -1
+     }
+    },
+    {
+     "label": "Send him to the company CP",
+     "text": "The captain takes him round. The platoon is left alone and the colonel does not ask why.",
+     "effects": {
+      "standing": -1,
+      "ltStress": -1
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -3
+   },
+   "ignoreText": "The platoon was not ready for the colonel's visit. The captain heard about it.",
+   "days": 1
+  },
+  {
+   "id": "press_visit",
+   "title": "A reporter",
+   "text": "A correspondent with a camera crew wants to talk to the men at the firebase.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Let the men talk",
+     "text": "The men say what they think. Some of it is printed.",
+     "effects": {
+      "trust": 1,
+      "standing": -2,
+      "ltStress": 1
+     }
+    },
+    {
+     "label": "Send them to the public information officer",
+     "text": "The PIO handles it. The platoon never sees the camera again.",
+     "effects": {
+      "standing": 1
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -1
+   },
+   "ignoreText": "The reporter went to the company instead and wrote what he wanted.",
+   "days": 1
+  },
+  {
+   "id": "sergeant_drinking",
+   "title": "The sergeant",
+   "text": "Your platoon sergeant has been drinking at night. He is still good in the day. The men have noticed.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "veteran",
+   "when": {
+    "dayMin": 6
+   },
+   "choices": [
+    {
+     "label": "Talk to him privately",
+     "text": "He listens, says nothing, and the drinking stops for now. He remembers it.",
+     "effects": {
+      "trust": 1,
+      "ltStress": 1
+     }
+    },
+    {
+     "label": "Report him to the company",
+     "text": "Battalion hears about it. He is moved. Nobody in the platoon thanks you.",
+     "effects": {
+      "standing": 1,
+      "trust": -3
+     }
+    },
+    {
+     "label": "Leave it alone",
+     "text": "You let it go.",
+     "effects": {
+      "ltStress": 1
+     }
+    }
+   ],
+   "ignore": {
+    "trust": -1,
+    "stressAll": 1
+   },
+   "ignoreText": "The drinking went on and the men saw nobody do anything about it.",
+   "days": 3
+  },
+  {
+   "id": "scout_offer",
+   "title": "A scout offers",
+   "text": "A Kit Carson scout with the company says he knows the trails to the north and will come with the next patrol if you ask.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Take him along",
+     "text": "He knows the ground, and he has been right before. Some of the men do not like having him close.",
+     "effects": {
+      "standing": 1,
+      "morale": -0.5,
+      "flag": {
+       "scout": 8
+      }
+     }
+    },
+    {
+     "label": "Politely decline",
+     "text": "You thank him. He shrugs and goes back to the company.",
+     "effects": {
+      "trust": 1
+     }
+    }
+   ],
+   "ignoreText": "The scout waited around for an answer and went away.",
+   "days": 2
+  },
+  {
+   "id": "scout_report",
+   "title": "The scout's report",
+   "text": "The scout you took on says he has seen fresh tracks near the wire at night. He is not sure whose.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "when": {
+    "flag": "scout"
+   },
+   "choices": [
+    {
+     "label": "Tell company",
+     "text": "The captain thanks you. The company moves a claymore line. Nothing comes of it.",
+     "effects": {
+      "standing": 2,
+      "morale": -1
+     }
+    },
+    {
+     "label": "Keep it to yourself",
+     "text": "You post an extra man on the wire and say nothing.",
+     "effects": {
+      "trust": 1,
+      "stressAll": 0.5
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -1
+   },
+   "ignoreText": "The scout's report was never passed on. Someone at company asks why.",
+   "days": 1
+  },
+  {
+   "id": "leaflets",
+   "title": "Leaflets at the wire",
+   "text": "The morning guard finds leaflets in the wire. They tell the men to go home and mention a few of them by hometown.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Collect them and send them up",
+     "text": "Intelligence takes them and says thanks. The men see you doing it by the book.",
+     "effects": {
+      "standing": 1
+     }
+    },
+    {
+     "label": "Let the men read them",
+     "text": "The men laugh at them, mostly. A few keep one.",
+     "effects": {
+      "morale": 1,
+      "standing": -1
+     }
+    },
+    {
+     "label": "Burn them",
+     "text": "The platoon is told to forget it. It is easier said.",
+     "effects": {
+      "stressAll": 0.5
+     }
+    }
+   ],
+   "ignore": {
+    "morale": -1
+   },
+   "ignoreText": "The leaflets went round the platoon. Some men are quieter than usual.",
+   "days": 1
+  },
+  {
+   "id": "promotion_list",
+   "title": "Promotion list",
+   "text": "Battalion wants names for the next promotion list. You have one slot.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "any",
+   "when": {
+    "dayMin": 8
+   },
+   "choices": [
+    {
+     "label": "Put {man} forward",
+     "text": "{man} gets the nod. The squad is pleased, mostly.",
+     "effects": {
+      "trust": 2,
+      "manMorale": 5
+     }
+    },
+    {
+     "label": "Leave the slot unused",
+     "text": "You send nothing. The first sergeant raises an eyebrow.",
+     "effects": {
+      "standing": -1
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -1,
+    "trust": -1
+   },
+   "ignoreText": "The promotion list came and went. Nobody in the platoon was put forward.",
+   "days": 3
+  },
+  {
+   "id": "after_action_nerves",
+   "title": "After the fight",
+   "text": "The platoon is jumpy after the contact. Men flinch and talk loudly.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "when": {
+    "contactWithin": 2
+   },
+   "choices": [
+    {
+     "label": "Hold a talk in the evening",
+     "text": "You make a short talk. It helps a little to be told that being afraid is normal.",
+     "effects": {
+      "ltStress": 2,
+      "stressAll": -3,
+      "trust": 1
+     }
+    },
+    {
+     "label": "Give the squads a rest day",
+     "text": "The squads sleep and write letters. The routine can wait.",
+     "effects": {
+      "morale": 2,
+      "stressAll": -1
+     }
+    },
+    {
+     "label": "Keep them busy",
+     "text": "Work parties until dark. They are tired and quiet.",
+     "effects": {
+      "morale": -1,
+      "stressAll": -0.5
+     }
+    }
+   ],
+   "ignore": {
+    "stressAll": 1.5,
+    "trust": -1
+   },
+   "ignoreText": "Nobody addressed the platoon's nerves after the fight. They are bad-tempered.",
+   "days": 2
+  },
+  {
+   "id": "thin_wire",
+   "title": "The wire",
+   "text": "The first sergeant says the wire on the north side is thin and the guards say the fields of fire are grown over.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "when": {
+    "defenseMax": 0.5
+   },
+   "choices": [
+    {
+     "label": "Pull a work party off other jobs",
+     "text": "A squad gets half a day on the wire. They are not happy about it.",
+     "effects": {
+      "morale": -1,
+      "standing": 1,
+      "labor": 10
+     }
+    },
+    {
+     "label": "Ask battalion for engineers",
+     "text": "You write the request. It may or may not be answered.",
+     "effects": {
+      "standing": 1,
+      "ltStress": 1
+     }
+    },
+    {
+     "label": "Wait until the next stand-down",
+     "text": "You wait. The first sergeant shrugs.",
+     "effects": {
+      "trust": -1
+     }
+    }
+   ],
+   "ignore": {
+    "trust": -1,
+    "standing": -1
+   },
+   "ignoreText": "The thin wire was reported and nothing was done about it.",
+   "days": 2
+  },
+  {
+   "id": "water_point",
+   "title": "The water point",
+   "text": "The company water point is down. Water has to come from the stream or by helicopter.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Boil stream water",
+     "text": "Everybody drinks boiled water that tastes of smoke. Nobody falls sick.",
+     "effects": {
+      "morale": -1,
+      "supply": {
+       "water": -8
+      }
+     }
+    },
+    {
+     "label": "Draw it as it is",
+     "text": "The men drink stream water with tablets. A few are sick in two days.",
+     "effects": {
+      "morale": -1.5,
+      "stressAll": 0.5
+     }
+    },
+    {
+     "label": "Ask for a water drop",
+     "text": "Battalion promises a helicopter. It arrives late.",
+     "effects": {
+      "standing": -1,
+      "supply": {
+       "water": 10
+      }
+     }
+    }
+   ],
+   "ignore": {
+    "morale": -2,
+    "supply": {
+     "water": -6
+    }
+   },
+   "ignoreText": "The water point stayed down. The men went thirsty.",
+   "days": 1
+  },
+  {
+   "id": "grave_digging",
+   "title": "A funeral detail",
+   "text": "A man from another platoon in the company was killed yesterday. The company wants a firing party from yours.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "when": {
+    "contactWithin": 4
+   },
+   "choices": [
+    {
+     "label": "Send the squad that knew him",
+     "text": "They go. They return quiet. The company appreciates it.",
+     "effects": {
+      "standing": 1,
+      "stressAll": 0.5,
+      "morale": -1
+     }
+    },
+    {
+     "label": "Send a detail from the rear",
+     "text": "A detail goes. It is done properly and no more.",
+     "effects": {
+      "standing": 0
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -2,
+    "trust": -1
+   },
+   "ignoreText": "The company's request for a firing party was never answered.",
+   "days": 1
+  },
+  {
+   "id": "fng_rifle",
+   "title": "A dirty rifle",
+   "text": "On inspection, one of the replacements has a rifle full of grit. He was never taught to clean it.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "who": "replacement",
+   "choices": [
+    {
+     "label": "Have a veteran show him",
+     "text": "A veteran takes him through it, line by line. The rifle works better.",
+     "effects": {
+      "trust": 1,
+      "manMorale": 2
+     }
+    },
+    {
+     "label": "Dress him down in front of the squad",
+     "text": "He is red to the ears. The rifle is spotless by evening.",
+     "effects": {
+      "trust": -1,
+      "manMorale": -3,
+      "manStress": 2
+     }
+    }
+   ],
+   "ignore": {
+    "manStress": 2
+   },
+   "ignoreText": "{man}'s rifle was not looked at. It jams when it matters.",
+   "days": 2
+  },
+  {
+   "id": "lt_letter",
+   "title": "A letter of your own",
+   "text": "You have a letter from home and have not opened it. It is thick.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 0.7,
+   "cooldown": 20,
+   "choices": [
+    {
+     "label": "Read it tonight",
+     "text": "You read it twice. It is good to hear from home, but your hands shake a little.",
+     "effects": {
+      "ltStress": -3
+     }
+    },
+    {
+     "label": "Put it away until later",
+     "text": "You put it in your pocket. It sits there.",
+     "effects": {
+      "ltStress": 1
+     }
+    }
+   ],
+   "ignore": {
+    "ltStress": 2
+   },
+   "ignoreText": "You still have not opened the letter."
+  },
+  {
+   "id": "club_pass",
+   "title": "Passes to the club",
+   "text": "Battalion gives the platoon twelve passes for the EM club and wants them used by the end of the week.",
+   "where": [
+    "rear"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Draw lots among the squads",
+     "text": "The luckiest twelve go. Everybody else is a little bitter.",
+     "effects": {
+      "morale": 1.5
+     }
+    },
+    {
+     "label": "Give them to the men with the most time in the field",
+     "text": "The veterans go. The new men are not asked.",
+     "effects": {
+      "trust": 1,
+      "morale": 0.5
+     }
+    },
+    {
+     "label": "Send nobody",
+     "text": "The passes go back unused.",
+     "effects": {
+      "morale": -2
+     }
+    }
+   ],
+   "ignore": {
+    "morale": -1.5
+   },
+   "ignoreText": "The club passes expired unused. The men noticed.",
+   "days": 2
+  },
+  {
+   "id": "sapper_alert",
+   "title": "Sapper alert",
+   "text": "Battalion warns of sappers in the area. They want extra guards and flares tonight.",
+   "where": [
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "choices": [
+    {
+     "label": "Double the guard",
+     "text": "Every bunker has two men awake all night. Nothing happens. Everybody is tired.",
+     "effects": {
+      "morale": -2,
+      "standing": 1,
+      "stressAll": 0.5
+     }
+    },
+    {
+     "label": "Add a roving patrol",
+     "text": "One squad walks the wire in shifts. The night is long.",
+     "effects": {
+      "morale": -1,
+      "standing": 0.5
+     }
+    },
+    {
+     "label": "Keep the normal watch",
+     "text": "You do what you can with the men you have.",
+     "effects": {
+      "standing": -1
+     }
+    }
+   ],
+   "ignore": {
+    "standing": -2,
+    "stressAll": 1
+   },
+   "ignoreText": "The sapper alert was not acted on.",
+   "days": 1
+  },
+  {
+   "id": "fng_arrival_note",
+   "title": "The first sergeant says",
+   "text": "The first sergeant says the new men are 'green as grass' and need a few more days with the squad before they go out.",
+   "where": [
+    "rear",
+    "firebase"
+   ],
+   "weight": 1,
+   "cooldown": 12,
+   "when": {
+    "minGreen": 3
+   },
+   "choices": [
+    {
+     "label": "Give them the time",
+     "text": "The new men work on the range for two days. They get a little better each time.",
+     "effects": {
+      "morale": -0.5
+     }
+    },
+    {
+     "label": "Send them out as they are",
+     "text": "The squad leaders look at the new men and at you.",
+     "effects": {
+      "trust": -1,
+      "standing": 1
+     }
+    }
+   ],
+   "ignore": {
+    "trust": -1
+   },
+   "ignoreText": "The new men were left to learn on the job.",
+   "days": 2
+  }
+ ]
+}

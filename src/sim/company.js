@@ -22,6 +22,7 @@ export function pickTask(pack, state) {
   const weak = strengthFrac(state.people) < C.understrengthBelow;
   let pool = C.tasks.filter((t) => (!weak || t.light) && (!t.when || ((t.when.minGreen === undefined || (state.greens || 0) >= t.when.minGreen) && (t.when.maxDefense === undefined || (state.defense ?? 0) <= t.when.maxDefense))));
   if (!pool.length) pool = C.tasks.filter((t) => !t.when);
+  if (!pool.length) pool = C.tasks;
   if (pool.length > 1) pool = pool.filter((t) => t.id !== state.lastTask); // not the same job twice running
   const w = pool.map((t) => t.weight * Math.exp(-Math.pow(state.intensity - t.pref, 2) / 0.07));
   const t = pool[rng.weighted(w)];

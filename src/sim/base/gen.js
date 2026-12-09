@@ -8,7 +8,7 @@ const rollRange = (rng, [a, b]) => rng.range(a, b);
 
 // task: what pickTask returned. state: { seed, day, cal, intensity, lastContact }. Returns the task with a varied override and an intel line.
 export function generate(pack, state, task) {
-  const G = pack.gen; if (!G || !G.vary[task.id]) return task;
+  const G = pack.gen; if (!G || !G.vary[task.id] || task.kind === 'detail') return task; // details have no enemy and no intelligence line
   const rng = makeRng(((state.seed * 2654435761 + state.day * 40503 + 17) >>> 0) || 1), base = pack.missions[task.mission], V = G.vary[task.id];
   const heat = 1 + (state.intensity - G.scale.pivot) * G.scale.perHeat, jit = rollRange(rng, G.scale.jitter);
   const ov = { ...task.override };

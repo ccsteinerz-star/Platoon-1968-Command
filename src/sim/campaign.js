@@ -8,6 +8,7 @@ import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, tr
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
+import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
 import { resolveDetail } from './base/detail.js';
 import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
@@ -136,8 +137,10 @@ export class Campaign {
     this.d.lastTask = t.id; this.d.task = null; this.d.squads = null;
     this.d.done++; this.d.day++; this.d.log.push({ n: this.d.done, mission: t.title, kia: 0, down: 0, enemyKIA: 0, notes });
     this.d.unread = (this.d.unread || 0) + 1; this.d.dayNotes = notes; this.d.notesSeen = false;
-    return { ...r, notes };
+    return { ...r, notes: notes.slice(1) };
   }
+  cards(pack) { return hasCards(pack) ? openCards(pack, this.d) : []; }
+  answer(pack, index, choice) { return answerCard(pack, this.d, index, choice); }
   // ---- locations: rear base and firebase (locations.json), arrival, R&R, which squads go out
   loc(pack) { return locOf(pack, this.d); }
   places(pack) { return placesFor(pack, this.d); }
@@ -195,6 +198,7 @@ export class Campaign {
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
     if (this.loc(pack) === 'rear' && !this.d.rear && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) this.moveForward(pack, notes);
+    if (hasCards(pack) && !this.d.over) { notes.push(...expireCards(pack, this.d)); const f = drawCard(pack, this.d); if (f) notes.push(f); }
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; this.d.notesSeen = false; return notes;
   }

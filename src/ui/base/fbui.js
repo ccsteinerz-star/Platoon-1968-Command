@@ -5,6 +5,7 @@ import { wordFor, stressOf, symptomOf } from '../../sim/base/meters.js';
 import { moraleOf } from '../../sim/rear.js';
 import { vacancies } from '../../sim/base/personnel.js';
 import { orderStatus, lineText } from '../../sim/supply.js';
+import { openCards, cardText } from '../../sim/base/events.js';
 import { fb, hasFb, detailsFor, defenseOf, progress, stateWord, setDetail, toTop, moveInQueue, menBySquad, sqName, readyOf, activityText, structDef, detailDef } from '../../sim/base/fbuild.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
@@ -13,6 +14,7 @@ export const moraleWord = (m) => (m >= 75 ? 'high' : m >= 55 ? 'steady' : m >= 4
 const moraleColor = (m) => (m >= 55 ? '#8fd16a' : m >= 40 ? '#e0b43c' : '#ff6a5a');
 
 export function platoonMorale(pack, d) { const a = Object.values(d.people).filter((p) => p.status === 'active' && !p.lt); return a.length ? a.reduce((s, p) => s + moraleOf(pack, p), 0) / a.length : 0; }
+export function decisionCount(d) { return d.cards ? d.cards.open.length : 0; }
 export function unreadCount(d) { return (d.unread || 0) + ((d.dayNotes || []).length && !d.notesSeen ? (d.dayNotes || []).length : 0); }
 
 // the strip on every base screen: time, pending things, the platoon's state
@@ -27,6 +29,7 @@ export function strip(pack, campaign) {
     f ? `${f.site} <b>${Math.round(defenseOf(pack, f) * 100)}%</b> built` : (campaign.loc(pack) === 'rear' ? 'Rear base' : ''),
     dy && dy.open ? '<b style="color:#e0b43c">Tasking open</b>' : '',
     orders ? `${orders} requisition${orders === 1 ? '' : 's'} on the way${late ? ` (${late} late)` : ''}` : '',
+    decisionCount(d) ? `<b style="color:#ff9a5a">${decisionCount(d)} decision${decisionCount(d) === 1 ? '' : 's'} waiting</b>` : '',
     un ? `<b style="color:#8fd1ff">${un} unread</b>` : '',
   ].filter(Boolean);
   return `<div class="stripbar">${bits.join(' <span class="sep">|</span> ')}</div>`;
@@ -86,6 +89,7 @@ export function showInTray(ui, pack, campaign, actions, back) {
   const d = campaign.d, dy = campaign.day(pack), items = [];
   if (dy && dy.open) items.push(`<b>Tasking open:</b> ${campaign.task(pack).title}. Go to the company CP.`);
   for (const n of d.dayNotes || []) items.push(n);
+  for (const c of (d.cardNotes || []).slice(0, 3)) items.push(`<b>${c.title}</b> (${dateOf(pack, c.cal)}): ${c.text}`);
   for (const o of (d.orderLog || []).slice(0, 4)) items.push(`<b>Requisition ${o.status}</b> (${dateOf(pack, o.cal)}): ${o.text}`);
   if (d.log && d.log.length) for (const n of d.log[d.log.length - 1].notes.slice(0, 4)) items.push(n);
   d.unread = 0; d.notesSeen = true;
@@ -108,4 +112,13 @@ export function showDetails(ui, pack, campaign, actions, back) {
     ui.modal.querySelectorAll('[data-q]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const [id, dir] = b.dataset.q.split(':'); if (dir === 'top') toTop(d, id); else moveInQueue(d, id, Number(dir)); actions.save(); render(); }; });
   };
   render();
+}
+
+// ---- decisions waiting (event cards). Answer now, or leave them; what is left open when the deadline passes has a cost.
+export function showCards(ui, pack, campaign, actions, back) {
+  const open = openCards(pack, campaign.d);
+  if (!open.length) return back();
+  const o = open[0], d = campaign.d, left = o.until - d.cal;
+  ui.showModal(`${strip(pack, campaign)}<h2>${o.def.title}</h2><p>${cardText(pack, o)}</p><p class="sub">${left <= 1 ? '<b style="color:#e0b43c">Needs an answer before the day is out.</b>' : `Open for ${left} more day${left === 1 ? '' : 's'}.`}${open.length > 1 ? ` ${open.length - 1} more waiting.` : ''}</p>`,
+    [...o.def.choices.map((c, i) => [(c.label || '').replace(/\{man\}/g, o.man ? o.man.name : ''), () => { const r = campaign.answer(pack, 0, i); actions.save(); ui.showModal(`${strip(pack, campaign)}<h2>${o.def.title}</h2><p>${r.text}</p>${r.notes.length ? li(r.notes) : ''}`, [[campaign.cards(pack).length ? 'Next decision' : 'Back', () => showCards(ui, pack, campaign, actions, back)]]); }]), ['Leave it for now', back]]);
 }

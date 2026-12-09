@@ -10,8 +10,8 @@ ok(G.sources.every((s) => s.rel.length && s.tasks.length), 'every intel source h
 const gen = (seed, day, heat = 0.4) => { const c = Campaign.fresh(seed); c.d.day = day; c.d.intensity = heat; c.d.task = null; return c.task(pack); };
 const a = gen(7, 3), b = gen(7, 3);
 ok(JSON.stringify(a) === JSON.stringify(b), 'the same seed and day give the same mission');
-const sigs = new Set(); for (let d = 0; d < 30; d++) { const t = gen(7, d); sigs.add(t.id + '|' + JSON.stringify(t.override.enemy && t.override.enemy.strength) + '|' + (t.intel && t.intel.grid)); }
-ok(sigs.size >= 25, `thirty days give ${sigs.size} different missions`);
+const sigs = new Set(); for (let d = 0; d < 30; d++) { const t = gen(7, d); if (t.kind === 'detail') continue; sigs.add(t.id + '|' + JSON.stringify(t.override.enemy && t.override.enemy.strength) + '|' + (t.intel && t.intel.grid)); }
+ok(sigs.size >= 20, `thirty days give ${sigs.size} different missions`);
 // hotter area, stronger enemy
 let hot = 0, cold = 0, n = 0; for (let d = 0; d < 60; d++) { const h = gen(3, d, 0.8), c = gen(3, d, 0.15); if (h.id === 'patrol' || h.id === 'bunkers') { hot += h.override.enemy.strength; cold += c.override.enemy.strength; n++; } }
 ok(n > 4 && hot > cold, `a hot area sends stronger enemy (${(hot / n).toFixed(2)} vs ${(cold / n).toFixed(2)})`);
