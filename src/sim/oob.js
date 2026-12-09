@@ -27,11 +27,13 @@ export function buildFriendly(w, mission) {
       const saved = w.roster && w.roster.people[slot]; // campaign: the same man as last mission
       const absentable = !isLeader && ['rifleman', 'grenadier', 'mg_bearer', 'mg_asst'].includes(roleId);
       if (saved && absentable && w.pack.base && w.pack.base.personnel && (saved.status === 'kia' || saved.status === 'rotated' || saved.status === 'invalided')) return null; // the slot stays empty until a replacement reports in (campaign.js dayStep)
-      if (saved && (saved.status === 'recovering' || saved.status === 'outprocessing') && roleId !== 'plt_ldr') return null;
+      const away = saved && (saved.status === 'recovering' || saved.status === 'outprocessing') && roleId !== 'plt_ldr';
+      const standIn = away && !absentable && w.pack.base && w.pack.base.personnel; // a leader (or the gunner) who is away for weeks: someone steps up, green, so no element is ever left empty
+      if (away && !standIn) return null;
       if (!saved && absentable && w.roster && w.roster.vacant && w.roster.vacant[slot]) return null; // never filled: still waiting for a man
       if (!saved && absentable && !w.rng.chance(fill)) return null;
       const keep = saved && saved.status === 'active';
-      const replacement = !!saved && (saved.status === 'kia' || saved.status === 'rotated' || saved.status === 'invalided');
+      const replacement = !!saved && (saved.status === 'kia' || saved.status === 'rotated' || saved.status === 'invalided' || !!standIn);
       const exp = keep ? saved.exp : replacement ? 'green' : (r.exp || ['green', 'seasoned', 'veteran'][w.rng.weighted(mix)]);
       const isLt = roleId === 'plt_ldr';
       if (keep) used.add(saved.name);

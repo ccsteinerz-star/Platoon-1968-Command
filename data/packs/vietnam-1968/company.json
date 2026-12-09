@@ -28,8 +28,8 @@
    "weight": 1.0,
    "light": true,
    "title": "Reconnaissance patrol",
-   "order": "{callsign}, this is {co}. Battalion wants eyes on the trail north of the firebase. Walk it to the checkpoint and report what you find. Expect nothing, plan for something. Over.",
-   "brief": "The company commander wants the trail north of the firebase checked for movement. Walk the platoon to the checkpoint and stay alive. Nothing says the trail is empty.",
+   "order": "{callsign}, this is {co}. Battalion wants eyes on the trail {dir} of the firebase. Walk it to the checkpoint and report what you find. Expect nothing, plan for something. Over.",
+   "brief": "The company commander wants the trail {dir} of the firebase checked for movement. Walk the platoon to the checkpoint and stay alive. Nothing says the trail is empty.",
    "goal": "Reach the checkpoint, or beat whatever is waiting on the way.",
    "quiet": 0.85
   },
@@ -53,7 +53,7 @@
    "pref": 0.5,
    "weight": 1.0,
    "title": "Ambush the trail",
-   "order": "{callsign}, this is {co}. A Kit Carson scout says a column uses the trail west of here at this time of day. Set an ambush on it and hit them when they are in the zone. Break contact before they can react in force. Over.",
+   "order": "{callsign}, this is {co}. A Kit Carson scout says a column uses the trail {dir} of here at this time of day. Set an ambush on it and hit them when they are in the zone. Break contact before they can react in force. Over.",
    "brief": "A scout reports an enemy column on this trail today. Set an ambush: squads in cover beside the marked kill zone, fire discipline on signal, machine guns to open.",
    "goal": "Destroy or break the column in the kill zone.",
    "quiet": 0.55
@@ -75,7 +75,7 @@
    "pref": 0.65,
    "weight": 0.8,
    "title": "Find and clear the bunkers",
-   "order": "{callsign}, this is {co}. Aerial recon marked a dug-in position in the draw east of the trail. Find it and clear it. Use your fire support, do not walk into it blind. Over.",
+   "order": "{callsign}, this is {co}. Aerial recon marked a dug-in position in the draw {dir} of the trail. Find it and clear it. Use your fire support, do not walk into it blind. Over.",
    "brief": "Aerial recon spotted a dug-in position: bunkers and spider holes, probably an NVA company element. Occupants hold fire until you are close.",
    "goal": "Clear the bunker complex.",
    "quiet": 0.45

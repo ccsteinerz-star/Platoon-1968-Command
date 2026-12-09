@@ -29,9 +29,16 @@ Owner: Dylan. This document records the owner's answers to a long design intervi
 
 ## 3. The owner's decisions (settled)
 
-**Base**
-- The base is **menus for now**, one menu per place. Graphics (desk-style panels, maps that change per base) come much later; the owner dropped the idea of a clickable base map for now.
-- Places for the beta: **Office** (all paperwork), **TOC** (tasking, briefing, planning), **aid station**, **supply**, **perimeter and defence** (a menu), **your hooch**, **EM club**. More can be added.
+**Base** (revised after playtest 1: two kinds of location, not one)
+- The base is **menus for now**, one menu per place. A clickable, persistent map comes later; the data model (locations, buildings, defendable areas in `data/packs/<id>/locations.json`) is built so that map can sit on top of it.
+- **Rear base** (battalion base camp, a Camp Evans type): battalion HQ, in-processing and assignment to company and platoon, the company orderly room, **EM club and officers' club**, PX, chaplain, finance, R&R processing, the large supply room, mail. The EM club and the company's office belong here, not at the firebase.
+- **Firebase:** platoon tents, the company CP (only when the company is forward), the aid station, the mortar pit, bunkers and perimeter, the supply point. No clubs, no PX.
+- The player starts at the **rear base** (arrival and in-processing, skippable), is assigned to a company and platoon, and waits there until the company is tasked to a region and moves to man a firebase. He returns to the rear only for realistic reasons: stand-down, R&R, being ordered back, rotation.
+- Missions are **generated from the current situation** (area intensity, recent contacts, intel sources of varying reliability) and delivered at the company CP; when the company is forward, extra tasking can also arrive over the radio. If the captain is not forward, orders come through battalion.
+- The player **picks which squads go** on a mission. A firebase held only by his platoon must keep a garrison on the perimeter, and can be probed or attacked while patrols are out.
+- Every patrol ends with a **return** (back through the wire, or a helicopter extraction depending on the mission); an ambush on the way back is possible.
+- Replacements: the platoon is usually understrength; new men trickle in over days, green; wounded men come back only after weeks. A full-strength platoon is rare.
+- Mines and booby traps: a point man or an experienced man can spot one. He stops and reports; the player chooses (go around, mark it, probe, call engineers).
 - Each day has **3 time blocks** (morning, afternoon, evening). Visits cost a block, but **some smaller, quicker visits are free**.
 - Planning and loadouts are allowed before patrols and planned missions. **On day 2 or later of a continuing operation, loadout and similar changes are locked** (supply comes only by helicopter or convoy).
 - Event cards: short cards. Events that involve the LT or need his judgement offer **choices with consequences**. Others are flavor with small effects.
@@ -70,13 +77,10 @@ Owner: Dylan. This document records the owner's answers to a long design intervi
 - Rule: once an operation is under way after day 1, loadout changes are locked; resupply arrives only by a helicopter or convoy request that the weather and the enemy can delay.
 
 ### 4.2 Base menus
-- **Office:** hub for all paperwork (4.3), the day's mail, the casualty board.
-- **TOC:** the Captain's tasking and any bad orders (accept, push back, with consequences), intel and S2 briefing, mission planning (4.9), radio net.
-- **Aid station:** wounded status, who returns to duty, hospital time, illness, the medic's report.
-- **Supply:** stock, requisitions, loadouts (existing system, extended).
-- **Perimeter and defence:** assign squads to bunkers and sectors, wire and claymores, mortar pit crews, the guard rotation. Shelling and false alarms stop being text-only and affect this.
-- **Hooch:** rest, letters home (the player writes, choosing tone), the LT's diary, medals case.
-- **EM club:** talk to men, event cards, morale.
+Which places exist depends on where the platoon is (`locations.json`).
+**Rear base:** battalion HQ (in-processing, assignment, orders), company orderly room and **Office** (all paperwork, mail, the casualty board), **EM club** and **officers' club** (talk to men or to officers; morale, trust, standing), PX, chaplain, finance, R&R processing, the large supply room (stock, requisitions, loadouts).
+**Firebase:** **company CP / TOC** (the captain's tasking and any bad orders; briefing and planning; radio net; when the captain is not forward the tasking comes by radio from battalion), **aid station** (wounded, who returns, the medic's report), **platoon tents** (talk to the squads, rest, letters, the diary), **mortar pit**, **bunkers and perimeter** (garrison, sectors, wire, claymores, guard rotation), **supply point** (small stock, requisitions that arrive from the rear).
+Shelling and false alarms stop being text only and affect the perimeter.
 
 ### 4.3 Paperwork (menus, period-correct)
 Each form is a short menu with a few real decisions, and a consequence on trust, standing, supply or a man's fate:
@@ -161,6 +165,24 @@ When the campaign ends (LT death, tour end, staff job) show an epilogue: what be
 - Playtest support from `docs/PLAYTEST.md` and `docs/BUGS.md` stays current (the F8 debug copy, the seed shown on screen).
 - Browser smoke test and a hidden dev menu are **recommended** to add when the owner agrees (the owner has not asked for them yet).
 
+### 4.17 Missions come from the war (added after playtest 1)
+- Tasks are templates in `company.json`; `src/sim/base/gen.js` (data `gen.json`) turns one into today's mission: enemy strength scaled by the area's heat, trail length and twistiness, mines, direction, an intel line (source, reliability A to F, information rating 1 to 6, grid), and a follow-up line after a recent contact. Seeded by campaign seed and day, so a campaign is repeatable.
+- Delivered at the company CP when the company is forward; otherwise relayed from battalion. Extra tasking can arrive over the radio when forward.
+- Missions do not take the whole platoon (4.18).
+
+### 4.18 Squads, garrison and the return (added after playtest 1)
+- The player picks which squads go. Headquarters always goes. At least one rifle squad (or a minimum headcount, `garrison.minMen` in data) stays on the perimeter. While the patrol is out the garrison can be probed or attacked; this is resolved off screen from the garrison's size, the area's heat and the bunkers, and reported in the debrief. (A playable defence while the Lieutenant is home is the existing firebase-attack mission.)
+- Every patrol ends with a return: walk back to the wire, or a helicopter extraction from a landing zone, set per mission type in data. A return ambush can happen.
+
+### 4.19 People: vacancies, replacements, recovery (added after playtest 1)
+- A dead, rotated or invalided man leaves his slot empty. Replacements report in over days (a chance each day, now and then two or three at once), green, with an occasional lucky seasoned man. Squad leaders, the gunner, the medic and the RTO are filled in the field by a man who steps up (assumption, because the sim cannot yet run a leaderless squad).
+- Wounded men return after weeks by their worst wound (light, serious, critical). A lasting wound (lost limb, blinded) ends his tour.
+- A full-strength platoon is rare.
+
+### 4.20 Mines and booby traps (added after playtest 1)
+- A mine goes off when a man steps on it (tested every tick along his path). The blast is graded by distance: light, serious, critical, killed; some serious and critical wounds are lasting.
+- A point man or an experienced man may spot one. He halts the group and reports "something here". The game pauses and the player decides: mark it and go around, probe it (a man works it out with a bayonet and a probe, with a risk), blow it in place, or call for engineers (a sweep that takes time).
+
 ## 5. Stages
 
 Each stage ends with: tests pass, docs and `docs/PLAYTEST.md` updated, committed and pushed to `main`, a plain-English report to the owner with what to test first.
@@ -173,7 +195,7 @@ Each stage ends with: tests pass, docs and `docs/PLAYTEST.md` updated, committed
 - Check and screenshot every screen added since v0.5 (later campaign days, the staff offer, the tour-end screen, the leave list, the radio entry for resupply). Fix what is broken.
 
 ### Stage 1: the base (menus), paperwork, events, people
-This is the owner's top priority.
+This is the owner's top priority. (Revised after playtest 1: the base is two locations, rear base and firebase; see section 3. Playtest 1 also added: generated missions, a squad picker with a firebase garrison, a return leg, a mine decision, and replacements that trickle in.)
 1. Rebuild the base screen as a hub with the places in 4.2, each a proper menu with a consistent style (a paper-and-clipboard look made with CSS is fine; no graphics).
 2. The 3-block day, free quick visits, and day-2 locking.
 3. Character creation (4.6).

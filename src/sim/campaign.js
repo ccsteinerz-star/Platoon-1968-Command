@@ -6,6 +6,7 @@ import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
+import { hasGen, generate } from './base/gen.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
@@ -45,7 +46,11 @@ export class Campaign {
     if (!hasCompany(pack)) return null;
     if (this.d.rear) return { id: 'standdown', rear: true, title: `Stand-down at ${pack.rear.base.name}`, day: this.d.day };
     if (this.d.intensity === null) this.d.intensity = pack.company.intensity.start;
-    if (!this.d.task || this.d.task.day !== this.d.day || !pack.missions[this.d.task.mission]) this.d.task = { ...pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask }), day: this.d.day };
+    if (!this.d.task || this.d.task.day !== this.d.day || !pack.missions[this.d.task.mission]) {
+      let t = pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask });
+      if (hasGen(pack)) t = generate(pack, { seed: this.d.seed, day: this.d.day, cal: this.d.cal, intensity: this.d.intensity, lastContact: this.d.lastContact }, t);
+      this.d.task = { ...t, day: this.d.day };
+    }
     return this.d.task;
   }
   // ---- supply (supply.json): stock at the firebase, the loadout the platoon draws, requisitions
@@ -153,6 +158,7 @@ export class Campaign {
     }
     if (hasPersonnel(pack)) initVacancies(pack, this.d);
     const seq = pack.campaign.sequence, cur = this.missionId(pack), tk = hasCompany(pack) ? this.task(pack) : null;
+    if (tk && summary.contact) this.d.lastContact = { task: tk.id, cal: this.d.cal };
     if (tk) { notes.unshift(debrief(pack, summary)); this.d.lastTask = tk.id; this.d.intensity = nextIntensity(pack, this.d.intensity, summary); this.d.task = null; }
     if (hasRear(pack) && tk) {
       afterMission(pack, this.d.people, summary);

@@ -1,0 +1,173 @@
+{
+ "_note": "Mission generator. A task from company.json is a template; this file says how each one is varied and how the intel behind it is described. Every number is rolled from the campaign seed and day, so the same campaign hands out the same missions. `scale` makes the enemy stronger when the area is hot. `vary` gives ranges per task id: strength (multiplier), distToKillZone, wobble (how twisty the trail is), mines. Source reliability A-F and information rating 1-6 follow the US intelligence rating convention (from memory, not yet verified: see docs/ROADMAP.md). Grid references are generic four-figure pairs, not real map squares. The ambush task is deliberately not varied in strength (its balance is settled).",
+ "scale": {
+  "perHeat": 0.8,
+  "pivot": 0.35,
+  "jitter": [
+   0.9,
+   1.12
+  ]
+ },
+ "fieldFill": 0.8,
+ "dirs": [
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest"
+ ],
+ "times": [
+  "at first light",
+  "in the morning",
+  "around midday",
+  "in the afternoon",
+  "toward dusk"
+ ],
+ "sources": [
+  {
+   "text": "an air observer",
+   "tasks": [
+    "cache",
+    "patrol",
+    "sniper",
+    "bunkers"
+   ],
+   "rel": [
+    "B",
+    "C"
+   ]
+  },
+  {
+   "text": "a Kit Carson scout",
+   "tasks": [
+    "ambush",
+    "patrol",
+    "sniper"
+   ],
+   "rel": [
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "text": "battalion S2",
+   "tasks": [
+    "*"
+   ],
+   "rel": [
+    "B",
+    "C"
+   ]
+  },
+  {
+   "text": "a radio intercept",
+   "tasks": [
+    "ambush",
+    "bunkers",
+    "perimeter"
+   ],
+   "rel": [
+    "C",
+    "D"
+   ]
+  },
+  {
+   "text": "sign found by an earlier patrol",
+   "tasks": [
+    "patrol",
+    "cache",
+    "bunkers",
+    "sniper"
+   ],
+   "rel": [
+    "B",
+    "C"
+   ]
+  },
+  {
+   "text": "a detainee",
+   "tasks": [
+    "bunkers",
+    "ambush",
+    "cache"
+   ],
+   "rel": [
+    "D",
+    "E"
+   ]
+  }
+ ],
+ "vary": {
+  "patrol": {
+   "strength": [
+    0.75,
+    1.3
+   ],
+   "distToKillZone": [
+    115,
+    185
+   ],
+   "wobble": [
+    22,
+    34
+   ]
+  },
+  "cache": {
+   "strength": [
+    0.7,
+    1.3
+   ],
+   "mines": [
+    3,
+    8
+   ],
+   "wobble": [
+    22,
+    34
+   ]
+  },
+  "ambush": {},
+  "sniper": {
+   "strength": [
+    0.8,
+    1.2
+   ],
+   "distToKillZone": [
+    115,
+    185
+   ],
+   "wobble": [
+    22,
+    34
+   ]
+  },
+  "bunkers": {
+   "strength": [
+    0.75,
+    1.25
+   ],
+   "distToKillZone": [
+    115,
+    185
+   ]
+  },
+  "lzsecure": {
+   "strength": [
+    0.85,
+    1.15
+   ]
+  },
+  "perimeter": {
+   "strength": [
+    0.8,
+    1.2
+   ]
+  }
+ },
+ "intelLine": "Intelligence: {source} ({rel}, information {info}). Grid {grid}, {time}.",
+ "followUp": "Yesterday's contact has battalion nervous about that ground. Walk it again."
+}

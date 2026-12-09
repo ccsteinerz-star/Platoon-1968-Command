@@ -20,4 +20,10 @@ Debug info: (paste from F8)
 (none reported yet)
 
 ## Fixed bugs
-(none yet)
+Playtest 1 (branch fix-playtest-1):
+- **Sound silent in the first missions of a campaign.** Cause: every mission is a new World whose sound events are numbered from 1, but the audio player remembered the highest number from the previous mission and skipped everything below it. Fix: the player resets when the world changes. The Sound button's tooltip and F8 now show the audio state (running, suspended, muted, how many sounds played). Test: `tests/audio.mjs`.
+- **Mines almost never hurt men.** Cause: mines were checked every half second against a 0.9 m circle and only for men above a minimum speed, so men crossing at pace stepped over them. Fix: a swept test every tick along the man's path; blasts are graded (light, serious, critical, killed) by distance, from data, and some are lasting (the man is invalided for the tour). Test: `tests/mines.mjs`.
+- **Could not get back to the firebase.** I could not reproduce a hard lock in 140 scripted menu steps through a whole 60-day campaign, so the cause is not proven. What can trap a player: a mission that does not end (the 20 minute game-time limit at 1x is a long wait) and no way out. Fix: a "Return to base" button in every campaign mission (breaks off the tasking, costs a little standing). Test: `tests/loop.mjs`. If it happens again press F8 and paste it.
+- **Platoon fully remanned after every mission.** Replacements were created at once for every dead man. Now slots stay empty and men arrive over days (see CHANGELOG). Test: `tests/personnel.mjs`.
+- **Missions were not random.** Fixed by a generator (`gen.json`, `tests/gen.mjs`).
+- **The X on a man's card did not close it.** Cause: the card was redrawn every tenth of a second, so the button was replaced between mouse press and release. Fix: redraw only when the text changes, and close on press. Clicking empty ground now also deselects the squad and closes the card. Browser check: `tests/browser_card.cjs`.
