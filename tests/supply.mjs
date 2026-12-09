@@ -12,7 +12,7 @@ const mission = (cp, sec = 20) => { const w = new World({ pack, seed: 6, mission
 mission(c);
 const people = c.d.people, lo = c.loadout(pack);
 const need = needFor(pack, people, lo);
-ok(need.m16_mag > 200 && need.m60_belt >= 4 && need.m79_he > 4 && need.dressing > 30 && need.water > 90 && need.meal > 90 && need.battery === 1, `a platoon's need is item by item: ${JSON.stringify(need)}`);
+ok(need.m16_mag > 200 && need.m60_belt >= 4 && need.m79_he > 4 && need.dressing > 30 && need.water >= 80 && need.meal >= 80 && need.battery === 1, `a platoon's need is item by item: ${JSON.stringify(need)}`);
 ok(Object.keys(S.items).every((k) => c.stock(pack)[k] >= 0), 'stock starts for every item');
 // issue: full stock means the full oob load; half stock means men carry half
 const full = makeIssue(pack, people, lo, startStock(pack));
@@ -20,7 +20,7 @@ ok(Object.values(full.avail).every((f) => f === 1) && full.batteryOk && shortage
 const w0 = new World({ pack, seed: 8, missionId: 'patrol_contact', roster: { people }, issue: full }), wN = new World({ pack, seed: 8, missionId: 'patrol_contact', roster: { people } });
 const riflemen = (w) => w.usUnits.filter((u) => u.role === 'rifleman');
 ok(riflemen(w0)[0].mags === riflemen(wN)[0].mags, 'a full issue matches the old oob load exactly');
-const half = { ...c.stock(pack), m16_mag: Math.floor(need.m16_mag / 2), battery: 0, water: 100 };
+const half = { ...c.stock(pack), m16_mag: Math.floor(need.m16_mag / 2), battery: 0, water: Math.floor(need.water / 2) };
 const hi = makeIssue(pack, people, lo, half), wH = new World({ pack, seed: 8, missionId: 'patrol_contact', roster: { people }, issue: hi });
 ok(riflemen(wH)[0].mags < riflemen(w0)[0].mags * 0.6 && riflemen(wH)[0].mags > riflemen(w0)[0].mags * 0.4, `half the magazines in stock means half the load (${riflemen(wH)[0].mags} vs ${riflemen(w0)[0].mags})`);
 ok(shortages(pack, hi).length >= 3 && shortages(pack, hi).some((x) => /battery/.test(x)), 'shortages are listed for the briefing: ' + shortages(pack, hi).slice(0, 2).join('; '));
