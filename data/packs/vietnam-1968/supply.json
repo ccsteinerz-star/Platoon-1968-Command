@@ -1,0 +1,168 @@
+{
+ "_note": "Item-level supply. Stock lives at the firebase. Before each mission the platoon draws a loadout (what the men carry); shortfalls in stock mean thinner loads. After it, what was used comes out of stock. Routine resupply trickles in daily; requisitions bring the rest after a delay and may be filled only in part. `weapon` links an item to the weapon whose magazines it feeds (oob roles give the base count of `mags`).",
+ "items": {
+  "m16_mag": {
+   "name": "5.56mm magazine (20 rd)",
+   "short": "M16 mags",
+   "category": "ammo",
+   "weapon": "m16a1",
+   "start": 560,
+   "cap": 900,
+   "routineDay": 14,
+   "fill": 0.95,
+   "step": 40,
+   "maxOrder": 400,
+   "weight": 0.3
+  },
+  "m60_belt": {
+   "name": "7.62mm belt (100 rd)",
+   "short": "M60 belts",
+   "category": "ammo",
+   "weapon": "m60",
+   "start": 48,
+   "cap": 90,
+   "routineDay": 1.2,
+   "fill": 0.85,
+   "step": 6,
+   "maxOrder": 60,
+   "weight": 2.5
+  },
+  "m79_he": {
+   "name": "40mm HE round",
+   "short": "M79 rounds",
+   "category": "ammo",
+   "weapon": "m79",
+   "start": 110,
+   "cap": 200,
+   "routineDay": 3,
+   "fill": 0.7,
+   "step": 10,
+   "maxOrder": 100,
+   "weight": 0.5
+  },
+  "dressing": {
+   "name": "Field dressing",
+   "short": "dressings",
+   "category": "medical",
+   "start": 160,
+   "cap": 240,
+   "routineDay": 4,
+   "fill": 0.9,
+   "step": 10,
+   "maxOrder": 100,
+   "weight": 0.1
+  },
+  "water": {
+   "name": "Water, 1 quart",
+   "short": "water (qt)",
+   "category": "water",
+   "start": 500,
+   "cap": 700,
+   "routineDay": 130,
+   "fill": 1.0,
+   "step": 50,
+   "maxOrder": 400,
+   "weight": 2.0
+  },
+  "meal": {
+   "name": "C-ration meal",
+   "short": "C-rat meals",
+   "category": "food",
+   "start": 340,
+   "cap": 500,
+   "routineDay": 75,
+   "fill": 1.0,
+   "step": 30,
+   "maxOrder": 300,
+   "weight": 0.9
+  },
+  "battery": {
+   "name": "BA-386 radio battery",
+   "short": "radio batteries",
+   "category": "comms",
+   "start": 8,
+   "cap": 14,
+   "routineDay": 0.5,
+   "fill": 0.9,
+   "step": 2,
+   "maxOrder": 10,
+   "weight": 0.9
+  }
+ },
+ "loadouts": {
+  "ammo": {
+   "light": {
+    "label": "Light",
+    "mult": 0.7,
+    "move": 1.04
+   },
+   "normal": {
+    "label": "Normal",
+    "mult": 1.0,
+    "move": 1.0
+   },
+   "heavy": {
+    "label": "Heavy",
+    "mult": 1.3,
+    "move": 0.94
+   }
+  },
+  "water": {
+   "2": {
+    "label": "2 qt",
+    "qt": 2
+   },
+   "3": {
+    "label": "3 qt",
+    "qt": 3
+   },
+   "4": {
+    "label": "4 qt",
+    "qt": 4
+   }
+  },
+  "meals": {
+   "2": {
+    "label": "2 meals",
+    "n": 2
+   },
+   "3": {
+    "label": "3 meals",
+    "n": 3
+   }
+  }
+ },
+ "default": {
+  "ammo": "normal",
+  "water": "3",
+  "meals": "3"
+ },
+ "need": {
+  "waterQt": 3,
+  "meals": 3,
+  "dressingsPerMan": 1,
+  "dressingsMedic": 12,
+  "batteriesPerRadio": 1
+ },
+ "effects": {
+  "thirstMove": [
+   0.8,
+   1.0
+  ],
+  "thirstNerve": [
+   0.9,
+   1.0
+  ],
+  "hungerNerve": [
+   0.94,
+   1.0
+  ],
+  "improvisedTreatChance": 0.6
+ },
+ "requisition": {
+  "delayDays": 2,
+  "convoyDelayChance": 0.15,
+  "convoyDelayDays": 3,
+  "convoyLostChance": 0.05
+ }
+}
