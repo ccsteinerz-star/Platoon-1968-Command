@@ -1,5 +1,6 @@
 // Who is in the platoon: vacancies, replacements trickling in, wounded men returning after weeks. No DOM. Data: base.json `personnel`.
 // Without `personnel` in the pack the old rules apply (a man who sat one mission out is back; the dead are replaced at the next mission).
+import { recoverBonus } from './fbuild.js';
 import { makeRng } from '../../core/rng.js';
 import { assignDeros, hasTour } from '../tour.js';
 
@@ -39,7 +40,7 @@ export function returnDays(pack, rng, wounds) {
 // Called each time the calendar has moved. Returns note lines.
 export function dayStep(pack, d) {
   const P = pack.base.personnel, notes = [];
-  for (const p of Object.values(d.people)) if (p.status === 'recovering' && p.returnCal !== undefined && d.cal >= p.returnCal) { p.status = 'active'; delete p.returnCal; notes.push(P.backNote.replace('{who}', `${p.rank ? p.rank + ' ' : ''}${p.name}`)); }
+  for (const p of Object.values(d.people)) if (p.status === 'recovering' && p.returnCal !== undefined && d.cal >= p.returnCal - recoverBonus(pack, d)) { p.status = 'active'; delete p.returnCal; notes.push(P.backNote.replace('{who}', `${p.rank ? p.rank + ' ' : ''}${p.name}`)); }
   const rng = makeRng(((d.seed * 53 + d.cal * 1009) >>> 0) || 1);
   let n = rng.chance(P.arrivalChance) ? 1 : 0; if (n && rng.chance(P.batchChance)) n += rng.int(P.batchExtra[0], P.batchExtra[1]);
   const used = new Set(Object.values(d.people).filter((p) => !GONE.includes(p.status)).map((p) => p.name));

@@ -2,6 +2,7 @@
 // Data: base.json `garrison`, locations.json `firebase.garrison`. The Lieutenant is not there (he is on the patrol or away), so the NCOs fight it.
 import { makeRng } from '../../core/rng.js';
 import { returnDays } from './personnel.js';
+import { hasFb, defenseMult } from './fbuild.js';
 
 export const hasGarrison = (pack) => !!(pack.base && pack.base.garrison && pack.locations);
 const sqOf = (slot) => slot.split(':')[0];
@@ -18,11 +19,12 @@ export function garrisonCheck(pack, d, men, days, tight) {
   const G = pack.base.garrison, rng = makeRng(((d.seed * 97 + d.cal * 1013 + d.done * 7) >>> 0) || 1), notes = [], heat = d.intensity ?? 0.4;
   if (!men.length) return notes;
   for (let k = 0; k < Math.max(1, Math.round(days)); k++) {
-    const pa = G.attack + G.attackHeat * heat, pp = G.probe + G.probeHeat * heat;
+    const sqs = [...new Set(men.map(sqOf))], fm = (kind) => (hasFb(pack) ? defenseMult(pack, d, kind, sqs) : 1);
+    const pa = Math.min(0.95, (G.attack + G.attackHeat * heat) * (fm('attack') > 1 ? 1 + (fm('attack') - 1) * 0.5 : fm('attack'))), pp = Math.min(0.95, (G.probe + G.probeHeat * heat) * fm('probe'));
     if (rng.chance(pa)) {
       // size of the attack against the size of the garrison: a thin garrison takes more
       const force = rng.range(G.attackForce[0], G.attackForce[1]), ratio = force / Math.max(1, men.length / G.menPerUnit);
-      let hits = Math.round(Math.max(0, rng.gauss() * 0.6 + G.attackHits * Math.min(2.5, ratio)) * (tight ? G.tightFactor : 1));
+      let hits = Math.round(Math.max(0, rng.gauss() * 0.6 + G.attackHits * Math.min(2.5, ratio)) * (tight ? G.tightFactor : 1) * (hasFb(pack) ? defenseMult(pack, d, 'attack', sqs) : 1));
       const dead = [], hurt = [];
       for (let i = 0; i < hits && men.length; i++) {
         const slot = men.splice(rng.int(0, men.length - 1), 1)[0], p = d.people[slot];

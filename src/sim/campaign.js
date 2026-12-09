@@ -8,6 +8,7 @@ import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, tr
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
+import { hasFb, startSite, dayFb, maybeRelocate } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
@@ -81,6 +82,7 @@ export class Campaign {
     const st = { seed: this.d.seed, cal: this.d.cal, people: this.d.people, intensity: this.d.intensity, lastHold: this.d.lastHold };
     const n = advanceTour(pack, st, days); this.d.cal = st.cal; this.d.lastHold = st.lastHold; notes.push(...n);
     if (hasPersonnel(pack) && days > 0) notes.push(...dayStep(pack, this.d));
+    if (hasFb(pack) && days > 0 && this.d.loc !== 'rear' && this.d.fb) { for (let k = 0; k < Math.max(1, Math.round(days)); k++) notes.push(...dayFb(pack, this.d, k === 0 && this.d.outCal && this.d.outCal.cal === this.d.cal ? this.d.outCal.squads : [])); maybeRelocate(pack, this.d, notes); }
     const lt = Object.values(this.d.people).find((p) => p.lt);
     if (lt && !this.d.over && lt.dep !== undefined && this.d.cal >= lt.dep) this.d.over = { reason: 'tour', cal: this.d.cal };
     if (!this.d.over && !this.d.staffDeclined && this.d.cal >= pack.tour.ltStaff.day) this.d.staffOffer = true;
@@ -109,6 +111,19 @@ export class Campaign {
     if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
     return lines;
   }
+  // The platoon exists from the first day (the base screens list its men), not only after the first patrol. `World` is passed in so this layer
+  // does not import the tactical sim: a throwaway world is built from the roster rules and its men are copied into the roster.
+  seedRoster(pack, World) {
+    if (Object.keys(this.d.people).filter((k) => !this.d.people[k].lt).length > 3) return;
+    const w = new World({ pack, seed: this.d.seed, missionId: pack.campaign.sequence[0], roster: this.rosterView() });
+    for (const u of w.usUnits) {
+      if (!u.slot || this.d.people[u.slot]) continue;
+      const p = this.d.people[u.slot] = { name: u.name, rank: u.rank, role: u.roleName, exp: u.exp, kills: 0, contact: 0, wounds: 0, missions: 0, status: 'active', replacement: false };
+      if (hasPersonality(pack)) Object.assign(p, profileFor(pack, this.d.seed, p.name, u.slot));
+      if (hasTour(pack)) assignDeros(pack, this.d.seed, u.slot, p, this.d.cal, 'initial');
+    }
+    if (hasPersonnel(pack)) initVacancies(pack, this.d);
+  }
   // ---- locations: rear base and firebase (locations.json), arrival, R&R, which squads go out
   loc(pack) { return locOf(pack, this.d); }
   places(pack) { return placesFor(pack, this.d); }
@@ -123,6 +138,7 @@ export class Campaign {
   moveForward(pack, notes) {
     const L = pack.locations, r = makeRng(((this.d.seed * 47 + this.d.cal * 13) >>> 0) || 1);
     this.d.loc = 'firebase'; this.d.arrival = false; this.d.coForward = r.chance(L.forwardChance); this.d.pending = true; this.d.lastTaskCal = undefined;
+    if (hasFb(pack)) notes.push(startSite(pack, this.d));
     notes.push(`The company is ordered to ${L.firebase.name}. The platoon lifts forward by helicopter. ${this.d.coForward ? 'The captain comes with the company and sets up the CP.' : 'The captain stays at battalion: tasking will come to you by radio.'}`);
   }
   canRR(pack) { const R = pack.base && pack.base.rr; return !!R && this.loc(pack) === 'firebase' && !this.d.rrTaken && this.d.cal >= R.from && !this.d.over && !this.d.rear; }
@@ -229,7 +245,7 @@ export class Campaign {
     if (tk && this.d.squads && hasGarrison(pack)) { // the men left behind held the firebase while the patrol was out
       const stay = garrisonRule(pack, this.d.people, this.d.squads).stay; const gn = garrisonCheck(pack, this.d, stay.slice(), 1, !!(this.d.flags && this.d.flags.perimeter && this.d.flags.perimeter.v === 'tight' && this.d.cal - this.d.flags.perimeter.cal <= 2)); notes.push(...gn);
     }
-    if (tk) this.d.squads = null;
+    if (tk) { this.d.outCal = { cal: this.d.cal, squads: this.d.squads ? this.d.squads.slice() : ['sq1', 'sq2', 'sq3', 'wpn'] }; this.d.squads = null; }
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;

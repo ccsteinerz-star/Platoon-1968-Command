@@ -58,4 +58,8 @@ ok(rn && r.d.cal === cal0 + pack.base.rr.days && lt.stress < 70 && !r.canRR(pack
 // radio tasking when the captain is forward (a paid visit can open one)
 let radio = 0; for (let s = 1; s <= 60; s++) { const q = mk(200 + s); q.endArrival(); q.d.loc = 'firebase'; q.d.coForward = true; q.d.pending = false; q.d.cal = 4; q.d.intensity = 0.9; q.d.lastTaskCal = 3; q.day(pack); q.d.pending = false; const v = q.visit(pack, 'perimeter', 'walk'); if (v.ok && q.d.pending) radio++; }
 ok(radio > 0, `new tasking sometimes arrives by radio when the captain is forward (${radio} of 60)`);
+// the start: creating the Lieutenant puts the campaign at the REAR base, in arrival, with no patrol possible
+{ const q = Campaign.fresh(77); q.setLt(pack, { name: 'Test Man', hometown: 'Dayton, Ohio', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, 2).map((x) => x.id), flaws: [pack.lt.flaws[0].id], statement: '' });
+  ok(q.d.loc === 'rear' && q.d.arrival === true && q.loc(pack) === 'rear', 'a new campaign starts at the rear base, in arrival');
+  ok(!q.day(pack).canGoOut, 'no patrol can be started from the rear base'); }
 console.log(fails ? `${fails} FAILED` : 'all location tests passed'); process.exit(fails ? 1 : 0);
