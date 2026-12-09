@@ -3,7 +3,7 @@
 import { makeRng } from '../../core/rng.js';
 import { addTrust, addStanding, addStress, stressOf, symptomOf } from './meters.js';
 import { addMorale } from '../rear.js';
-import { dateOf } from '../company.js';
+import { dateOf, areaMood } from '../company.js';
 
 export const hasDays = (pack) => !!(pack.base && pack.base.days);
 const clamp = (x) => Math.max(0, Math.min(100, x));
@@ -67,6 +67,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   const E = ch.effects || {}, who = E.to ? targets(pack, d, E.to, arg) : [];
   if (E.to && !who.length) return { ok: false, text: E.to === 'recovering' ? 'Nobody from your platoon is in the aid station.' : 'There is nobody there to do that for.' };
   s.used += ch.cost; s.did[placeId + ':' + ch.id] = 1;
+  const t0 = d.meters.trust, s0 = d.meters.standing, mor0 = who.map((p) => p.morale ?? (pack.rear ? pack.rear.morale.start : 0)), str0 = who.map((p) => stressOf(pack, p));
   if (E.trust) addTrust(pack, d, E.trust);
   if (E.standing) addStanding(pack, d, E.standing);
   for (const p of who) { if (E.stress) addStress(pack, p, E.stress); if (E.morale && pack.rear) addMorale(pack, p, E.morale); }
@@ -78,7 +79,14 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
     const rr = makeRng(((d.seed * 61 + d.cal * 811 + s.used * 17) >>> 0) || 1);
     if (rr.chance(R.chance + R.heatScale * R.chance * (d.intensity ?? 0.4))) { d.pending = true; extra = ' ' + R.text.replace('{callsign}', pack.company.commander.platoonCallsign).replace('{co_rank}', pack.company.commander.rank).replace('{co_name}', pack.company.commander.name); d.radioDay = d.cal; }
   }
-  return { ok: true, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + extra };
+  // what it changed, in plain numbers (the purpose rule: nothing happens silently)
+  const fx = [], sg = (x) => (x > 0 ? '+' : '') + (Math.round(x * 10) / 10);
+  if (Math.abs(d.meters.trust - t0) >= 0.05) fx.push(`the men's trust ${sg(d.meters.trust - t0)}`);
+  if (Math.abs(d.meters.standing - s0) >= 0.05) fx.push(`battalion standing ${sg(d.meters.standing - s0)}`);
+  if (who.length && E.morale) { const dm = who.reduce((a, p, i) => a + ((p.morale ?? 0) - mor0[i]), 0) / who.length; if (Math.abs(dm) >= 0.05) fx.push(`morale of ${who.length === 1 ? 'the man' : who.length + ' men'} ${sg(dm)}`); }
+  if (who.length && E.stress) { const ds = who.reduce((a, p, i) => a + (stressOf(pack, p) - str0[i]), 0) / who.length; if (Math.abs(ds) >= 0.05) fx.push(`${who[0].lt ? 'your stress' : 'stress'} ${sg(ds)}`); }
+  if (ch.intel) { const mood = areaMood(d.intensity ?? 0.4), lc = d.lastContact ? d.cal - d.lastContact.cal : null; extra += ` The area is ${mood}${lc !== null ? `; the last contact was ${lc === 0 ? 'today' : lc + ' day' + (lc === 1 ? '' : 's') + ' ago'}` : '; nothing has been reported lately'}.`; }
+  return { ok: true, fx, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + extra + (fx.length ? ` [${fx.join('; ')}]` : '') };
 }
 
 // Free information choices: lines of plain text.

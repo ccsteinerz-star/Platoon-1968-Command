@@ -346,7 +346,8 @@
      "effects": {
       "standing": 1
      },
-     "text": "The S-2 gives you ten minutes and a map. You are not told everything."
+     "text": "The S-2 gives you ten minutes and a map. You are not told everything.",
+     "intel": true
     }
    ]
   },
@@ -393,7 +394,8 @@
      "effects": {
       "standing": 1.5
      },
-     "text": "The S-3 shows you the map. He is guarded, but he tells you where the pressure is going to be."
+     "text": "The S-3 shows you the map. He is guarded, but he tells you where the pressure is going to be.",
+     "intel": true
     }
    ]
   },
