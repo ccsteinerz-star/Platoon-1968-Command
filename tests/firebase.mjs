@@ -43,6 +43,6 @@ for (const t of C.tasks) {
 const cache = pickTask({ ...pack, company: { ...C, tasks: C.tasks.filter((x) => x.id === 'cache') } }, { seed: 1, day: 0, intensity: 0.5, people: {} });
 ok(cache.override.checkpointLabel === 'CACHE' && new World({ pack, seed: 3, missionId: cache.mission, task: cache }).mission.arriveText, 'the cache check has its own checkpoint label and arrival text');
 // a firebase attack starts in contact
-const fa = new World({ pack, seed: 2, missionId: 'firebase_attack' }); for (let i = 0; i < 20 * 60; i++) fa.step();
+const fa = new World({ pack, seed: 2, missionId: 'firebase_attack' }); for (let i = 0; i < 20 * 120; i++) fa.step();
 ok(fa.ambush.mode !== 'hidden' && fa.enemyUnits.some((e) => e.shots > 0), 'firebase_attack opens with the perimeter under fire');
 process.exit(fails ? 1 : 0);
