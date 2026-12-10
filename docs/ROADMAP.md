@@ -25,7 +25,7 @@ Radio net with unguaranteed answers: artillery/mortars, gunships, medevac, helo 
 Item-level supplies and requisition, medical system (wound types, evac chain), personalities and traits, promotions and replacements.
 
 ## Phase 5: art and periods
-Base art, more scenarios and period packs, port to Godot if warranted. Move to Claude Code + git when multi-file work gets heavy.
+Base art, more scenarios and period packs, The game stays in the browser; an `.exe` may come much later (see `docs/PACKAGING.md`). Godot is not planned.
 
 ## Added from play-testing notes (Dylan)
 - **Helicopter resupply and helipads.** (v1.2 done: the resupply ship `Slick` and the field LZ. Still to do: a permanent firebase helipad, mail and men on the lift, lift availability tied to weather and intensity.) A support asset in `support.json` (a new `KINDS` handler, per `docs/SUPPORT.md`) plus a supply mechanic: a helipad at the firebase and a landing point in the field, loads of ammunition, water, rations, medical stores, mail, and men. Depends on item-level supply (Phase 4).
@@ -128,10 +128,11 @@ Done: squad formations (file, staggered column, wedge, line, vee) with spacing s
 - **FM 7-10 and FM 21-75 are not in `docs/references/`** (only the seven manuals listed in its README). I could not get the Vietnam-era FM 7-10 (1960s editions), FM 7-11 perimeter defense, or FM 21-75 text. The 50 percent alert, stand-to, claymore and listening-post layouts are therefore unconfirmed for the era. Next step: Dylan adds those PDFs, or ask me to find the 1960s editions on DTIC or archive.org.
 - Not yet checked: how long platoons really stayed in one patrol base, how often they moved, how often air resupply was used for a platoon patrol, whether Marine and Army practice differed (FMFRP 12-40 is Marine).
 
-## Choosing how much of the platoon goes out (added 2026-12-10, asked by Dylan)
+## Force choice, supply realism and the Lieutenant's place (Dylan's direction, 2026-12-10)
 **Already built:** you do not have to send the whole platoon. Before a mission you pick which squads go (the platoon HQ with the Lieutenant always goes). The squads left behind hold the firebase, and at least 6 men must stay (`locations.json` `garrison.minMen`); the off-screen garrison check runs for every day the patrol is out (`garrison.js`), and walking the wire first helps it. The one exception is the firebase attack, which is always the full platoon (`fullPlatoon`). Code: `campaign.setSquads`, `squadsOut`, `World` option `squads`.
-**Gaps to close (planned, in this order):**
-1. The enemy does not scale to the size of your force. A single squad sent on a hot landing zone meets the same enemy as the full platoon. Fix: the company brief names a recommended force, and the enemy strength is scaled by it.
-2. The squad picker should warn when the force is too small for the tasking ("Company wants at least two squads").
-3. Fewer men out should mean less supply used and less fatigue; today the supply draw ignores force size.
-4. Recon and quiet taskings ought to prefer a small team (a squad), with a bonus to stealth.
+**Dylan's decisions, to build later (Alpha unless noted):**
+1. **Enemy response is not scaled to your force.** It comes from enemy presence in the area, how alerted they are, and how fast they can reach the landing zone to fire on it. This needs an enemy-presence model per area (strength, alert level, distance and travel time to each site). Until then the generated missions stay as they are.
+2. **Squad sergeants warn you.** If the force looks too small for the job a squad sergeant says so in his own words ("Sir, with one squad we will not cover both flanks of that hamlet"). **Every voice line gets several variations**, and later the wording and willingness to speak up depend on the man's personality (`personality.json`). This is a standing rule for all text written from now on (see `docs/WRITING.md`).
+3. **Supply scales with the men and what they did**, and is realistic: food (rations), water, cigarettes, ammunition, boots, socks and the rest. Fatigue by force size stays as it is. Needs a consumption model per man per day and per action in `supply.json`.
+4. **Detection scales with group size, both ways.** A bigger unit is easier to see, hear and smell. We also spot, hear and smell enemy, friendly and civilian groups when they are large enough. Recon and quiet taskings therefore favor small teams. Builds on `visibility.js` and `perception.js`.
+5. **The Lieutenant does not always have to go out.** Eventually he can command from the base (radio, map, the company net) and the game must make that interesting, engaging and realistic, not a way to dodge risk. Open design question; to be worked out in the Alpha design pass (ideas: he runs the fire support and medevac net, sees only what the patrol reports, the radio delay and fog of war apply, the platoon sergeant leads in the field and his decisions reflect his own personality; the Lieutenant's presence matters for morale, trust and the Captain's view).

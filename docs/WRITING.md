@@ -28,3 +28,6 @@ Run `node tests/cards.mjs`. It checks the schema, the 60-word limit, unknown eff
 
 ## What not to invent
 Real units, real named people, real dates of real events, real medals' wording and real regulations' numbers. Where a detail needs a fact (a regulation, a form, a ration), look it up or leave it general, and say in ROADMAP.md that it is unverified.
+
+## Voice lines need variety (Dylan, 2026-12-10)
+Any line a man says, shouts or radios (text for now) must have several variations so the same line does not repeat, and it should eventually depend on who is speaking (his personality in `personality.json`, rank and role). When you add a new line, write at least three versions. Existing single-version lines (NCO shouts, "Man down!", radio calls, the squad sergeant warnings) are to be widened during the Alpha text pass.

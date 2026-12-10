@@ -57,7 +57,7 @@ The game runs in a browser from one file (`dist/game.js`). About 31 automated te
 | 5 | Combat feel | Done for the Slice: autonomy, stress states, fog follows what men see, sectors of fire, NCO nag throttled. Missing: lost squad leaders, friendly alerts |
 | 6 | Firebase build-up plus the Slice sequence | Done: bare start, mortar attack in about 2 days, then night attacks (`slice.json`). Missing: supply by convoy |
 | 7 | Mission variety | Partly done: landing zone security (`lz_hold`) and recon (`recon_post`) have their own rules; base defense and night defense exist. Cordon, escort and bridge are still retellings of the patrol, ambush and hot LZ. Missing: cordon and search with civilians and ROE, medevac mission, convoy escort (vehicles) |
-| 7b | Force choice (send part of the platoon) | Built (squad picker, garrison minimum). Gaps: enemy does not scale to force, no too-small warning, supply ignores force size (ROADMAP, "Choosing how much of the platoon goes out") |
+| 7b | Force choice (send part of the platoon) | Built (squad picker, garrison minimum). Dylan's direction for the rest (enemy response from area presence and alert level, sergeant warnings with varied voice lines, realistic supply per man, group-size detection, the Lieutenant commanding from the base) is in `docs/ROADMAP.md` |
 | 8 | Larger persistent map, field camps, multiday patrols | Deferred by design |
 | - | VC baiting, re-ambush, mines in front of ambush positions, stand-to, fighting from villages among civilians | Not built; needs a source (FM 21-50 turned out to be a Ranger training manual with no ambush layouts) |
 | - | Civilians, ROE, atrocity and court-martial system | Not built (a pillar) |
