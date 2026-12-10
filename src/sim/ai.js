@@ -362,6 +362,8 @@ export function updateUnit(w, u, dt) {
       if (el) { el.contactT = w.time; el.threat = { x: lt.x, y: lt.y, t: w.time }; if (u.side === 'us') w.noticeFire(u, el); }
     }
   }
+  // locked up: a man who froze does nothing until it passes
+  if (u.freezeT > 0) { u.freezeT -= dt; u.posture = 'prone'; u.burstLeft = 0; u.path = null; if (u.freezeT <= 0) u.supp = Math.min(u.supp, 40); return; }
   // broken nerve: run from the threat
   if (u.brokenT > 0) {
     u.brokenT -= dt;

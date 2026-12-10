@@ -11,6 +11,7 @@ import { showLtCreation } from './base/creation.js';
 import { showEpilogue } from './base/epilogue.js';
 import { showBase } from './base/hub.js';
 import { wordFor, stressOf } from '../sim/base/meters.js';
+import { mindOf, mindLabel } from '../sim/mind.js';
 
 const CMDS = [
   { id: 'move', label: 'Move', key: 'm', pt: true },
@@ -273,7 +274,7 @@ export class UI {
       <div class="bars"><span>Health</span><div class="bar2"><i style="width:${hp}%;background:${hp > 55 ? '#7bb661' : hp > 25 ? '#e0b43c' : '#d9473a'}"></i></div>
       <span>Under fire</span><div class="bar2"><i style="width:${Math.min(100, u.supp / pin * 100)}%;background:#e98a3c"></i></div></div>
       <div>${u.wdef.name}: ${u.mag} in mag, ${u.mags} spare${u.dry ? ' <b class="bad">(dry)</b>' : ''}</div>
-      <div>Nerve: ${nerve}</div>
+      <div>Nerve: ${nerve}${u.status === 'ok' || u.status === 'wounded' ? ` · now <b class="mind-${mindOf(w, u)}">${mindLabel(w, mindOf(w, u))}</b>` : ''}</div>
       ${this.formLine(u)}
       <div>Record: ${u.kills} kill${u.kills === 1 ? '' : 's'}, ${u.shots} shots, ${u.hits} hits</div>
       <div class="wl"><b>Wounds</b><ul>${wl}</ul></div>`;

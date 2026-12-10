@@ -94,7 +94,8 @@ Done: squad formations (file, staggered column, wedge, line, vee) with spacing s
 - Reaction times, hesitation chances, cooldowns, break thresholds and the VC flank, rear guard and sniper numbers are invented.
 - Night spacing needs a night flag on missions, which no mission has yet (the hook is in place).
 - The sector of fire is shown and held but does not yet change detection (perception is all-round).
-- Not done: VC baiting, fighting from villages among civilians, mines in front of ambush positions, re-ambush, stand-to, FM 21-50 layouts.
+- Not done: VC baiting, fighting from villages among civilians, mines in front of ambush positions, re-ambush, stand-to. Correction: FM 21-50 is a Ranger training manual (antiguerrilla chapter, encirclement and counter-pursuit ambush diagrams, resupply tables); I read the pages I could find and it has no ambush or roadblock layouts to build from. Baiting and re-ambush need a different source (the VC tactics paper in references/).
+- Stress states (calm, shaken, rattled, panicked, shut down) and the "Man down!" shout are built (`src/sim/mind.js`, doctrine `mind`). Unverified: every threshold, the freeze chance and times, the shout range.
 
 ## Future: field camps (multiday patrols), recorded 2026-12-09, NOT BUILT
 **Why:** platoons spent much of their time on multiday jungle patrols, so the game needs places to stop. Do not build until these exist: the larger persistent map, food, water and rest systems, and fog of war that follows what men see. (VISION_V2 section 6 lists it under Defer.)

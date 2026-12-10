@@ -9,7 +9,7 @@ Source documents Dylan supplied. The sim's tactics are drawn from these. The num
 | `fmfrp_12-43_mines_and_booby_traps.pdf` | FMFRP 12-43, Mines and Booby Traps | Where traps go (bends, low spots), spacing and dispersion against them |
 | `vc_tactics_khanh_hoa.pdf` | NIC report 088/68, "New VC Tactics in Khanh Hoa Province" (scan) | "Sticking to the target": VC platoons fight inside villages to deter air and artillery; leave when support is called |
 | `cia_rdp79b01737a000200060034.pdf` | DIA report on a captured VC activity plan, Jan 1968 (scan) | Tet-period VC aims: besiege posts, seize hamlets, arm the people; background for later missions |
-| `fm_21-50.pdf` | FM 21-50, Ranger Training and Ranger Operations (1962, scan) | Ambush and roadblock operations, airmobile operations, patrol orders (not yet mined in detail) |
+| `fm_21-50.pdf` | FM 21-50, Ranger Training and Ranger Operations (1962, scan) | Ranger training and operations: antiguerrilla chapter (encirclement, counter-pursuit ambush diagrams), extended-patrol logistics. No ambush or roadblock layouts as I first thought |
 
 ## What is in the game from them
 - **US squad leaders act on their own** after contact (`src/sim/tactics.js`): hit a near ambush hard, fire and maneuver against a far one (base of fire plus a flank), break contact by bounds when hurt, answer unseen fire with volume of fire. They shout it in the radio log. The player can switch this off per squad or just give an order.

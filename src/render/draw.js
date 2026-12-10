@@ -160,6 +160,8 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
       if (u.posture === 'prone') { ctx.fillStyle = col; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(x, y, rr * 0.55, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       ctx.strokeStyle = '#e8e2c8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(u.heading) * rr * 1.8, y + Math.sin(u.heading) * rr * 1.8); ctx.stroke();
       if (u.status === 'wounded') { ctx.fillStyle = '#d9473a'; ctx.beginPath(); ctx.arc(x + rr * 0.8, y - rr * 0.8, rr * 0.4, 0, 7); ctx.fill(); }
+      if (u.side === 'us' && u.freezeT > 0) { ctx.strokeStyle = '#c9a0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rr + 5, 0, 7); ctx.stroke(); }
+      else if (u.side === 'us' && u.brokenT > 0) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rr + 5, 0, 7); ctx.stroke(); }
       if (u.supp > w.pinOf(u)) { ctx.strokeStyle = '#ff9a3c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, rr + 3, 0, 7); ctx.stroke(); }
       if (u.isLt) { ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.max(9, rr)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('LT', x, y + rr * 0.35); }
       else if (u.medic) {

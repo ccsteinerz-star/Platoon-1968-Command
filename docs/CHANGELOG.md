@@ -119,3 +119,8 @@ Newest first. Each entry: date, version, what changed, what Dylan should test.
 - Arrival scenes show their effect numbers.
 - After a patrol the AAR, casualty report and award recommendation come due; you fill them in with true or padded answers. Padded answers can be caught once, a few days later. An unwritten AAR is penalised after 3 days.
 - Unverified: due-trigger rules, award/AAR numbers, waiting-task grace and penalties.
+
+## Stress as visible states, "Man down!"
+- Each man shows a state on his card and the map: calm, shaken, rattled, panicked, shut down (`src/sim/mind.js`, doctrine `mind`). Panicked and shut-down men get a coloured ring on the map.
+- When a man goes down or is killed, the nearest man shouts "Man down! ... Medic!" and the men around him are shaken for 20 s. A jumpy or green man already under fire right beside it may lock up for 4 to 9 s (no firing, no moving). Never the LT or medics.
+- Unverified: all thresholds, freeze chance and times, shout range. First pass at freezing was too harsh (hot LZ lost every run), so it is rare.

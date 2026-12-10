@@ -140,6 +140,28 @@
   "friendKilled": 8,
   "radius": 25
  },
+ "mind": {
+  "_note": "How a man is holding up, shown on his card and the map. rattled/shaken are fractions of the suppression at which he would panic. A casualty within `radius` metres shakes the men near it for `shakenSeconds`; a man who is already under fire (supp over freezeSupp) with nerve under freezeNerve may lock up for freezeTime seconds (no firing, no moving). Assumptions, not research.",
+  "shaken": 0.4,
+  "rattled": 0.75,
+  "radius": 25,
+  "shoutRange": 40,
+  "shakenSeconds": 20,
+  "freezeSupp": 30,
+  "freezeNerve": 0.95,
+  "freezeChance": 0.07,
+  "greenFreeze": 0.07,
+  "freezeRadius": 12,
+  "freezeTime": [4, 9],
+  "shout": "Man down! {who} is hit! Medic!",
+  "states": {
+   "calm": "Calm",
+   "shaken": "Shaken",
+   "rattled": "Rattled",
+   "panicked": "Panicked",
+   "shutdown": "Shut down"
+  }
+ },
  "mineHandling": {
   "_note": "What happens when a man spots a mine. He halts the squad and reports; the player chooses (the game pauses). `expMult` scales the chance that an ordinary man (not the point man) spots one by experience. `probeTime` seconds, `probeRisk` the chance the probe sets it off (the prober takes the blast). `blowTime` seconds to place a charge and clear back. `engineerDelay` seconds until engineers arrive and lift every spotted mine. `avoidR` the distance men keep from a marked mine. `auto` is the decision when nobody is there to ask (tests and simulations).",
   "expMult": {

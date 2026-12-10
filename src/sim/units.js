@@ -14,7 +14,7 @@ export function makeUnit(w, o) {
     wdef, wkey: o.weapon, mag: wdef.mag, mags: o.mags, dry: false,
     fireT: w.rng.range(0, 1), burstLeft: 0, shotT: 0, reloadT: 0, firedT: -99, soundT: -99,
     exp: o.exp || 'seasoned', aim: exp.aim * w.rng.range(0.9, 1.1), detect: exp.detect * w.rng.range(0.9, 1.1) * (o.detectMult || 1), nerve: exp.nerve * w.rng.range(0.85, 1.15),
-    supp: 0, brokenT: 0, hitT: -99, lastHitDir: null,
+    supp: 0, brokenT: 0, freezeT: 0, shakenUntil: 0, hitT: -99, lastHitDir: null,
     seeThru: o.seeThru || 1, // scoped optics: foliage hides targets from this man less
     radio: !!o.radio, medic: !!o.medic, isLt: !!o.isLt,
     known: new Map(), target: null, targetT: 0,

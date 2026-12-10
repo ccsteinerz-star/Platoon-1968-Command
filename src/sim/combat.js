@@ -2,6 +2,7 @@
 import { rayCircle, pointRayDist } from '../core/math.js';
 import { isActive, isLive } from './units.js';
 import { emitSound } from './perception.js';
+import { manDown } from './mind.js';
 
 const OUT = { t: 0 };
 
@@ -28,7 +29,7 @@ export function damage(w, u, amount, from, kind, wound) {
       u.bleed = w.rng.range(wd.bleedOut[0], wd.bleedOut[1]);
       u.burstLeft = 0; u.path = null;
       if (from && from !== u) { from.kills++; u.creditedDown = true; }
-      w.event('casualty', u, from);
+      w.event('casualty', u, from); manDown(w, u);
     }
     return;
   }
@@ -41,7 +42,7 @@ export function kill(w, u, from) {
   u.status = 'dead'; u.state = 'dead'; u.posture = 'prone'; u.hp = Math.min(u.hp, -50); u.burstLeft = 0;
   if (from && from !== u && !u.creditedDown) from.kills++;
   if (was === 'down') u.diedOfWounds = true;
-  w.event(was === 'down' ? 'died' : 'killed', u, from);
+  w.event(was === 'down' ? 'died' : 'killed', u, from); if (was !== 'down') manDown(w, u);
   // nearby friends feel it
   const wd = w.pack.doctrine.morale;
   for (const v of w.units) {
