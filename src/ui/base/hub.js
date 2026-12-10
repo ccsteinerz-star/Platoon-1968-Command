@@ -131,8 +131,10 @@ export function showDetailTask(ui, pack, campaign, actions, t) {
 // Passes: pick up to the quota of men for leave in Saigon. They go for the rest of the stand-down and report back when it ends (some in trouble).
 export function showLeave(ui, pack, campaign, actions) {
   const o = campaign.leaveOffer(pack);
-  ui.showModal(`<h2>Passes</h2><p>${o.text}</p><div class="leave" style="max-height:44vh;overflow:auto;padding-right:6px;border-top:1px solid #3a4630;border-bottom:1px solid #3a4630;margin:6px 0">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}, morale ${Math.round(c.morale ?? pack.rear.morale.start)}</span></label>`).join('')}</div>`,
-    [['Send them on leave', () => { campaign.setLeave(pack, [...ui.modal.querySelectorAll('input:checked')].map((i) => i.dataset.slot)); actions.save(); showBase(ui, pack, campaign, actions); }], ['Nobody goes', () => { campaign.setLeave(pack, []); actions.save(); showBase(ui, pack, campaign, actions); }], ['Back', () => showBase(ui, pack, campaign, actions)]]);
-  const boxes = [...ui.modal.querySelectorAll('input')];
-  boxes.forEach((b) => b.addEventListener('change', () => { const n = boxes.filter((x) => x.checked).length; boxes.forEach((x) => { x.disabled = !x.checked && n >= o.quota; }); }));
+  ui.showModal(`<h2>Passes</h2><p>${o.text}</p><div class="leave" style="max-height:44vh;overflow:auto;padding-right:6px;border-top:1px solid #3a4630;border-bottom:1px solid #3a4630;margin:6px 0">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}, morale ${Math.round(c.morale ?? pack.rear.morale.start)}</span></label>`).join('')}</div><label style="display:block;margin:6px 0"><input type="checkbox" id="pad"> Slip one more name onto the list than the quota allows (the S-1 may count)</label>`,
+    [['Send them on leave', () => { campaign.setLeave(pack, [...ui.modal.querySelectorAll('input[data-slot]:checked')].map((i) => i.dataset.slot), ui.modal.querySelector('#pad').checked); actions.save(); showBase(ui, pack, campaign, actions); }], ['Nobody goes', () => { campaign.setLeave(pack, []); actions.save(); showBase(ui, pack, campaign, actions); }], ['Back', () => showBase(ui, pack, campaign, actions)]]);
+  const boxes = [...ui.modal.querySelectorAll('input[data-slot]')], padBox = ui.modal.querySelector('#pad');
+  const lim = () => o.quota + (padBox.checked ? 1 : 0);
+  const upd = () => { const n = boxes.filter((x) => x.checked).length; boxes.forEach((x) => { x.disabled = !x.checked && n >= lim(); }); };
+  boxes.forEach((b) => b.addEventListener('change', upd)); padBox.addEventListener('change', upd);
 }

@@ -63,6 +63,7 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
   const s = zoom / PX_PER_M;
   ctx.imageSmoothingEnabled = zoom < 6;
   ctx.drawImage(mapCv, cam.sx(0), cam.sy(0), mapCv.width * s, mapCv.height * s);
+  if (w.night) drawNight(ctx, cam, w);
   if (ui.fog) drawFog(ctx, cam, w);
 
   // ordered destinations
@@ -267,6 +268,20 @@ function drawCasualty(ctx, cam, u, r) {
   if (!dead && !u.stabilized) { const pr = (performance.now() % 1200) / 1200; ctx.save(); ctx.globalAlpha = 1 - pr; ctx.beginPath(); ctx.arc(x, y, k * (1.2 + pr * 1.6), 0, 7); ctx.stroke(); ctx.restore(); }
   if (!dead && u.stabilized) { ctx.fillStyle = '#7be0a0'; ctx.beginPath(); ctx.arc(x + k, y - k, k * 0.45, 0, 7); ctx.fill(); }
   ctx.beginPath(); ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k); ctx.stroke();
+}
+
+// Night: the map is dark except where a flare burns (and a little around each man). Half resolution, offscreen.
+let nightCv = null;
+function drawNight(ctx, cam, w) {
+  const fw = Math.max(2, Math.ceil(cam.w / 2)), fh = Math.max(2, Math.ceil(cam.h / 2));
+  if (!nightCv || nightCv.width !== fw || nightCv.height !== fh) { nightCv = document.createElement('canvas'); nightCv.width = fw; nightCv.height = fh; }
+  const f = nightCv.getContext('2d');
+  f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, fw, fh); f.fillStyle = 'rgba(3,6,26,0.72)'; f.fillRect(0, 0, fw, fh);
+  f.globalCompositeOperation = 'destination-out';
+  const glow = (x, y, R, a) => { const g = f.createRadialGradient(x, y, R * 0.2, x, y, R); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.beginPath(); f.arc(x, y, R, 0, 7); f.fill(); };
+  for (const u of w.usUnits) if (u.status !== 'dead' && u.status !== 'gone') glow(cam.sx(u.x) / 2, cam.sy(u.y) / 2, 9 * cam.zoom / 2, 0.55);
+  for (const fl of w.flares) if (w.time < fl.t1) { const k = Math.min(1, (w.time - fl.t0) / 1.5, (fl.t1 - w.time) / 6); glow(cam.sx(fl.x) / 2, cam.sy(fl.y) / 2, fl.r * cam.zoom / 2, 0.95 * Math.max(0, k)); }
+  ctx.drawImage(nightCv, 0, 0, cam.w, cam.h);
 }
 
 // Fog of war: the ground your men cannot see right now is dimmed. It follows what they can really see (trunks and rocks stop a

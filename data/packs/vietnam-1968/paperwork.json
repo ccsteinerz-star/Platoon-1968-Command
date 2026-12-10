@@ -343,5 +343,84 @@
    "trust": -3
   },
   "caughtText": "The awards board found that the recommendation did not match what the other witnesses said. Your name is on it."
+ },
+ "article15": {
+  "title": "Article 15: non-judicial punishment",
+  "intro": "A man you sent on leave came back in trouble. You can deal with it yourself, in the company area, instead of sending it up to a court-martial. The first sergeant slides the form across. What goes on it follows him.",
+  "fields": [
+   {
+    "id": "charge",
+    "label": "The charge",
+    "options": [
+     {
+      "text": "What he did, as it happened",
+      "truth": true
+     },
+     {
+      "text": "Make it worse on paper so the punishment sticks",
+      "truth": false,
+      "size": 1,
+      "gain": {
+       "standing": 0.3,
+       "manMorale": -3
+      }
+     }
+    ]
+   },
+   {
+    "id": "punish",
+    "label": "The punishment",
+    "options": [
+     {
+      "text": "Verbal reprimand and a week of extra duty",
+      "truth": true,
+      "fx": {
+       "manMorale": -4,
+       "trust": 0.3
+      }
+     },
+     {
+      "text": "A fine and a reduction in rank",
+      "truth": true,
+      "fx": {
+       "manMorale": -10,
+       "trust": -1.5,
+       "standing": 1
+      }
+     },
+     {
+      "text": "Let it go: no entry on the record",
+      "truth": false,
+      "size": 1,
+      "gain": {
+       "manMorale": 3,
+       "trust": 1
+      }
+     }
+    ]
+   }
+  ],
+  "truthGain": {
+   "standing": 0.2
+  },
+  "catchChance": 0.08,
+  "perLie": 0.06,
+  "caught": {
+   "standing": -4,
+   "trust": -2
+  },
+  "caughtText": "The battalion legal officer found an Article 15 that did not match the record. Your signature is on it."
+ },
+ "passes": {
+  "title": "Pass list",
+  "intro": "",
+  "fields": [],
+  "catchChance": 0.1,
+  "perLie": 0.07,
+  "caught": {
+   "standing": -3,
+   "trust": -1
+  },
+  "caughtText": "The S-1 counted the passes against the quota. One name should not have been on the list. Your signature is on it."
  }
 }

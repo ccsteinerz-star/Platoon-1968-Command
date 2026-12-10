@@ -50,4 +50,20 @@ const tr = c.d.meters.trust, L = c.file(pack, 'orderly', 'letter_' + k, [0, 0, 0
   ok(caught > 3 && caught < 60, `an inflated award recommendation is sometimes caught (${caught}/80)`);
   const w = mk(32); w.endArrival(pack); w.d.aarDue = 1; w.d.rearUntil = 99; const s0 = w.d.meters.standing; const nn = []; for (let i = 0; i < 4; i++) nn.push(...w.endDay(pack)); ok(nn.some((n) => /still waiting for your after-action/.test(n)), 'an unwritten after-action report is noticed after three days');
 }
+// Article 15 and padded pass lists
+{
+  const q = mk(61); q.endArrival(pack); q.d.rearUntil = 99; q.d.meters.standing = 60;
+  const k = Object.keys(q.d.people).find((x) => !q.d.people[x].lt); q.d.people[k].a15 = true; q.d.dayState = null;
+  const orderly = pack.base.places.find((p) => p.id === 'orderly');
+  ok(choicesOf(pack, q.d, orderly).some((x) => x.form === 'article15'), 'a man back from leave in trouble needs an Article 15 at the orderly room');
+  const m0 = q.d.people[k].morale ?? pack.rear.morale.start, r = q.file(pack, 'orderly', 'a15_' + k, [0, 1]);
+  ok(r.ok && !q.d.people[k].a15 && (q.d.people[k].morale ?? 0) < m0 && r.fx.some((x) => /morale/.test(x)) && r.fx.some((x) => /standing/.test(x)), 'a hard punishment lowers his morale and the effects are shown: ' + r.fx.join('; '));
+  const q2 = mk(62); q2.endArrival(pack); q2.d.rearUntil = 99; const k2 = Object.keys(q2.d.people).find((x) => !q2.d.people[x].lt); q2.d.people[k2].a15 = true; q2.d.dayState = null;
+  q2.file(pack, 'orderly', 'a15_' + k2, [0, 2]); ok(q2.d.lies && q2.d.lies.some((l) => l.kind === 'article15'), 'letting him off the record is a logged lie');
+  const q3 = mk(63); q3.endArrival(pack); const cand = q3.leaveOffer(pack).candidates.map((x) => x.slot);
+  q3.d.loc = 'rear'; q3.setLeave(pack, cand.slice(0, 5), true);
+  ok(q3.d.leave.slots.length === pack.rear.leave.quota + 1 && q3.d.lies.some((l) => l.kind === 'passes'), 'padding the pass list adds one name and logs a lie');
+  const q4 = mk(64); q4.endArrival(pack); q4.d.loc = 'rear'; q4.setLeave(pack, q4.leaveOffer(pack).candidates.map((x) => x.slot).slice(0, 5), false);
+  ok(q4.d.leave.slots.length === pack.rear.leave.quota && !(q4.d.lies || []).length, 'an honest list stays inside the quota');
+}
 console.log(fails ? `${fails} FAILED` : 'all cast and paperwork tests passed'); process.exit(fails ? 1 : 0);

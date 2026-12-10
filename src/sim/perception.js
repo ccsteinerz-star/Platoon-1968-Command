@@ -47,6 +47,7 @@ export function detectRange(w, o, t, T) {
   if (o.status === 'wounded') R *= 0.8;
   if (o.supp > 40) R *= 0.8;
   R = Math.min(R, S.max * (o.seeThru < 1 ? 2.2 : 1));
+  if (w.night && S.nightMult && !w.litAt(t.x, t.y)) R *= S.nightMult; // dark: you see what is close, what shoots, and what a flare lights
   return R * Math.exp(-S.attenuation * T * (o.seeThru || 1));
 }
 

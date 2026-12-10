@@ -88,7 +88,8 @@ export const KINDS = {
         if (w.time < s.t) continue;
         a.shells.splice(i, 1);
         const am = a.def.ammo[s.key];
-        if (am.smoke) w.addSmoke(s.x, s.y, am.smoke.r, am.smoke.dur, am.smoke.density, 'white');
+        if (am.flare) w.addFlare(s.x, s.y, am.flare.r, am.flare.dur);
+        else if (am.smoke) w.addSmoke(s.x, s.y, am.smoke.r, am.smoke.dur, am.smoke.density, 'white');
         else explode(w, s.x, s.y, am.radius, am.dmg, null, { big: true });
       }
       if (m && m.left <= 0 && !a.shells.length && !m.done) { m.done = true; w.say(`${a.def.callsign}: Rounds complete. ${a.rounds} left.`, 'support'); }

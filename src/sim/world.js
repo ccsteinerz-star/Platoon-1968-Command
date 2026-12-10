@@ -24,7 +24,7 @@ export class World {
     this.time = 0; this.tick = 0; this.units = [];
     this.events = []; this.tracers = []; this.booms = [];
     this.queue = []; this.pendingOrders = [];
-    this.smokes = []; this.fires = []; this.craters = []; this.sfx = []; this.sfxId = 0;
+    this.smokes = []; this.flares = []; this.fires = []; this.craters = []; this.sfx = []; this.sfxId = 0;
     this.contacts = new Map(); this.threat = null; this.platContactT = -99; this.lastContactMsg = -99; this.lastFireMsg = -99;
     this.escaped = 0; this.usFiredT = -99; this.result = null; this.clearT = null; this.startUs = 0;
     this.map = generateMap({ terrain: pack.terrain, mission: this.mission, rng: this.rng });
@@ -270,6 +270,10 @@ export class World {
   addSmoke(x, y, r, dur, density, color) { this.smokes.push({ x, y, r, t0: this.time, t1: this.time + dur, density, color }); this.sound('pop', x, y); }
   sound(k, x, y, extra) { this.sfx.push({ id: ++this.sfxId, k, x, y, t: this.time, ...extra }); }
   addFire(x, y, r, dur) { this.fires.push({ x, y, r, t0: this.time, t1: this.time + dur }); }
+  addFlare(x, y, r, dur) { this.flares.push({ x, y, r, t0: this.time, t1: this.time + dur }); this.sound('pop', x, y); }
+  // lit by a flare right now? (night fighting: lit ground is seen as in daylight)
+  litAt(x, y) { for (const f of this.flares) if (this.time < f.t1 && this.time - f.t0 > 1.5 && Math.hypot(f.x - x, f.y - y) < f.r) return true; return false; }
+  get night() { return !!(this.mission && this.mission.night); }
   smokeAt(x, y) { let d = 0; for (const s of this.smokes) if (Math.hypot(s.x - x, s.y - y) < s.r && this.time < s.t1) d += s.density * Math.min(1, (this.time - s.t0) / 5); return d; }
   smokeNear(x, y, r, color) { return this.smokes.some((s) => this.time < s.t1 && (!color || s.color === color) && Math.hypot(s.x - x, s.y - y) < r); }
   // are enemies in a position to shoot at a landing zone, or are our men under fire there?

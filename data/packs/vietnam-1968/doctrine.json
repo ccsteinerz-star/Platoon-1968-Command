@@ -44,6 +44,7 @@
   "firingMult": 2.5,
   "movingMult": 1.4,
   "recentFire": 1.5,
+  "nightMult": 0.35,
   "sector": {
    "_note": "A man with a sector of fire watches it first: enemies inside it (half-width in radians) are seen from farther, enemies outside it from nearer. Assumption, not research.",
    "half": 0.6,

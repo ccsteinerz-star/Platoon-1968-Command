@@ -36,6 +36,7 @@ export function meetAtArrival(pack, d) { d.met = d.met || {}; for (const id of [
 // ---- paperwork: fill in the blanks, the truth or a lie ----
 export const hasPaper = (pack) => !!pack.paperwork;
 export const formDef = (pack, id) => pack.paperwork[id];
+export const a15Due = (d) => Object.entries(d.people).filter(([, p]) => p.status === 'active' && !p.lt && p.a15).map(([k, p]) => ({ key: k, p }));
 export const lettersDue = (d) => Object.entries(d.people).filter(([, p]) => p.status === 'kia' && !p.lt && !p.lettered).map(([k, p]) => ({ key: k, p }));
 export function fileForm(pack, d, id, picks, arg) {
   const F = formDef(pack, id), notes = [], fx = [];
@@ -70,6 +71,7 @@ export function fileForm(pack, d, id, picks, arg) {
     if (lies) { d.lies = d.lies || []; d.lies.push({ cal: d.cal, kind: id, size, n: lies }); }
     addTrust(pack, d, gain.trust || 0); addStanding(pack, d, gain.standing || 0);
     if (gain.morale) for (const p of Object.values(d.people)) if (p.status === 'active' && !p.lt) addMorale(pack, p, gain.morale);
+    if (id === 'article15' && arg && d.people[arg]) { const m = d.people[arg]; m.a15 = false; m.a15Done = true; if (gain.manMorale) { addMorale(pack, m, gain.manMorale); fx.push(`${m.name}'s morale ${sg(gain.manMorale)}`); } }
     if (F.due) d[F.due] = 0; if (id === 'casualty') d.casDue = 0;
     if (d.meters.trust - t0) fx.push(`the men's trust ${sg(d.meters.trust - t0)}`);
     if (d.meters.standing - s0) fx.push(`battalion standing ${sg(d.meters.standing - s0)}`);

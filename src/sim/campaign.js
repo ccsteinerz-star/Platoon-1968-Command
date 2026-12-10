@@ -6,6 +6,7 @@ import { makeRng } from '../core/rng.js';
 import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
+import { sliceDay } from './base/slice.js';
 import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
 import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
@@ -96,9 +97,12 @@ export class Campaign {
   // ---- the stand-down is a stay at the rear base (the hub): the company pulls the platoon back for `pack.rear.days` days
   leaveOffer(pack) { const R = pack.rear, L = this.d.leave; return { quota: R.leave.quota, text: R.leave.offer.replace('{quota}', R.leave.quota), candidates: leaveCandidates(this.d.people), picked: !!(L && L.picked) }; }
   canLeave(pack) { return !!pack.rear && this.loc(pack) === 'rear' && !this.d.arrival && !(this.d.leave && this.d.leave.picked); }
-  setLeave(pack, slots) {
+  // pad: slip one name onto the list beyond the quota (a lie in the pass list: the S-1 may count)
+  setLeave(pack, slots, pad) {
     const ok = new Set(leaveCandidates(this.d.people).map((c) => c.slot));
-    this.d.leave = { slots: slots.filter((x) => ok.has(x)).slice(0, pack.rear.leave.quota), picked: true };
+    const q = pack.rear.leave.quota + (pad ? 1 : 0);
+    this.d.leave = { slots: slots.filter((x) => ok.has(x)).slice(0, q), picked: true };
+    if (pad && this.d.leave.slots.length > pack.rear.leave.quota && pack.paperwork && pack.paperwork.passes) { this.d.lies = this.d.lies || []; this.d.lies.push({ cal: this.d.cal, kind: 'passes', size: 1, n: 1 }); }
     return this.d.leave.slots.length;
   }
   moveToRear(pack, notes) {
@@ -209,6 +213,7 @@ export class Campaign {
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
     if (this.loc(pack) === 'rear' && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) { if (this.d.fb) this.returnToFirebase(pack, notes); else this.moveForward(pack, notes); }
+    if (!this.d.over && this.loc(pack) === 'firebase') notes.push(...sliceDay(pack, this.d));
     if (!this.d.over) { notes.push(...auditLies(pack, this.d)); dueDay(pack, this.d, notes); }
     if (!this.d.over && this.loc(pack) === 'rear' && !this.d.arrival) waitingDay(pack, this.d, notes);
     if (hasCards(pack) && !this.d.over) { notes.push(...expireCards(pack, this.d)); const f = drawCard(pack, this.d); if (f) notes.push(f); }

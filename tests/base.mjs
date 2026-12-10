@@ -29,6 +29,7 @@ ok(!c.visit(pack, 'hooch', 'rest').ok && c.day(pack).left === 0, 'nothing is don
 const people = Object.values(c.d.people);
 for (const p of people) p.stress = 60;
 // end of day
+if (c.d.fb) c.d.fb.slice = { mortar: true, nights: 99, last: 99 }; // keep the Slice mortar attack out of this check
 const cal0 = c.d.cal, notes = c.endDay(pack);
 ok(c.d.cal === cal0 + 1 && c.day(pack).left === 3, 'ending the day moves the calendar one day and gives a fresh day');
 ok(people.filter((p) => p.status === 'active').every((p) => p.stress < 60), 'the platoon recovers a little overnight');

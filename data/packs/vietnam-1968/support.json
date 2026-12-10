@@ -1,17 +1,213 @@
 {
  "_note": "Fire support and air assets. Each asset has a `kind` (handler in src/sim/support.js). Missions list which asset ids they get under `support`. Remove an id from a mission to remove the asset; add an entry here (plus a handler if it is a new kind) to add one. Times are game seconds, distances metres.",
- "net": { "callsign": "Blackhawk 2", "ack": [1.2, 2.8], "radioRange": 30 },
+ "net": {
+  "callsign": "Blackhawk 2",
+  "ack": [
+   1.2,
+   2.8
+  ],
+  "radioRange": 30
+ },
  "assets": {
-  "mortar_81": { "kind": "indirect", "name": "81mm mortars", "callsign": "Hammer", "available": 0.97, "response": [9, 16], "tof": 6, "rounds": 24, "salvo": [4, 6], "interval": 2.2, "cep": 17, "dangerClose": 70, "minRange": 50,
-    "ammo": { "he": { "label": "HE", "radius": 9, "dmg": [55, 150] }, "smoke": { "label": "smoke", "radius": 0, "smoke": { "r": 17, "dur": 70, "density": 0.35 } } } },
-  "arty_105": { "kind": "indirect", "name": "105mm artillery", "callsign": "Redleg", "available": 0.85, "response": [22, 38], "tof": 11, "rounds": 36, "salvo": [3, 5], "interval": 3, "cep": 26, "dangerClose": 110, "minRange": 90,
-    "ammo": { "he": { "label": "HE", "radius": 13, "dmg": [70, 180] } } },
-  "gunship": { "kind": "gunship", "name": "Gunship", "callsign": "Cobra", "available": 0.8, "response": [45, 80], "onStation": 100, "passEvery": [9, 13], "dangerClose": 55, "scatter": 9, "rockets": 6, "rocketRadius": 5, "rocketDmg": [55, 140], "gunBursts": 16 },
-  "airstrike": { "kind": "airstrike", "name": "Air strike", "callsign": "Misty", "available": 0.6, "response": [60, 110], "dangerClose": 160, "scatter": 14,
-    "ordnance": { "bombs": { "label": "bombs", "n": 3, "radius": 12, "dmg": [90, 190], "spacing": 22 }, "napalm": { "label": "napalm", "n": 2, "radius": 3, "fire": { "r": 17, "dur": 22 }, "spacing": 28 } } },
-  "medevac": { "kind": "medevac", "name": "Medevac", "callsign": "Dustoff", "available": 0.9, "response": [70, 130], "capacity": 6, "load": 22, "lzRadius": 10, "retry": 2, "speed": 38 },
-  "resupply": { "kind": "resupply", "name": "Resupply ship", "callsign": "Slick", "available": 0.85, "response": [80, 140], "lifts": 2, "load": 18, "lzRadius": 10, "retry": 2, "speed": 36, "dropRadius": 40,
-   "pallet": { "m16_mag": 80, "m60_belt": 4, "m79_he": 10, "dressing": 12, "water": 90, "meal": 40, "battery": 1 } },
-  "smoke": { "kind": "marker", "name": "Smoke marker", "callsign": "Grenadier", "needRadio": false, "response": [3, 5], "range": 170, "smoke": { "r": 13, "dur": 75, "density": 0.3, "color": "yellow" } }
+  "mortar_81": {
+   "kind": "indirect",
+   "name": "81mm mortars",
+   "callsign": "Hammer",
+   "available": 0.97,
+   "response": [
+    9,
+    16
+   ],
+   "tof": 6,
+   "rounds": 24,
+   "salvo": [
+    4,
+    6
+   ],
+   "interval": 2.2,
+   "cep": 17,
+   "dangerClose": 70,
+   "minRange": 50,
+   "ammo": {
+    "he": {
+     "label": "HE",
+     "radius": 9,
+     "dmg": [
+      55,
+      150
+     ]
+    },
+    "smoke": {
+     "label": "smoke",
+     "radius": 0,
+     "smoke": {
+      "r": 17,
+      "dur": 70,
+      "density": 0.35
+     }
+    },
+    "illum": {
+     "label": "illumination",
+     "radius": 0,
+     "flare": {
+      "r": 95,
+      "dur": 45
+     }
+    }
+   }
+  },
+  "arty_105": {
+   "kind": "indirect",
+   "name": "105mm artillery",
+   "callsign": "Redleg",
+   "available": 0.85,
+   "response": [
+    22,
+    38
+   ],
+   "tof": 11,
+   "rounds": 36,
+   "salvo": [
+    3,
+    5
+   ],
+   "interval": 3,
+   "cep": 26,
+   "dangerClose": 110,
+   "minRange": 90,
+   "ammo": {
+    "he": {
+     "label": "HE",
+     "radius": 13,
+     "dmg": [
+      70,
+      180
+     ]
+    },
+    "illum": {
+     "label": "illumination",
+     "radius": 0,
+     "flare": {
+      "r": 95,
+      "dur": 45
+     }
+    }
+   }
+  },
+  "gunship": {
+   "kind": "gunship",
+   "name": "Gunship",
+   "callsign": "Cobra",
+   "available": 0.8,
+   "response": [
+    45,
+    80
+   ],
+   "onStation": 100,
+   "passEvery": [
+    9,
+    13
+   ],
+   "dangerClose": 55,
+   "scatter": 9,
+   "rockets": 6,
+   "rocketRadius": 5,
+   "rocketDmg": [
+    55,
+    140
+   ],
+   "gunBursts": 16
+  },
+  "airstrike": {
+   "kind": "airstrike",
+   "name": "Air strike",
+   "callsign": "Misty",
+   "available": 0.6,
+   "response": [
+    60,
+    110
+   ],
+   "dangerClose": 160,
+   "scatter": 14,
+   "ordnance": {
+    "bombs": {
+     "label": "bombs",
+     "n": 3,
+     "radius": 12,
+     "dmg": [
+      90,
+      190
+     ],
+     "spacing": 22
+    },
+    "napalm": {
+     "label": "napalm",
+     "n": 2,
+     "radius": 3,
+     "fire": {
+      "r": 17,
+      "dur": 22
+     },
+     "spacing": 28
+    }
+   }
+  },
+  "medevac": {
+   "kind": "medevac",
+   "name": "Medevac",
+   "callsign": "Dustoff",
+   "available": 0.9,
+   "response": [
+    70,
+    130
+   ],
+   "capacity": 6,
+   "load": 22,
+   "lzRadius": 10,
+   "retry": 2,
+   "speed": 38
+  },
+  "resupply": {
+   "kind": "resupply",
+   "name": "Resupply ship",
+   "callsign": "Slick",
+   "available": 0.85,
+   "response": [
+    80,
+    140
+   ],
+   "lifts": 2,
+   "load": 18,
+   "lzRadius": 10,
+   "retry": 2,
+   "speed": 36,
+   "dropRadius": 40,
+   "pallet": {
+    "m16_mag": 80,
+    "m60_belt": 4,
+    "m79_he": 10,
+    "dressing": 12,
+    "water": 90,
+    "meal": 40,
+    "battery": 1
+   }
+  },
+  "smoke": {
+   "kind": "marker",
+   "name": "Smoke marker",
+   "callsign": "Grenadier",
+   "needRadio": false,
+   "response": [
+    3,
+    5
+   ],
+   "range": 170,
+   "smoke": {
+    "r": 13,
+    "dur": 75,
+    "density": 0.3,
+    "color": "yellow"
+   }
+  }
  }
 }

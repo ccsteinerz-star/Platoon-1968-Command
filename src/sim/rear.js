@@ -49,7 +49,7 @@ export function leaveReturn(pack, d) {
     const o = R.leave.outcomes[rng.weighted(w)];
     addMorale(pack, p, o.morale || 0);
     if (o.missNext) p.status = 'recovering';
-    p.leaveTrips = (p.leaveTrips || 0) + 1; if (o.trouble) p.trouble = (p.trouble || 0) + 1;
+    p.leaveTrips = (p.leaveTrips || 0) + 1; if (o.trouble) { p.trouble = (p.trouble || 0) + 1; if (o.missNext || o.trouble) p.a15 = true; }
     lines.push(fill(o.text, p));
   }
   return lines;

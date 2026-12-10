@@ -1,0 +1,29 @@
+{
+ "_note": "The Slice sequence at a new firebase (VISION_V2 section 4): mortared within about two days of setting up, then night attacks on the wire. All numbers are assumptions, not research. `mortar.day` is days after arrival [earliest, latest]; hit and kill numbers are per man and are cut by how much of the perimeter is built (bunkers and fighting positions). `nights.count` night attacks come after the mortaring, `gap` days apart, each a full firebase_attack mission fought at night.",
+ "mortar": {
+  "day": [1, 2],
+  "chance": 0.6,
+  "rounds": [6, 14],
+  "hitPerMan": 0.035,
+  "killShare": 0.2,
+  "cover": 0.7,
+  "stress": 6,
+  "structHit": 0.12,
+  "text": "Mortars. At 0215 the first round lands inside the wire and the whole hill wakes up. {rounds} rounds in four minutes, then nothing. The men lie in the dirt and listen for the next one.",
+  "quiet": "The mortars hit the hill in the night, {rounds} rounds. They land in the dirt and the brush and nobody is hurt. Nobody sleeps either.",
+  "damage": "A round landed on the {struct}. Part of it will have to be built again.",
+  "dead": "Man down! {name} was killed in the mortar attack.",
+  "hurt": "Man down! {name} was hit by fragments and is in the aid station.",
+  "tag": "the firebase mortar attack"
+ },
+ "nights": {
+  "count": 3,
+  "gap": [1, 3],
+  "chance": 0.7,
+  "task": "perimeter",
+  "title": "Night attack on the firebase",
+  "order": "{callsign}, this is {co}. Movement in the wire. Sappers and infantry are coming through under the cover of dark. Stand to, get everyone on the line. Flares and mortars are yours. Over.",
+  "brief": "The enemy is attacking the perimeter at night. You see only what is close or lit. Call illumination, hold the line, and watch for sappers.",
+  "goal": "Hold the perimeter until first light."
+ }
+}

@@ -6,7 +6,7 @@ export const RAYS = 40;
 export function visionRanges(w, u) {
   const c = u._vis;
   if (c && w.time - c.t < 0.5 && Math.hypot(c.x - u.x, c.y - u.y) < 1.5) return c.r;
-  const S = w.pack.doctrine.sight, g = w.map.grid, base = S.base * (u.detect || 1), out = new Array(RAYS), cand = [];
+  const S = w.pack.doctrine.sight, g = w.map.grid, base = S.base * (u.detect || 1) * (w.night && S.nightMult && !w.litAt(u.x, u.y) ? S.nightMult : 1), out = new Array(RAYS), cand = [];
   for (let k = 0; k < RAYS; k++) {
     const a = (k / RAYS) * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
     // the first trunk or rock on this ray
