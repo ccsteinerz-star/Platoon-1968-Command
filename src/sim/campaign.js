@@ -208,7 +208,7 @@ export class Campaign {
     if (!this.dayOn(pack)) return [];
     const notes = [], s = ensureDay(pack, this.d), D = pack.base.days;
     if (this.d.pending && this.loc(pack) === 'firebase') { addStanding(pack, this.d, D.ignoredStanding); notes.push('Company wanted to know why the platoon did not go out. Battalion heard about it.'); }
-    if (pack.base) stressRecover(pack, this.d.people, 1, false);
+    if (pack.base) stressRecover(pack, this.d.people, 1, this.loc(pack) === 'rear');
     if (this.loc(pack) === 'rear') squadMoraleDay(pack, this.d.people);
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);

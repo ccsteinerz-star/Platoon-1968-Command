@@ -99,3 +99,10 @@ Confirmed by me, in order of how much they hurt:
 4. Night flag, then the Slice sequence: bare firebase, mortar attack in about 2 days, night attacks.
 5. Mission variety in your priority order (cordon and search, LZ security, medevac, base defense, night defense, ambush, patrol, recon, convoy).
 6. A real playtest by you of the whole slice, then balance the 60-day tour.
+
+## Audit of the new additions for empty interactions (2026-12-10)
+Checked every new feature for a real effect on the sim.
+- **Found and fixed:** a stand-down at the rear gave no extra rest (the old rest bonus was lost when I folded stand-down into the rear hub). Rear days now recover more stress than firebase days (`tests/rear.mjs`).
+- **Found and fixed:** `trouble` and `leaveTrips` were recorded for each man but never used. A man with earlier trouble on leave now finds more trouble.
+- **Checked and real:** walk-the-wire flag (improves the garrison check), Article 15 and passes forms (morale on the man, audited lies), mail names, sectors, night view, flares, the Slice mortar and night attacks, freeze and panic (rare by design), `ltEarly`, `ltAvoid`.
+- **Dead data left over from earlier work, not touched yet:** `doctrine.json` `haltAllAround`, `rearDeg`; `locations.json` `defendable`, `perSquadCover`. Nothing reads them.

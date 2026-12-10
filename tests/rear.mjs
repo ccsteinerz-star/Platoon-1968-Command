@@ -57,4 +57,11 @@ ok(weak.loc(pack) === 'rear', 'a badly understrength platoon is pulled back at o
 const mc = Campaign.fresh(6); mc.task(pack); mc.d.people = { 'a:b:1': { name: 'Q', rank: 'PFC', role: 'rifleman', exp: 'green', status: 'active', kills: 0, wounds: 0, missions: 0 } };
 mc.apply(pack, { men: [{ slot: 'a:b:1', name: 'Q', rank: 'PFC', role: 'rifleman', exp: 'green', status: 'wounded', kills: 0, wounds: [], isLt: false }], contact: true, usKIA: 2, usDown: 0 }, 'x');
 ok(moraleOf(pack, mc.d.people['a:b:1']) < R.morale.start - 8, 'a firefight with deaths and a wound costs morale (' + moraleOf(pack, mc.d.people['a:b:1']) + ')');
+// a day at the rear rests the men more than a day at the firebase
+{
+  const { stressOf } = await import('../src/sim/base/meters.js');
+  const run = (loc) => { const { c: q, sum: sm } = campaignWithRoster(9); q.apply(pack, sm, 'x'); q.d.loc = loc; q.d.rearUntil = q.d.cal + 5; const people = Object.values(q.d.people).filter((p) => p.status === 'active'); for (const p of people) p.stress = 60; q.endDay(pack); return people.reduce((a, p) => a + stressOf(pack, p), 0) / Math.max(1, people.length); };
+  const rear = run('rear'), fire = run('firebase');
+  ok(rear < fire - 1, `a rear day recovers more stress than a firebase day (${rear.toFixed(1)} vs ${fire.toFixed(1)})`);
+}
 process.exit(fails ? 1 : 0);

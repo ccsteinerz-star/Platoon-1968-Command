@@ -45,7 +45,7 @@ export function leaveReturn(pack, d) {
   for (const slot of L.slots) {
     const p = people[slot]; if (!p || p.status !== 'active') continue;
     const m = moraleOf(pack, p);
-    const w = R.leave.outcomes.map((o) => o.weight * (o.trouble ? (0.6 + (100 - m) / 100) * (hasPersonality(pack) ? mult(pack, p.traits, 'trouble') : 1) : 1)); // sour men find more trouble
+    const w = R.leave.outcomes.map((o) => o.weight * (o.trouble ? (0.6 + (100 - m) / 100) * (1 + 0.25 * (p.trouble || 0)) * (hasPersonality(pack) ? mult(pack, p.traits, 'trouble') : 1) : 1)); // sour men find more trouble
     const o = R.leave.outcomes[rng.weighted(w)];
     addMorale(pack, p, o.morale || 0);
     if (o.missNext) p.status = 'recovering';
