@@ -501,5 +501,183 @@
   },
   "checkpointLabel": "CACHE",
   "arriveText": "The patrol reaches the cache: sacks of rice, a few crates, and fresh boot prints. Someone was here not long ago. Report it and bring it back."
+ },
+ "lz_hold": {
+  "name": "Hold the landing zone",
+  "map": {
+   "size": 420,
+   "cell": 2,
+   "lz": true
+  },
+  "trail": {
+   "width": 3,
+   "wobble": 28
+  },
+  "start": {
+   "distToKillZone": 150,
+   "type": "lz"
+  },
+  "friendly": {
+   "fill": 0.9,
+   "expMix": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "enemy": {
+   "force": "nva_ambush",
+   "strength": 0,
+   "ambush": {
+    "killZoneLen": 40,
+    "offset": [
+     8,
+     16
+    ],
+    "triggerRange": 1,
+    "duration": [
+     70,
+     110
+    ],
+    "withdrawCasualtyFrac": 0.45,
+    "ring": [
+     85,
+     125
+    ],
+    "advance": 22
+   },
+   "placement": "ring"
+  },
+  "end": {
+   "afterClearSeconds": 20,
+   "return": "extract",
+   "holdFor": {
+    "seconds": 360,
+    "warnAt": 300,
+    "warnText": "Lift is one minute out. Keep the clearing and pop smoke when you hear them.",
+    "text": "The last lift lands. The company is on the ground and the platoon is relieved of the landing zone.",
+    "waves": [
+     {
+      "at": 110,
+      "force": "vc_probe",
+      "dur": 100,
+      "text": "Movement on the treeline! A probe, coming in from the east.",
+      "ring": [
+       85,
+       125
+      ]
+     },
+     {
+      "at": 230,
+      "force": "nva_half",
+      "dur": 140,
+      "text": "Whistles in the treeline! A full squad is coming in at the clearing.",
+      "ring": [
+       85,
+       125
+      ]
+     },
+     {
+      "at": 290,
+      "force": "vc_probe",
+      "dur": 90,
+      "text": "Another probe, trying to keep the platoon pinned until the lift.",
+      "ring": [
+       85,
+       125
+      ]
+     }
+    ]
+   }
+  },
+  "support": [
+   "mortar_81",
+   "arty_105",
+   "gunship",
+   "airstrike",
+   "medevac",
+   "resupply",
+   "smoke"
+  ],
+  "title": "Landing zone security",
+  "brief": "The platoon lands first and holds the clearing while the rest of the company is lifted in behind it. The enemy has been watching the slicks. Expect probes from the treeline until the last lift is on the ground, about six minutes. Mortars, artillery, the gunship and the medevac are on the net.",
+  "startMessage": "The slicks are gone. Hold the clearing. The next lift is on its way.",
+  "goal": "Hold the landing zone until the last lift is down."
+ },
+ "recon_post": {
+  "name": "Recon: watch the trail",
+  "map": {
+   "size": 420,
+   "cell": 2
+  },
+  "trail": {
+   "width": 3,
+   "wobble": 28
+  },
+  "start": {
+   "distToKillZone": 20,
+   "type": "ambush"
+  },
+  "friendly": {
+   "fill": 0.9,
+   "expMix": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "enemy": {
+   "force": "nva_column",
+   "strength": 0.7,
+   "placement": "column",
+   "ambush": {
+    "killZoneLen": 50,
+    "offset": [
+     8,
+     16
+    ],
+    "triggerRange": 1,
+    "duration": [
+     30,
+     55
+    ],
+    "withdrawCasualtyFrac": 0.3,
+    "column": {
+     "delay": [
+      170,
+      230
+     ],
+     "pointGap": 25,
+     "squadGap": 30,
+     "spacing": 5,
+     "marchDetect": 0.2,
+     "shock": [
+      2,
+      6
+     ],
+     "breakDist": 90
+    }
+   }
+  },
+  "end": {
+   "afterClearSeconds": 20,
+   "observe": {
+    "done": "The column has passed: {seen} of about {total} men counted, with direction and weapons. Nobody saw you. Battalion will want this.",
+    "compromised": "You were seen. The column knows the trail is watched and has broken contact. What you counted is all battalion will get.",
+    "none": "The column has passed and nobody saw you, but you were too far back to see them either. No count. S-2 will not be impressed."
+   }
+  },
+  "support": [
+   "mortar_81",
+   "arty_105",
+   "gunship",
+   "medevac",
+   "resupply",
+   "smoke"
+  ],
+  "title": "Trail watch",
+  "brief": "Higher wants eyes on the trail, not a fight. An enemy column is expected to come down it. Put the platoon in cover on the side, men prone and quiet, and count what passes without firing. If a point man sees you the job is blown and you are in a fight you did not choose. Support is on the net if it comes to that.",
+  "startMessage": "The platoon is in position on the trail. Stay down, stay quiet and count them.",
+  "goal": "Watch the column pass and count it without being seen."
  }
 }

@@ -13,8 +13,8 @@ ok(JSON.stringify(a) === JSON.stringify(b), 'the same seed and day give the same
 const sigs = new Set(); for (let d = 0; d < 30; d++) { const t = gen(7, d); if (t.kind === 'detail') continue; sigs.add(t.id + '|' + JSON.stringify(t.override.enemy && t.override.enemy.strength) + '|' + (t.intel && t.intel.grid)); }
 ok(sigs.size >= 20, `thirty days give ${sigs.size} different missions`);
 // hotter area, stronger enemy
-let hot = 0, cold = 0, n = 0; for (let d = 0; d < 60; d++) { const h = gen(3, d, 0.8), c = gen(3, d, 0.15); if (h.id === 'patrol' || h.id === 'bunkers') { hot += h.override.enemy.strength; cold += c.override.enemy.strength; n++; } }
-ok(n > 4 && hot > cold, `a hot area sends stronger enemy (${(hot / n).toFixed(2)} vs ${(cold / n).toFixed(2)})`);
+let hot = 0, cold = 0, nh = 0, nc = 0; for (let d = 0; d < 300; d++) { const h = gen(3, d, 0.8), c = gen(3, d, 0.15); if (h.id === 'patrol' || h.id === 'bunkers') { hot += h.override.enemy.strength; nh++; } if (c.id === 'patrol' || c.id === 'bunkers') { cold += c.override.enemy.strength; nc++; } }
+ok(nh > 4 && nc > 4 && hot / nh > cold / nc, `a hot area sends stronger enemy (${(hot / nh).toFixed(2)} vs ${(cold / nc).toFixed(2)})`);
 ok(gen(3, 5).override.brief.includes('Intelligence:') && !/\{dir\}/.test(gen(3, 5).order), 'the brief carries the intel line and no template holes');
 // ambush strength is left alone (settled balance)
 ok([...Array(20).keys()].map((d) => gen(2, d)).filter((t) => t.id === 'ambush').every((t) => !t.override.enemy), 'the ambush task keeps its tuned enemy');

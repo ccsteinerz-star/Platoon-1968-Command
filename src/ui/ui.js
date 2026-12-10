@@ -433,7 +433,7 @@ export class UI {
   }
   showResult() {
     const r = this.w.result, w = this.w;
-    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time', withdrawn: 'Back at the base' }[r.outcome] || 'After action';
+    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', observed: 'Recon complete', compromised: 'Recon compromised', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time', withdrawn: 'Back at the base' }[r.outcome] || 'After action';
     this.setSpeed(0); this.inspect = null; this.renderCard();
     const camp = this.actions.inCampaign && this.actions.inCampaign(), notes = camp ? this.actions.finish(r) : null;
     const men = r.men;

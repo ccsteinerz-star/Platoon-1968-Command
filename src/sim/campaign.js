@@ -273,6 +273,8 @@ export class Campaign {
         addStanding(pack, this.d, kia * A.standingPerKIA + (kia <= 3 ? A.standingHeld : 0) + Math.min(A.standingEnemyCap, summary.enemyKIA || 0) * A.standingPerEnemy);
       } else { addTrust(pack, this.d, A.trustQuiet); addStanding(pack, this.d, A.standingQuiet); }
     }
+    if (pack.base && summary.outcome === 'observed') { const fr = summary.enemyTotal ? Math.min(1, (summary.observed || 0) / summary.enemyTotal) : 0; addStanding(pack, this.d, (pack.base.meters.afterMission.standingObserved || 0) * fr); notes.push(fr > 0.5 ? 'S-2 has your count of the column. Battalion is pleased.' : fr > 0 ? 'S-2 got only part of a count. Better than nothing.' : 'S-2 got no count out of it.'); }
+    if (pack.base && summary.outcome === 'compromised') addStanding(pack, this.d, pack.base.meters.afterMission.standingCompromised || 0);
     if (pack.base && summary.outcome === 'withdrawn') { addStanding(pack, this.d, pack.base.meters.afterMission.standingWithdrawn || 0); notes.push('The tasking was broken off. Company is not pleased.'); }
     if (hasSupply(pack) && tk) consume(pack, this.stock(pack), summary.supplyUse);
     if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);

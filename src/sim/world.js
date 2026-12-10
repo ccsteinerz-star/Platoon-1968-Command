@@ -476,15 +476,17 @@ export class World {
     if (this.result) return;
     const us = this.usUnits, en = this.enemyUnits;
     if (this.lt.status === 'dead' || this.lt.status === 'down') return this.finish('lt_down', 'The platoon leader is down. The platoon loses its commander.');
+    if (this.mission.end.observe) { this.seenIds = this.seenIds || new Set(); for (const u of us) if (isActive(u)) for (const [id, k] of u.known) if (k.vis && this.time - k.seenT < 1.5 && k.unit && k.unit.side === 'enemy') this.seenIds.add(id); }
     const act = us.filter(isActive).length;
     if (act < this.startUs * 0.4) return this.finish('ineffective', 'The platoon is combat ineffective and breaks off.');
     if (this.phase === 'return') return this.checkReturn();
+    if (this.mission.end.holdFor) return this.checkHold(this.mission.end.holdFor);
     if (this.ambush.mode !== 'hidden') {
       const enAct = en.filter(isActive).length;
-      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.complete('held', 'The ambush is over and the platoon holds the ground.'); }
+      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('No more enemy fire. The area is quiet.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) return this.mission.end.observe ? this.complete('compromised', this.mission.end.observe.compromised) : this.complete('held', 'The ambush is over and the platoon holds the ground.'); }
       else this.clearT = null;
     }
-    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.complete('missed', this.quiet ? 'Nothing came down the trail. The platoon waited all day and the ambush caught nothing.' : 'The column has marched out of the area without contact. The ambush caught nothing.');
+    if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.mission.end.observe ? this.complete('observed', (this.seenIds && this.seenIds.size ? this.mission.end.observe.done : this.mission.end.observe.none).replace('{seen}', String(this.seenIds ? this.seenIds.size : 0)).replace('{total}', String(en.length))) : this.complete('missed', this.quiet ? 'Nothing came down the trail. The platoon waited all day and the ambush caught nothing.' : 'The column has marched out of the area without contact. The ambush caught nothing.');
     if (this.quiet && this.complex && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r + 50)) return this.complete('no_contact', 'The bunkers are empty: old fighting positions, cold ashes, a few spent cartridges. Whoever was here has gone.');
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
@@ -494,6 +496,22 @@ export class World {
     }
     const cp = this.checkpoint;
     if (cp && !(cp.approx) && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - cp.x, u.y - cp.y) < cp.r)) this.complete('no_contact', this.mission.arriveText || 'The patrol reached its checkpoint without contact.');
+  }
+
+  // Hold a position until the lift or relief arrives (LZ security): the enemy comes in waves from a ring around the LZ and the mission ends on the clock
+  checkHold(HF) {
+    const rng = this.rng, lz = this.map.lz;
+    this.holdWaves = this.holdWaves || 0;
+    const due = (HF.waves || []).filter((x, i) => i >= this.holdWaves && this.time >= x.at);
+    for (const wv of due) {
+      this.holdWaves++;
+      const el = this.placeReturnAmbush(lz ? { x: lz.x, y: lz.y } : { x: this.lt.x, y: this.lt.y }, 'extract', wv.force, 'W' + this.holdWaves, wv.ring);
+      this.ambush = { mode: 'engaged', t0: this.time, dur: wv.dur || 120, trig: this.ambush.trig, why: 'wave' };
+      for (const u of el.units) { u.holdFire = false; u.fireT = rng.range(3, 8); u.posture = 'prone'; }
+      this.clearT = null; this.say(wv.text || 'More of them, coming in from the treeline!', 'alert');
+    }
+    if (HF.warnAt && this.time >= HF.warnAt && !this.holdWarned) { this.holdWarned = true; this.say(HF.warnText || 'The lift is a minute out. Keep the LZ.', 'sys'); }
+    if (this.time >= HF.seconds) this.finish('held', HF.text || 'The lift lands and the platoon is relieved.');
   }
 
   // the objective is done: with the return leg on, the platoon now has to get home; otherwise the mission ends here
@@ -534,11 +552,11 @@ export class World {
     });
   }
 
-  placeReturnAmbush(spot, kind) {
+  placeReturnAmbush(spot, kind, forceId, tag, ringOverride) {
     const R = this.pack.doctrine.returnLeg, map = this.map, rng = this.rng;
-    const el = addEnemySquad(this, R.force, 'R');
+    const el = addEnemySquad(this, forceId || R.force, tag || 'R');
     let cx, cy;
-    if (kind === 'extract') { const a = rng.range(0, 6.283); cx = spot.x + Math.cos(a) * rng.range(R.ring[0], R.ring[1]); cy = spot.y + Math.sin(a) * rng.range(R.ring[0], R.ring[1]); }
+    if (kind === 'extract') { const rg = ringOverride || R.ring; for (let k = 0; k < 40; k++) { const a = rng.range(0, 6.283), rr = rng.range(rg[0], rg[1]); cx = spot.x + Math.cos(a) * rr; cy = spot.y + Math.sin(a) * rr; if (cx > 25 && cy > 25 && cx < map.size - 25 && cy < map.size - 25 && !map.grid.blockedAt(cx, cy)) break; } }
     else { const lead = leaderOf(this, this.elements.find((e) => e.units.some(isActive)) || this.elements[0]); let best = null; for (let s = 0; s < map.trailLen; s += 5) { const p = map.trailAt(s), dEnd = Math.hypot(p.x - spot.x, p.y - spot.y), dMe = Math.hypot(p.x - lead.x, p.y - lead.y); if (dMe > R.ahead[0] && dMe < R.ahead[1] && dEnd < Math.hypot(lead.x - spot.x, lead.y - spot.y)) { best = p; break; } } if (!best) best = map.trailAt(R.startAt + 40); cx = best.x; cy = best.y; }
     el.units.forEach((u) => {
       for (let tries = 0; tries < 80; tries++) {
@@ -553,7 +571,8 @@ export class World {
     let ex = { x: cx, y: cy }; for (let r = 120; r > 20; r -= 10) { const a = rng.range(0, 6.283), x = Math.max(15, Math.min(map.size - 15, cx + Math.cos(a) * r)), y = Math.max(15, Math.min(map.size - 15, cy + Math.sin(a) * r)); if (!map.grid.blockedAt(x, y)) { ex = { x, y }; break; } }
     el.exfil = ex;
     this.ambush = { mode: 'hidden', t0: 0, dur: rng.range(40, 70), trig: R.trigger };
-    this.clearT = null; this.ret.ambush = true;
+    this.clearT = null; if (this.ret) this.ret.ambush = true;
+    return el;
   }
 
   checkReturn() {
@@ -600,7 +619,7 @@ export class World {
     return {
       men, contact: this.ambush.mode !== 'hidden',
       time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,
-      enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
+      observed: this.seenIds ? this.seenIds.size : 0, enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
       supplyUse: this.supplyUse(),
       usEvac: us.filter((u) => u.evac).length, usStabilized: us.filter((u) => u.status === 'down' && u.stabilized).length, usRounds: us.reduce((a, u) => a + u.shots, 0), enemyRounds: en.reduce((a, u) => a + u.shots, 0),
     };

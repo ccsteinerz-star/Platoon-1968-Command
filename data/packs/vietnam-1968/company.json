@@ -59,6 +59,16 @@
    "quiet": 0.55
   },
   {
+   "id": "recon",
+   "mission": "recon_post",
+   "pref": 0.6,
+   "weight": 0.5,
+   "title": "Recon: watch the trail",
+   "order": "{callsign}, this is {co}. S-2 wants a count on the trail {dir} of the firebase: how many, what they carry, which way they go. You are eyes, not an ambush. Do not shoot unless you are found. Over.",
+   "brief": "Put the platoon in cover beside the trail and count the column as it passes. Do not fire first.",
+   "goal": "Watch the column pass and count it without being seen."
+  },
+  {
    "id": "sniper",
    "mission": "sniper_patrol",
    "pref": 0.45,
@@ -89,6 +99,16 @@
    "order": "{callsign}, this is {co}. Another platoon is pinned a few klicks out. Lift is inbound in ten minutes. You go in on their LZ, secure it and take the fight to the treeline. Over.",
    "brief": "The platoon is air-assaulted into a clearing and the treeline is shooting. Get your men off the open ground, find the fire, win the fight.",
    "goal": "Win the fight for the landing zone."
+  },
+  {
+   "id": "lzhold",
+   "mission": "lz_hold",
+   "pref": 0.7,
+   "weight": 0.55,
+   "title": "Air assault: secure the landing zone",
+   "order": "{callsign}, this is {co}. The rest of the company goes in by lift behind you. You land first, hold the clearing until the last bird is down, and keep the treeline off them. Expect the enemy to have watched the approach. Over.",
+   "brief": "Land first, hold the clearing for about six minutes, and keep the treeline from reaching the lifts.",
+   "goal": "Hold the landing zone until the last lift is down."
   },
   {
    "id": "perimeter",

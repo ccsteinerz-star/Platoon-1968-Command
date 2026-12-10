@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.9.0 - 2026-12-10 - Mission variety, first two real new missions (branch `fix-playtest-1`)
+- **Honest note:** cordon, escort, bridge and the air-assault relief were already in the tasking list, but they run on the same maps and rules as the patrol, ambush and hot LZ. They are retellings, not new mechanics. This version adds two missions with new rules.
+- **Landing zone security** (`lz_hold`, tasking `lzhold`): the platoon lands first and holds the clearing for 6 minutes while the company lifts in behind it. Three enemy waves come out of the treeline on a clock (a 4-man probe, a 6-man group, another probe). A one-minute warning is given. The mission ends on the clock with 'held'. Data: `missions.json` `end.holdFor`, new enemy forces `vc_probe` and `nva_half`.
+- **Recon: watch the trail** (`recon_post`, tasking `recon`): the platoon watches an enemy column pass and counts it without being seen. Outcomes: 'observed' (standing up, scaled by how many men you counted) or 'compromised' (seen; standing down a little). Too close and the point man sees you; too far back and you count nobody. Data: `end.observe`, `base.json` `standingObserved`/`standingCompromised`.
+- Tests: `tests/lzhold.mjs`, `tests/recon.mjs`.
+- **Not done yet from the mission list:** cordon and search with civilians and ROE (needs civilians in the sim), medevac as a mission (needs the 9-line), convoy escort (needs vehicles).
+**Dylan should test:** take a landing zone security tasking and see if six minutes under three waves feels right (a passive platoon holds about 7 times in 10); take a recon, try putting the platoon about 30 metres off the trail and see whether you can count the column.
+
 ## v1.8.0 - 2026-12-10 - Rear hub, night, the Slice sequence, LT survival (branch `fix-playtest-1`)
 - Stand-down is now a stay at the rear base (3 days); leave and Article 15 forms; the perimeter walk shows the real wire state; mail names real men; mortar-check and guard-to-sergeant choices cut.
 - NCO nagging throttled (about 7 shouts per 10 minutes instead of 58). Fog of war now follows what the men can actually see; sectors of fire give a small detection bonus inside and a penalty outside.

@@ -74,6 +74,36 @@
     0.5,
     0.35
    ]
+  },
+  "vc_probe": {
+   "squad": [
+    "nva_ldr",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle"
+   ],
+   "squadsPerStrength": 1,
+   "expMix": [
+    0.3,
+    0.5,
+    0.2
+   ]
+  },
+  "nva_half": {
+   "squad": [
+    "nva_ldr",
+    "nva_mg",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle",
+    "nva_rifle"
+   ],
+   "squadsPerStrength": 1,
+   "expMix": [
+    0.1,
+    0.5,
+    0.4
+   ]
   }
  }
 }
