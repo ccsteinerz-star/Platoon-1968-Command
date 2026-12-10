@@ -124,3 +124,9 @@ Newest first. Each entry: date, version, what changed, what Dylan should test.
 - Each man shows a state on his card and the map: calm, shaken, rattled, panicked, shut down (`src/sim/mind.js`, doctrine `mind`). Panicked and shut-down men get a coloured ring on the map.
 - When a man goes down or is killed, the nearest man shouts "Man down! ... Medic!" and the men around him are shaken for 20 s. A jumpy or green man already under fire right beside it may lock up for 4 to 9 s (no firing, no moving). Never the LT or medics.
 - Unverified: all thresholds, freeze chance and times, shout range. First pass at freezing was too harsh (hot LZ lost every run), so it is rare.
+
+## Audit and fixes (2026-12-10)
+- The stand-down is now a stay at the rear base hub; the old stand-down screens and day events are gone. Passes are handed out at the personnel office.
+- Cut: "leave the guard to the platoon sergeant" and the mortar pit "check the crew" (and the mortar pit place). "Walk the wire" reports the real perimeter state. Mail names men in the platoon.
+- NCO spacing shouts: correction still happens every 30 s but is only said out loud about every 5 minutes per squad and 90 s overall.
+- Fog of war follows what the men can see (`sim/visibility.js`). Sectors of fire now affect detection (in-sector 10 percent farther, out-of-sector 12 percent nearer; all-around halts are exempt). Unverified numbers.

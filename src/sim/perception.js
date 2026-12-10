@@ -64,7 +64,8 @@ export function scan(w, o, foes) {
     let p = 0;
     if (d < S.nearAlways) p = 1;
     else {
-      const R = detectRange(w, o, t, T);
+      let R = detectRange(w, o, t, T);
+      if (o.sector && S.sector && o.sector.kind !== 'all-around') { let da = Math.abs(Math.atan2(t.y - o.y, t.x - o.x) - o.sector.dir); da = Math.min(da, Math.PI * 2 - da) % (Math.PI * 2); if (da > Math.PI) da = Math.PI * 2 - da; R *= da <= S.sector.half ? S.sector.inMult : S.sector.outMult; } // a man watches his sector first
       if (d < R) p = Math.min(1, 1.6 * (1 - d / R) + 0.15);
     }
     if (p > 0 && w.rng.next() < p) {

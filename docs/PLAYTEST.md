@@ -112,3 +112,19 @@ Start a campaign and you land in a menu of places instead of the old single scre
 ## Bug reports and campaign (new in v0.6.1)
 - Press F8 in a mission: a message says the info was copied; paste it somewhere to check. The mission and seed show next to the clock.
 - Campaign: start a New campaign, finish a mission, close the tab, reopen and Continue. You should be on the next mission, not a repeat.
+
+
+## Rear base, paperwork and the stand-down (new, branch fix-playtest-1)
+- A new campaign starts at the rear base (Camp Evans). Visit the places; the personnel office, hospital, supply and the first sergeant have named people you can talk to (the People button lists them).
+- "Still to sort out" on the hub: quarters, bunks, gear, records, mess. Leave them and you pay for it after a few days.
+- Paperwork: the orderly room offers a morning report and, after a patrol, an after-action report, a casualty report and an award recommendation. Fill in each line truthfully or pad it. Padded lines can be caught a few days later.
+- After four patrols (or when the platoon is badly hurt) the company pulls you back to the rear for three days. Hand out passes at the personnel office, use the club and the details, then the platoon is lifted back to the firebase. Men on leave come back with a result (some in trouble).
+- Walk the wire at the firebase's bunkers: the log tells you how complete the perimeter is and how ready the squads are. Mail at the orderly room names men from your platoon.
+- Not checked by eye: the passes screen with a full roster, the arrival effect lines.
+
+## Formations, tactics, stress and fog (new)
+- Squads move in staggered column on trails; open the card of a man to see his formation. The buttons set formation, technique and platoon moves. Squad leaders act on their own after contact (suppress, flank, assault, break contact); the "Leader initiative" button turns it off.
+- Click a man: "Nerve: ... now Calm / Shaken / Rattled / Panicked / Shut down". Panicked and shut-down men get a coloured ring. When a man goes down, the nearest man shouts "Man down!" in yellow; a green or jumpy man beside it may lock up for a few seconds.
+- Fog of war (G): the dim ground now follows what your men really see. Clearings are clear, thick jungle is dim, trunks block a line. Enemies are still only known from reports.
+- Sectors: each man watches a sector (drawn as faint wedges at high zoom); he notices enemies there a little farther off than enemies behind him.
+- The NCO "close it up" shouts are now rare (about 6 in 10 minutes instead of 58).

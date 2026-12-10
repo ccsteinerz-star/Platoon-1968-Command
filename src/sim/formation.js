@@ -121,7 +121,8 @@ export function keepOrder(w, el, act, L) {
   const pw = H.correctPower[L.exp] ?? 0.5;
   for (const u of act.slice(1)) if (u.drift) { u.drift.x *= 1 - pw; u.drift.y *= 1 - pw; u.corrected = w.time; }
   el.corrections = (el.corrections || 0) + 1;
-  w.say(`${w.label(L)}: "${H.shouts[el.corrections % H.shouts.length]}"`, 'info');
+  // the correction always happens; it is only said out loud now and then, or the log fills with it (one voice per squad, and not all at once)
+  if (w.time - (el.shoutT ?? -999) >= H.shoutEvery && w.time - (w.nagT ?? -999) >= H.shoutAnyEvery) { el.shoutT = w.time; w.nagT = w.time; w.say(`${w.label(L)}: "${H.shouts[el.corrections % H.shouts.length]}"`, 'info'); }
 }
 // average spacing between neighbours (metres), for control and tests
 export function meanSpacing(act) { if (act.length < 2) return 0; let s = 0; for (let i = 1; i < act.length; i++) s += Math.hypot(act[i].x - act[i - 1].x, act[i].y - act[i - 1].y); return s / (act.length - 1); }

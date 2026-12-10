@@ -3,6 +3,7 @@
 import { loadPack } from './loadpack.mjs';
 import { World } from '../src/sim/world.js';
 import { isActive } from '../src/sim/units.js';
+import { ncoInitiative } from '../src/sim/tactics.js';
 const pack = loadPack(); let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const fight = (seed, mission, o = {}) => { const w = new World({ pack, seed, missionId: mission, ...(o.world || {}) }); w.checkEnd = () => {}; if (o.setup) o.setup(w); for (let i = 0; i < 20 * (o.sec || 150); i++) { w.step(); if (o.each) o.each(w, i); } return w; };
@@ -13,11 +14,17 @@ const tot = (w, k) => w.elements.reduce((a, e) => a + ((e.initiatives && e.initi
   console.log('  initiatives over 10 fights: flank', flank, 'break contact', brk, 'suppress', sup, 'assault', asl);
   ok(flank + brk + sup + asl >= 5, 'squad leaders act on their own after contact (' + (flank + brk + sup + asl) + ' times in 10 fights)');
   ok(said >= flank + brk + sup + asl, 'and the log says so (squad leader shouts the order)'); }
-// 1b. when the enemy is in sight, they fight rather than only suppress: assault a near ambush, flank a far one
+// 1b. when the enemy is in sight, they fight rather than only suppress: assault a near ambush, flank a far one (the decision called directly)
 { let asl = 0, flk = 0;
-  for (let s = 1; s <= 10; s++) { const w = fight(s, 'patrol_contact', { sec: 200, each: (w) => { if (w.ambush.mode === 'engaged') for (const u of w.elById.sq2.units) if (isActive(u)) for (const e of w.enemyUnits.filter(isActive).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y)).slice(0, 3)) if (Math.hypot(e.x - u.x, e.y - u.y) < 200) u.known.set(e.id, { x: e.x, y: e.y, t: w.time, seenT: w.time, vis: true, unc: 0, unit: e }); } });
-    asl += w.elById.sq2.initiatives ? (w.elById.sq2.initiatives.assault || 0) : 0; flk += w.elById.sq2.initiatives ? (w.elById.sq2.initiatives.flank || 0) : 0; }
-  ok(asl + flk >= 1, `with the enemy in sight the squad leader assaults or flanks (${asl} assaults, ${flk} flanks)`); }
+  for (let s = 1; s <= 30; s++) {
+    for (const [dist, key] of [[15, 'assault'], [80, 'flank']]) {
+      const w = new World({ pack, seed: s, missionId: 'patrol_contact' }); const el = w.elById.sq2; const act = el.units.filter(isActive);
+      const L = act[0]; el.order = null; w.time = 100; el.contactT = 95; el.contactSeenT = 85; el.autoT = undefined; el.decideT = undefined; el.settings = { ...(el.settings || {}), initiative: 'on' };
+      const foe = w.enemyUnits.find(isActive); foe.x = L.x + dist; foe.y = L.y; act.forEach((u) => { u.supp = 0; u.known.set(foe.id, { x: foe.x, y: foe.y, t: w.time, seenT: w.time, vis: true, unc: 0, unit: foe }); });
+      w.time += 1; for (const u of act) for (const [, k] of u.known) k.seenT = w.time;
+      el.threat = { x: foe.x, y: foe.y, t: w.time };
+      ncoInitiative(w, el, act); const I = el.initiatives || {}; if (key === 'assault') asl += I.assault || 0; else flk += I.flank || 0; } }
+  ok(asl >= 5 && flk >= 5, `with the enemy in sight the squad leader assaults a near one (${asl}/30) and flanks a far one (${flk}/30)`); }
 // 2. the player can switch it off, and an explicit hold is respected
 { let on = 0, off = 0, held = 0;
   for (let s = 1; s <= 8; s++) {

@@ -1,5 +1,6 @@
 // Canvas drawing. Reads world state, never changes it.
 import { isActive } from '../sim/units.js';
+import { visionRanges, RAYS } from '../sim/visibility.js';
 
 export const EL_COLORS = { hq: '#f2efe0', sq1: '#e6b93f', sq2: '#6fb5e8', sq3: '#b58ae0', wpn: '#e98a3c' };
 const PX_PER_M = 4;
@@ -268,8 +269,8 @@ function drawCasualty(ctx, cam, u, r) {
   ctx.beginPath(); ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k); ctx.stroke();
 }
 
-// Fog of war: the ground your men cannot see right now is dimmed. Cosmetic: what you actually know about the enemy
-// still comes from reports and contacts. Rendered at half resolution into an offscreen mask.
+// Fog of war: the ground your men cannot see right now is dimmed. It follows what they can really see (trunks and rocks stop a
+// line, foliage and smoke thin it: src/sim/visibility.js). What you actually know about the enemy still comes from reports and contacts. Rendered at half resolution into an offscreen mask.
 let fogCv = null;
 function drawFog(ctx, cam, w) {
   const fw = Math.max(2, Math.ceil(cam.w / 2)), fh = Math.max(2, Math.ceil(cam.h / 2));
@@ -278,14 +279,15 @@ function drawFog(ctx, cam, w) {
   f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, fw, fh);
   f.fillStyle = 'rgba(6,10,6,0.5)'; f.fillRect(0, 0, fw, fh);
   f.globalCompositeOperation = 'destination-out';
-  const R = 48 * cam.zoom / 2;
+  f.fillStyle = '#000'; f.filter = 'blur(2px)';
   for (const u of w.usUnits) {
     if (u.status === 'dead' || u.status === 'gone') continue;
-    const x = cam.sx(u.x) / 2, y = cam.sy(u.y) / 2;
-    if (x < -R || y < -R || x > fw + R || y > fh + R) continue;
-    const g = f.createRadialGradient(x, y, R * 0.35, x, y, R);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    f.fillStyle = g; f.beginPath(); f.arc(x, y, R, 0, 7); f.fill();
+    const x = cam.sx(u.x) / 2, y = cam.sy(u.y) / 2, rs = visionRanges(w, u), z = cam.zoom / 2;
+    if (x < -150 * z || y < -150 * z || x > fw + 150 * z || y > fh + 150 * z) continue;
+    f.beginPath();
+    for (let k = 0; k <= RAYS; k++) { const a = (k % RAYS) / RAYS * Math.PI * 2, r = rs[k % RAYS] * z, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (k === 0) f.moveTo(px, py); else f.lineTo(px, py); }
+    f.closePath(); f.fill();
   }
+  f.filter = 'none';
   ctx.drawImage(fogCv, 0, 0, cam.w, cam.h);
 }
