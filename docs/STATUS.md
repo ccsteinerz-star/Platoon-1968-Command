@@ -53,9 +53,9 @@ The game runs in a browser from one file (`dist/game.js`). About 31 automated te
 | 1 | Playtest bug fixes | Done (see section 3 for new ones I found) |
 | 2 | Purpose audit | Done; big cuts wait for your yes (section 3) |
 | 3 | Test harness and dev menu | Done |
-| 4 | Rear base as a living stage | Mostly done. Missing: leave form, Article 15 form, requisition status shown at the rear, folding the old stand-down into the hub, mail tied to men, a clickable map of the base |
-| 5 | Combat feel | Partly done (autonomy, stress states, "Man down!"). Missing: fog of war that follows what men can actually see (trees thicken it), lost squad leaders and men getting lost, friendlies shouting that alerts the enemy, indirect suppressive fire as the norm, captions over men in combat, night and time-of-day view distance (no mission has a night flag yet) |
-| 6 | Firebase build-up plus the Slice sequence | Build-up exists as menus. Missing: bare start with the mortar attack within about 2 days and then night attacks as a scripted-feeling emergent sequence, supply by convoy vs helicopter by priority |
+| 4 | Rear base as a living stage | Done for the Slice: leave and Article 15 forms, requisition status, stand-down folded into the rear hub, mail tied to men. Still missing: a clickable map of the base |
+| 5 | Combat feel | Done for the Slice: autonomy, stress states, fog follows what men see, sectors of fire, NCO nag throttled. Missing: lost squad leaders, friendly alerts |
+| 6 | Firebase build-up plus the Slice sequence | Done: bare start, mortar attack in about 2 days, then night attacks (`slice.json`). Missing: supply by convoy |
 | 7 | Mission variety | Missing: cordon and search, LZ security and air assault landings, medevac as a mission, base defense, night defense, convoy, recon |
 | 8 | Larger persistent map, field camps, multiday patrols | Deferred by design |
 | - | VC baiting, re-ambush, mines in front of ambush positions, stand-to, fighting from villages among civilians | Not built; needs a source (FM 21-50 turned out to be a Ranger training manual with no ambush layouts) |

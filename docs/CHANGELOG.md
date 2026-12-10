@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.8.0 - 2026-12-10 - Rear hub, night, the Slice sequence, LT survival (branch `fix-playtest-1`)
+- Stand-down is now a stay at the rear base (3 days); leave and Article 15 forms; the perimeter walk shows the real wire state; mail names real men; mortar-check and guard-to-sergeant choices cut.
+- NCO nagging throttled (about 7 shouts per 10 minutes instead of 58). Fog of war now follows what the men can actually see; sectors of fire give a small detection bonus inside and a penalty outside.
+- Night: view distance shrinks, flares from mortar and artillery light the ground (`world.flares`, `support.json` `illum`).
+- Slice sequence (`slice.json`, `src/sim/base/slice.js`): bare firebase, a mortar attack within about 2 days, then up to 3 night attacks.
+- Stress: men can freeze or panic when a buddy goes down (`mind.js`).
+- LT survival: the Lieutenant takes 30% damage for his first 90 seconds (`wounds.ltEarly`), walks in the point man's footsteps over mines (`mineHandling.ltAvoid` 0.75), and a downed Lieutenant dies less often (`ltDownDeath` 0.25 unstabilized, 0.04 stabilized). Harness campaigns: 5 of 8 reach day 60 (was 1 of 8).
+**Dylan should test:** play the first two weeks at a new firebase and see whether the mortar attack and the first night attack feel fair, and whether you die too often or too rarely.
+
 ## v1.7.0 - 2026-12-09 - Formations, techniques, autonomous tactics (branch `fix-playtest-1`)
 - New `src/sim/formation.js`, `src/sim/tactics.js`; data in `doctrine.json` `formations` and `tactics`.
 - Formations: file, staggered column, wedge, line, vee; Auto picks from ground and threat, or click one to override. Techniques: traveling, overwatch, bounding. Buttons added to the bottom bar; "Platoon column/wedge/vee" moves the whole platoon. Formation icon on the unit card and map.

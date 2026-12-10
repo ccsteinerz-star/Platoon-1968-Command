@@ -311,6 +311,7 @@ export class World {
         }
         if (m.state !== 'armed') continue; // spotted or being worked on: nobody walks onto it, the squad is held
         const pm = this.elOf(u) && this.elOf(u).pointMan === u;
+        if (d < R && u.isLt && MH.ltAvoid && this.rng.chance(MH.ltAvoid)) { this.spotMine(m, u); break; } // the Lieutenant walks in the footsteps of the men ahead of him
         if (d < R) { m.state = 'blown'; this.say(`MINE! ${this.label(u)} has stepped on a mine.`, 'alert'); mineBlast(this, m.x, m.y); break; }
         const chance = pm ? H.findPoint : H.findOthers * (MH.expMult[u.exp] || 1);
         if (this.tick % 10 === 0 && d < (pm ? 8 : 3) && this.rng.chance(chance)) { this.spotMine(m, u); break; }

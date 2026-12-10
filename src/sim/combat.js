@@ -9,7 +9,7 @@ const OUT = { t: 0 };
 export function damage(w, u, amount, from, kind, wound) {
   if (!isLive(u) || u.status === 'dead') return;
   const wd = w.pack.doctrine.wounds;
-  if (u.isLt) amount *= wd.ltFactor || 1;
+  if (u.isLt) amount *= (wd.ltFactor || 1) * (wd.ltEarly && w.time < wd.ltEarly.seconds ? wd.ltEarly.factor : 1); // the first minute: the men around him take the fire first
   if (u.dugIn) amount *= kind === 'grenade' ? 0.8 : 0.45;
   u.hp -= amount;
   u.hitT = w.time;

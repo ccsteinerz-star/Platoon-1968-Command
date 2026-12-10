@@ -130,8 +130,8 @@
   }
  },
  "ltDownDeath": {
-  "unstabilized": 0.4,
-  "stabilized": 0.07,
+  "unstabilized": 0.25,
+  "stabilized": 0.04,
   "_note": "Chance the Lieutenant dies of wounds when a mission ends with him down (the medic had not reached him / had stabilised him)."
  },
  "days": {

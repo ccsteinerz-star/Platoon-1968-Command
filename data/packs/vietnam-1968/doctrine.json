@@ -69,6 +69,11 @@
   ],
   "treatTime": 14,
   "ltFactor": 0.65,
+  "ltEarly": {
+   "_note": "In the first `seconds` of a mission the Lieutenant takes `factor` of the damage he otherwise would: the RTO, medic and squads around him are hit first. Added because the hot LZ killed the LT inside a minute in about one run in four. Assumption.",
+   "seconds": 90,
+   "factor": 0.3
+  },
   "blast": {
    "_note": "Mine and booby-trap blasts. The man on the mine (inside `triggerRadius`) takes the worst of it; everyone nearby rolls a grade by distance band (weights per grade; 'none' means the fragments miss). Prone or dug-in men have a chance to drop one grade. `hp` is the damage dealt for each grade (a man goes down below 0 hp and dies below -45). `perm` lists lasting injuries for grades: such a man is out for the rest of the tour.",
    "triggerRadius": 1.1,
@@ -170,6 +175,7 @@
   }
  },
  "mineHandling": {
+  "ltAvoid": 0.75,
   "_note": "What happens when a man spots a mine. He halts the squad and reports; the player chooses (the game pauses). `expMult` scales the chance that an ordinary man (not the point man) spots one by experience. `probeTime` seconds, `probeRisk` the chance the probe sets it off (the prober takes the blast). `blowTime` seconds to place a charge and clear back. `engineerDelay` seconds until engineers arrive and lift every spotted mine. `avoidR` the distance men keep from a marked mine. `auto` is the decision when nobody is there to ask (tests and simulations).",
   "expMult": {
    "green": 0.7,
