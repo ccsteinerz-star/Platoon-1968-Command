@@ -233,17 +233,8 @@
       "perimeter",
       "tight"
      ],
-     "text": "You check fields of fire and the claymores. Two things get fixed. The men on the bunkers see you did it yourself."
-    },
-    {
-     "id": "nco",
-     "label": "Leave the guard to the platoon sergeant",
-     "cost": 0,
-     "flag": [
-      "perimeter",
-      "routine"
-     ],
-     "text": "The guard is posted the usual way."
+     "text": "You walk the line with the sergeant.",
+     "report": "wire"
     }
    ]
   },
@@ -284,27 +275,6 @@
       "to": "squad"
      },
      "text": "You spend the evening with {squad}. They talk about home and not about the patrol."
-    }
-   ]
-  },
-  {
-   "id": "mortar",
-   "name": "Mortar pit",
-   "blurb": "The 81mm pit and its sandbags.",
-   "choices": [
-    {
-     "id": "check",
-     "label": "Check the crew and the ammunition",
-     "cost": 1,
-     "effects": {
-      "standing": 0.5,
-      "trust": 0.5
-     },
-     "flag": [
-      "mortar",
-      "checked"
-     ],
-     "text": "The crew has its fire plan on a board and the rounds are dry and sorted. You tell them so."
     }
    ]
   },
@@ -825,5 +795,13 @@
     "lateText": "The platoon is eating cold rations. Nobody put them on the mess roster."
    }
   ]
- }
+ },
+ "mailMen": [
+  "{rank} {name} gets a letter from his mother in {town}. He reads it twice and puts it inside his helmet liner.",
+  "{rank} {name} gets a package from {town}: cookies, mostly crumbs. He shares them out.",
+  "{rank} {name} gets a letter from home in {town} and goes off by himself to read it.",
+  "{rank} {name} has had no mail for three weeks. He asks the clerk twice.",
+  "A letter comes for {rank} {name} from a girl in {town}. The squad pretends not to notice that he is smiling.",
+  "{rank} {name} gets a letter from his father in {town}. It is one page long and he does not say what it says."
+ ]
 }

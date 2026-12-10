@@ -46,7 +46,7 @@ ok(spaced, 'holdovers respect the cooldown');
 const c4 = Campaign.fresh(36); mission(c4, true); let steps = 0, offered = false, guard = 0;
 while (!c4.d.over && guard++ < 500) {
   if (c4.d.staffOffer) { offered = true; c4.declineStaffJob(); }
-  if (c4.inRear()) { c4.setLeave(pack, []); while (c4.inRear() && !c4.d.over) c4.restDay(pack, 'rest'); continue; }
+  if (c4.loc(pack) === 'rear' && c4.dayOn(pack)) { let g = 0; while (c4.loc(pack) === 'rear' && !c4.d.over && g++ < 20) c4.endDay(pack); continue; }
   mission(c4, steps++ % 2 === 0);
 }
 ok(c4.d.over && c4.d.over.reason === 'tour', `the tour ends at the Lieutenant's DEROS (day ${c4.d.cal}, ${c4.d.done} missions)`);
@@ -55,6 +55,6 @@ ok(Object.values(c4.people).filter((p) => p.status === 'rotated' || p.replacemen
 const c5 = Campaign.fresh(37); mission(c5); c5.d.cal = T.ltStaff.day; c5.advanceCalendar(pack, 1, []);
 ok(c5.d.staffOffer === true, 'the staff job is offered at the six month mark'); c5.takeStaffJob(); ok(c5.d.over.reason === 'staff', 'taking the staff job ends the campaign');
 // determinism
-const run = () => { const x = Campaign.fresh(38); mission(x); for (let i = 0; i < 6; i++) { if (x.inRear()) { x.setLeave(pack, []); while (x.inRear()) x.restDay(pack, 'rest'); } mission(x); } return JSON.stringify([x.d.cal, x.d.lastHold, Object.values(x.people).map((p) => [p.dep, p.status])]); };
+const run = () => { const x = Campaign.fresh(38); mission(x); for (let i = 0; i < 6; i++) { if (x.loc(pack) === 'rear' && x.dayOn(pack)) { let g = 0; while (x.loc(pack) === 'rear' && g++ < 20) x.endDay(pack); } mission(x); } return JSON.stringify([x.d.cal, x.d.lastHold, Object.values(x.people).map((p) => [p.dep, p.status])]); };
 ok(run() === run(), 'the tour clock is deterministic for one campaign seed');
 process.exit(fails ? 1 : 0);

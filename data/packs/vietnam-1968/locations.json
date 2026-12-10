@@ -31,8 +31,7 @@
    "aid",
    "supply",
    "perimeter",
-   "tents",
-   "mortar"
+   "tents"
   ],
   "defendable": [
    {

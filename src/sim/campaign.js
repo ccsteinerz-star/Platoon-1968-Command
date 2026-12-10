@@ -13,7 +13,7 @@ import { resolveDetail } from './base/detail.js';
 import { fileForm, auditLies, meetAtArrival, waitingDay, dueDay } from './base/cast.js';
 import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
-import { hasRear, afterMission, standDownDue, restDay, leaveCandidates } from './rear.js';
+import { hasRear, afterMission, standDownDue, leaveCandidates, leaveReturn, squadMoraleDay } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
 export class Campaign {
@@ -44,7 +44,7 @@ export class Campaign {
   // The next mission is stored by id, so adding or reordering missions in the pack never sends a saved campaign to the wrong one.
   // Old saves only had a number: it is read once against the pack's `legacySequence` (the order at that time).
   missionId(pack) {
-    if (hasCompany(pack)) { const t = this.task(pack); return t.rear ? null : t.mission; }
+    if (hasCompany(pack)) { const t = this.task(pack); return t.mission; }
     const seq = pack.campaign.sequence;
     if (!this.d.next) { const old = pack.campaign.legacySequence || seq; this.d.next = old[(this.d.index || 0) % old.length]; }
     if (!seq.includes(this.d.next)) this.d.next = seq[0];
@@ -53,7 +53,6 @@ export class Campaign {
   // Today's tasking from the company commander (null when the pack has no company). Fixed for the day once handed out.
   task(pack) {
     if (!hasCompany(pack)) return null;
-    if (this.d.rear) return { id: 'standdown', rear: true, title: `Stand-down at ${pack.rear.base.name}`, day: this.d.day };
     if (this.d.intensity === null) this.d.intensity = pack.company.intensity.start;
     if (!this.d.task || this.d.task.day !== this.d.day || !pack.missions[this.d.task.mission]) {
       let t = pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask, greens: Object.values(this.d.people).filter((p) => p.status === 'active' && p.exp === 'green' && !p.lt).length, defense: this.d.fb ? defenseOf(pack, this.d.fb) : 0 });
@@ -94,26 +93,24 @@ export class Campaign {
   ltDaysLeft(pack) { const lt = Object.values(this.d.people).find((p) => p.lt); return lt ? daysLeft(lt, this.d.cal) : null; }
   takeStaffJob() { this.d.over = { reason: 'staff', cal: this.d.cal }; this.d.staffOffer = false; }
   declineStaffJob() { this.d.staffOffer = false; this.d.staffDeclined = true; }
-  // ---- stand-down at the base camp (rear.json)
-  inRear() { return !!this.d.rear; }
-  leaveOffer(pack) { const R = pack.rear; return { quota: R.leave.quota, text: R.leave.offer.replace('{quota}', R.leave.quota), candidates: leaveCandidates(this.d.people) }; }
+  // ---- the stand-down is a stay at the rear base (the hub): the company pulls the platoon back for `pack.rear.days` days
+  leaveOffer(pack) { const R = pack.rear, L = this.d.leave; return { quota: R.leave.quota, text: R.leave.offer.replace('{quota}', R.leave.quota), candidates: leaveCandidates(this.d.people), picked: !!(L && L.picked) }; }
+  canLeave(pack) { return !!pack.rear && this.loc(pack) === 'rear' && !this.d.arrival && !(this.d.leave && this.d.leave.picked); }
   setLeave(pack, slots) {
     const ok = new Set(leaveCandidates(this.d.people).map((c) => c.slot));
-    this.d.rear.leave = slots.filter((x) => ok.has(x)).slice(0, pack.rear.leave.quota); this.d.rear.picked = true;
-    return this.d.rear.leave.length;
+    this.d.leave = { slots: slots.filter((x) => ok.has(x)).slice(0, pack.rear.leave.quota), picked: true };
+    return this.d.leave.slots.length;
   }
-  // Spend one stand-down day. Returns the report lines; clears the stand-down after the last day.
-  restDay(pack, choiceId) {
-    const r = this.d.rear; if (!r) return [];
-    const st = { seed: this.d.seed, day: this.d.day, people: this.d.people, rear: r, standing: this.d.standing || 0 };
-    const before = st.standing, lines = restDay(pack, st, choiceId); this.d.standing = st.standing;
-    if (pack.base) { if (st.standing !== before) addStanding(pack, this.d, (st.standing - before) * 3); stressRecover(pack, this.d.people, 1, choiceId === 'rest'); }
-    this.d.log.push({ n: this.d.done, mission: `Stand-down, ${dateOf(pack, this.d.cal)}`, kia: 0, down: 0, enemyKIA: 0, notes: lines.slice() });
-    this.d.day++;
-    if (hasTour(pack)) { const n = []; this.advanceCalendar(pack, pack.tour.daysPerRestDay, n); if (n.length) { lines.push(...n); this.d.log[this.d.log.length - 1].notes.push(...n); } }
-    if (hasSupply(pack)) { const n = []; this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerRestDay : 1, n); if (n.length) { lines.push(...n); this.d.log[this.d.log.length - 1].notes.push(...n); } }
-    if (r.day >= r.of) { this.d.rear = null; this.d.task = null; }
-    return lines;
+  moveToRear(pack, notes) {
+    this.d.loc = 'rear'; this.d.arrival = false; this.d.rearUntil = this.d.cal + pack.rear.days; this.d.pending = false; this.d.task = null; this.d.leave = { slots: [], picked: false };
+    notes.push(`2nd Platoon is pulled back to ${pack.locations.rear.name} for a ${pack.rear.days}-day stand-down. Passes, details, supply and the club are open.`);
+  }
+  // back out from a stand-down: the firebase is where the platoon left it (what it built is still there); men on leave report back
+  returnToFirebase(pack, notes) {
+    const L = pack.locations, r = makeRng(((this.d.seed * 47 + this.d.cal * 13) >>> 0) || 1);
+    notes.push(...leaveReturn(pack, this.d));
+    this.d.loc = 'firebase'; this.d.coForward = r.chance(L.forwardChance); this.d.pending = true; this.d.lastTaskCal = undefined; this.d.leave = null;
+    notes.push(`The stand-down is over. The platoon is lifted back to ${L.firebase.name}.`);
   }
   // The platoon exists from the first day (the base screens list its men), not only after the first patrol. `World` is passed in so this layer
   // does not import the tactical sim: a throwaway world is built from the roster rules and its men are copied into the roster.
@@ -163,7 +160,7 @@ export class Campaign {
     if (hasFb(pack)) notes.push(startSite(pack, this.d));
     notes.push(`The company is ordered to ${L.firebase.name}. The platoon lifts forward by helicopter. ${this.d.coForward ? 'The captain comes with the company and sets up the CP.' : 'The captain stays at battalion: tasking will come to you by radio.'}`);
   }
-  canRR(pack) { const R = pack.base && pack.base.rr; return !!R && this.loc(pack) === 'firebase' && !this.d.rrTaken && this.d.cal >= R.from && !this.d.over && !this.d.rear; }
+  canRR(pack) { const R = pack.base && pack.base.rr; return !!R && this.loc(pack) === 'firebase' && !this.d.rrTaken && this.d.cal >= R.from && !this.d.over; }
   // R&R: the Lieutenant goes back through the rear base and away for a few days. The platoon sergeant runs the platoon.
   takeRR(pack) {
     if (!this.canRR(pack)) return null;
@@ -208,9 +205,10 @@ export class Campaign {
     const notes = [], s = ensureDay(pack, this.d), D = pack.base.days;
     if (this.d.pending && this.loc(pack) === 'firebase') { addStanding(pack, this.d, D.ignoredStanding); notes.push('Company wanted to know why the platoon did not go out. Battalion heard about it.'); }
     if (pack.base) stressRecover(pack, this.d.people, 1, false);
+    if (this.loc(pack) === 'rear') squadMoraleDay(pack, this.d.people);
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
-    if (this.loc(pack) === 'rear' && !this.d.rear && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) this.moveForward(pack, notes);
+    if (this.loc(pack) === 'rear' && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) { if (this.d.fb) this.returnToFirebase(pack, notes); else this.moveForward(pack, notes); }
     if (!this.d.over) { notes.push(...auditLies(pack, this.d)); dueDay(pack, this.d, notes); }
     if (!this.d.over && this.loc(pack) === 'rear' && !this.d.arrival) waitingDay(pack, this.d, notes);
     if (hasCards(pack) && !this.d.over) { notes.push(...expireCards(pack, this.d)); const f = drawCard(pack, this.d); if (f) notes.push(f); }
@@ -260,7 +258,7 @@ export class Campaign {
     if (hasRear(pack) && tk) {
       afterMission(pack, this.d.people, summary);
       this.d.fieldDays = (this.d.fieldDays || 0) + 1;
-      if (standDownDue(pack, this.d.fieldDays, strengthFrac(this.d.people))) { this.d.rear = { day: 0, of: pack.rear.days, leave: [], picked: false }; this.d.fieldDays = 0; notes.push(`2nd Platoon is pulled back to ${pack.rear.base.name} for a ${pack.rear.days}-day stand-down.`); }
+      if (standDownDue(pack, this.d.fieldDays, strengthFrac(this.d.people)) && pack.locations && this.dayOn(pack)) { this.d.fieldDays = 0; this.moveToRear(pack, notes); }
     }
     if (pack.base) { // stress, and what the mission did to the men's trust and battalion's opinion
       stressAfterMission(pack, this.d.people, summary);

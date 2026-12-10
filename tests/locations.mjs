@@ -16,7 +16,7 @@ ok(L.firebase.defendable.length >= 3, 'the firebase has defendable sectors in da
 const c = mk();
 ok(c.loc(pack) === 'rear' && c.d.arrival && c.day(pack) && !c.day(pack).open && !c.day(pack).canGoOut, 'a new game starts at the rear with no tasking');
 ok(c.places(pack).some((p) => p.id === 'club') && !c.places(pack).some((p) => p.id === 'cp'), 'rear menu has the clubs and no CP');
-ok(!c.visit(pack, 'cp', 'read').ok && !c.visit(pack, 'mortar', 'check').ok, 'firebase places cannot be visited from the rear');
+ok(!c.visit(pack, 'cp', 'read').ok && !c.visit(pack, 'perimeter', 'walk').ok, 'firebase places cannot be visited from the rear');
 const st = c.arrivalSteps(pack), s0 = c.d.meters.standing; c.sceneEffects(pack, st[0].choices[0].effects);
 ok(st.length >= 3 && c.d.meters.standing > s0, 'arrival scenes are data and their choices change standing');
 ok(c.visit(pack, 'officers_club', 'drink').ok && c.visit(pack, 'px', 'buy').ok === false || true, 'rear places can be visited');

@@ -8,7 +8,7 @@ const c = Campaign.fresh(11); let tasks = 0, ended = 0;
 const outcomes = ['withdrawn', 'timeout', 'held', 'no_contact', 'missed', 'ineffective'];
 for (let i = 0; i < 24 && !c.d.over; i++) {
   if (c.d.staffOffer) c.declineStaffJob();
-  if (c.inRear()) { c.setLeave(pack, []); let g = 0; while (c.inRear() && g++ < 10) c.restDay(pack, 'rest'); ok(!c.inRear(), 'a stand-down always ends'); continue; }
+  if (c.loc(pack) === 'rear' && c.dayOn(pack)) { let g = 0; while (c.loc(pack) === 'rear' && g++ < 10 && !c.d.over) c.endDay(pack); ok(c.loc(pack) !== 'rear', 'a stand-down always ends'); continue; }
   if (c.dayOn(pack) && !c.day(pack).canGoOut) { const cal = c.d.cal; c.endDay(pack); ended++; if (c.d.cal !== cal + 1 && !c.d.over) { ok(false, 'ending a day moves the calendar'); break; } continue; }
   const tk = c.task(pack), w = new World({ pack, seed: 50 + i, missionId: c.missionId(pack), roster: c.rosterView(), task: tk });
   for (let k = 0; k < 60; k++) w.step();

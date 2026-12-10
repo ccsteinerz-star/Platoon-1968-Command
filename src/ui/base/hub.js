@@ -61,6 +61,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
     btns.push([dy.canGoOut ? `Go out: ${t.title} (${D.missionBlocks} blocks)` : `Go out: ${t.title} (needs ${D.missionBlocks} blocks, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
   }
   if (pl.id === 'cp' && campaign.canRR(pack)) btns.push([`Put in for R&R (${pack.base.rr.days} days away)`, () => { const l = campaign.takeRR(pack); actions.save(); showBase(ui, pack, campaign, actions); }]);
+  if (pl.id === 'personnel' && campaign.canLeave && campaign.canLeave(pack)) btns.push([`Put men in for leave (up to ${pack.rear.leave.quota})`, () => showLeave(ui, pack, campaign, actions)]);
   for (const ch of choicesOf(pack, campaign.d, pl)) {
     const st = ch.info ? 'ok' : choiceState(pack, campaign.d, ch, pl.id), tag = ch.cost ? ` (${ch.cost} block)` : '';
     const label = st === 'done' ? `${ch.label} (done today)` : st === 'noblock' ? `${ch.label} (no time left)` : ch.label + tag;
@@ -125,4 +126,13 @@ export function showDetailTask(ui, pack, campaign, actions, t) {
   const list = campaign.squadList(pack).filter((s) => s.men > 0);
   if (!pack.locations || t.fullPlatoon || !list.length) return decide(null);
   showSquadPicker(ui, pack, campaign, actions, () => decide(campaign.d.squads));
+}
+
+// Passes: pick up to the quota of men for leave in Saigon. They go for the rest of the stand-down and report back when it ends (some in trouble).
+export function showLeave(ui, pack, campaign, actions) {
+  const o = campaign.leaveOffer(pack);
+  ui.showModal(`<h2>Passes</h2><p>${o.text}</p><div class="leave" style="max-height:44vh;overflow:auto;padding-right:6px;border-top:1px solid #3a4630;border-bottom:1px solid #3a4630;margin:6px 0">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}, morale ${Math.round(c.morale ?? pack.rear.morale.start)}</span></label>`).join('')}</div>`,
+    [['Send them on leave', () => { campaign.setLeave(pack, [...ui.modal.querySelectorAll('input:checked')].map((i) => i.dataset.slot)); actions.save(); showBase(ui, pack, campaign, actions); }], ['Nobody goes', () => { campaign.setLeave(pack, []); actions.save(); showBase(ui, pack, campaign, actions); }], ['Back', () => showBase(ui, pack, campaign, actions)]]);
+  const boxes = [...ui.modal.querySelectorAll('input')];
+  boxes.forEach((b) => b.addEventListener('change', () => { const n = boxes.filter((x) => x.checked).length; boxes.forEach((x) => { x.disabled = !x.checked && n >= o.quota; }); }));
 }

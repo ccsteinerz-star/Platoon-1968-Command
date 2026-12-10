@@ -61,3 +61,11 @@ Written 2026-12-09 against branch `fix-playtest-1`. "Visible" means the player c
 
 ## E. Cut now: nothing large
 The only things removed in this pass are none. Items marked PROPOSE above need Dylan's yes: (1) fold the old stand-down into the rear hub, (2) cut the "leave guard to the sergeant" choice and the mortar check, (3) rework "walk the wire", (4) tie mail lines to men.
+
+
+## F. Dylan's answers (2026-12-10) and what was done
+1. Fold the old stand-down into the rear hub: **done.** A stand-down is now a stay at the rear base (same places, details and event cards as the arrival), `rear.json` days long, then the platoon is lifted back to the firebase it left (what it built is still there). Passes are handed out at the personnel office; men on leave come back at the end with a Saigon result. Joker and grumbler morale effects now run daily at the rear. The old stand-down screens and day events are deleted.
+2. "Leave the guard to the sergeant": **cut.**
+3. Mortar pit "check the crew": **cut** (the place is gone; the mortar pit remains a structure to build).
+4. "Walk the wire": **reworked.** It now reports the real perimeter: what is built, how strong that makes the hill (percent), and how ready the squads on the line are.
+5. Mail: **tied to men.** Most days two lines name real men in the platoon and their hometowns.

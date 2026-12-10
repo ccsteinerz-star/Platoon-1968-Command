@@ -39,7 +39,7 @@ const play = (cp, secs = 60) => { const tk = cp.task(pack), wd = new World({ pac
 const g = Campaign.fresh(21); g.setLt(pack, spec); const s0 = { ...g.d.meters };
 const mans = () => Object.entries(g.d.people).filter(([, p]) => !p.lt && p.status === 'active');
 play(g); const m1 = mans(); ok(m1.length > 5 && m1.every(([, p]) => p.stress !== undefined && p.stress > pack.base.stress.start - 1), 'stress goes up after a mission');
-const before = stressOf(pack, m1[0][1]); g.d.rear = { day: 0, of: 3, leave: [], picked: true }; g.restDay(pack, 'rest');
+const before = stressOf(pack, m1[0][1]); g.d.loc = 'rear'; g.d.arrival = false; g.d.rearUntil = 99; g.endDay(pack);
 ok(stressOf(pack, g.d.people[m1[0][0]]) < before, 'a rest day brings stress down');
 const st = { stress: 95 }; ok(symptomOf(pack, st) && /Stares/.test(symptomOf(pack, st).text) && symptomOf(pack, { stress: 5 }) === null, 'high stress shows as symptoms, low stress as none');
 // stressed men fight worse

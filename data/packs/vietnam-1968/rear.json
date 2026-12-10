@@ -1,5 +1,5 @@
 {
- "_note": "Rear-area downtime. After `everyMissions` field days (or when the platoon is badly understrength) the company pulls 2nd Platoon back to the base camp for `days` days. Each day: choose how to spend it, one random event, and leave passes (quota) to men you pick. Morale (0-100) carries into the field as nerve.",
+ "_note": "Rear-area stand-down. After `everyMissions` field days (or when the platoon is badly understrength) the company pulls 2nd Platoon back to the rear base for `days` days: the same hub as the arrival (places, details, event cards). Passes (quota) go to men you pick at the personnel office; they come back when the stand-down ends. Morale (0-100) carries into the field as nerve.",
  "base": {
   "name": "Camp Evans"
  },
@@ -22,76 +22,6 @@
   "max": 3,
   "aimPerDrill": 0.03
  },
- "choices": [
-  {
-   "id": "rest",
-   "label": "Rest and clean up",
-   "text": "The platoon sleeps, writes letters and eats hot food.",
-   "morale": 8
-  },
-  {
-   "id": "train",
-   "label": "Drill and weapons cleaning",
-   "text": "Squad leaders run drills and the men clean and zero their weapons.",
-   "morale": -1,
-   "drill": 1
-  },
-  {
-   "id": "detail",
-   "label": "Take the first sergeant's detail",
-   "text": "You take the detail the first sergeant offers: sandbags, burning latrines, guard mount. Nobody likes it; the battalion notices.",
-   "morale": -4,
-   "standing": 1
-  }
- ],
- "events": [
-  {
-   "id": "mail",
-   "weight": 3,
-   "text": "Mail call. Letters and a few packages from home.",
-   "morale": 5
-  },
-  {
-   "id": "hot_meal",
-   "weight": 3,
-   "text": "The mess hall serves a real hot meal and cold soda.",
-   "morale": 4
-  },
-  {
-   "id": "movie",
-   "weight": 1.5,
-   "text": "A battered projector and a Western on a bedsheet. The whole platoon turns up.",
-   "morale": 5
-  },
-  {
-   "id": "inspection",
-   "weight": 2,
-   "text": "A surprise inspection by the battalion sergeant major. Dust, rust and haircuts.",
-   "morale": -3
-  },
-  {
-   "id": "false_alarm",
-   "weight": 2.5,
-   "text": "Stand-to in the middle of the night: trip flares on the wire, everyone in the bunkers for two hours. Nothing was there.",
-   "morale": -3
-  },
-  {
-   "id": "shelling",
-   "weight": 2,
-   "text": "Incoming! Mortar rounds walk across the company area before dawn. Everyone dives for the bunkers.",
-   "morale": -3,
-   "casualtyChance": 0.45,
-   "killChance": 0.08,
-   "woundText": "{name} caught fragments in the shelling and is in the aid station.",
-   "killText": "{name} was killed by a mortar round in the shelling."
-  },
-  {
-   "id": "quiet",
-   "weight": 2,
-   "text": "A quiet day. Nothing happens, and that is its own kind of luxury.",
-   "morale": 2
-  }
- ],
  "leave": {
   "quota": 3,
   "place": "Saigon",

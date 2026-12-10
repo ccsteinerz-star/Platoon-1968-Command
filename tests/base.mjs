@@ -18,9 +18,10 @@ ok(d.left === 1 && !d.open && c.d.cal === 0, `a mission uses ${pack.base.days.mi
 ok(!d.canGoOut, 'no second mission the same day');
 // free choice does not spend a block; paid one does
 const t0 = c.d.meters.trust;
-const free = c.visit(pack, 'perimeter', 'nco');
-ok(free.ok && c.day(pack).left === 1, 'a free choice uses no block');
-ok(!c.visit(pack, 'perimeter', 'nco').ok, 'the same choice twice in a day is refused');
+const left0 = c.day(pack).left, mailLines = c.info(pack, 'mail');
+ok(mailLines.length >= 1 && c.day(pack).left === left0, 'reading the mail is free');
+ok(Object.values(c.d.people).some((p) => mailLines.some((l) => l.includes(p.name))) || mailLines.length === 1, 'mail lines name real men in the platoon');
+ok(!pack.base.places.some((x) => x.id === 'mortar') && !pack.base.places.find((x) => x.id === 'perimeter').choices.some((x) => x.id === 'nco'), 'the cut choices are gone');
 const r = c.visit(pack, 'tents', 'sit', 'sq1');
 ok(r.ok && c.day(pack).left === 0 && c.d.meters.trust > t0, 'sitting with a squad uses the last block and lifts trust');
 ok(!c.visit(pack, 'hooch', 'rest').ok && c.day(pack).left === 0, 'nothing is done with no blocks left');
@@ -52,4 +53,6 @@ for (const pl of pack.base.places) for (const ch of pl.choices) ok(typeof ch.cos
 { const q = Campaign.fresh(6); q.setLt(pack, { name: 'Test Lt', hometown: 'Dayton', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, 2).map((x) => x.id), flaws: [pack.lt.flaws[0].id], statement: pack.lt.statements[0] }); q.d.loc = 'rear'; q.d.arrival = false;
   const v = q.visit(pack, 'officers_club', 'drink'); ok(v.ok && /\[.*(standing|trust|stress)/.test(v.text), 'a choice shows what it changed: ' + v.text.slice(-70));
   const s2 = q.visit(pack, 'bn_hq', 's2'); ok(s2.ok && /The area is (quiet|uneasy|active|hot)/.test(s2.text), 'the S-2 tells you how the area is: ' + s2.text.slice(-90)); }
+{ const q = Campaign.fresh(8); q.setLt(pack, { name: 'Test Lt', hometown: 'Dayton', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, 2).map((x) => x.id), flaws: pack.lt.flaws.slice(0, 1).map((x) => x.id) }); q.endArrival(); q.moveForward(pack, []);
+  const v = q.visit(pack, 'perimeter', 'walk'); ok(v.ok && /percent of what it could be/.test(v.text) && /Perimeter wire/.test(v.text) && /percent ready/.test(v.text), 'walking the wire reports the real perimeter state: ' + v.text.slice(0, 120)); }
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

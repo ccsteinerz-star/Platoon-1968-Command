@@ -113,3 +113,12 @@ export function queueLabor(pack, d, pool) {
   }
   return notes;
 }
+
+// "Walk the wire": the real state of the perimeter in plain words (what is built, how strong it makes the hill, how ready the squads on it are)
+export function perimeterReport(pack, d) {
+  const f = d.fb; if (!f) return ['There is no perimeter here to walk.'];
+  const def = defenseOf(pack, f), rows = pack.fbuild.structures.filter((x) => x.defense > 0).map((x) => `${x.name}: ${stateWord(pack, f, x.id)}`);
+  const sqs = squadsHere(pack, d), rs = sqs.length ? Math.round(sqs.reduce((a, q) => a + readyOf(pack, f, q), 0) / sqs.length) : Math.round(pack.fbuild.readyStart);
+  const word = def < 0.2 ? 'a thin line of men on bare ground' : def < 0.5 ? 'weak: a dozen gaps a sapper could find' : def < 0.8 ? 'fair, with a few weak spots' : 'solid';
+  return [`The perimeter is ${word} (${Math.round(def * 100)} percent of what it could be).`, rows.join('; ') + '.', `The squads on the line are about ${rs} percent ready (rifles, ammunition, drill).`];
+}

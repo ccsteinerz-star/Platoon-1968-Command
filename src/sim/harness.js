@@ -77,7 +77,6 @@ export function playCampaign({ pack, World, Campaign }, opt = {}) {
       if (c.d.cal === lastCal) { if (++same > 60) { stats.stuck = `calendar did not move from day ${c.d.cal} for 60 steps (loc ${c.d.loc}, pending ${c.d.pending}, blocks left ${c.day(pack) && c.day(pack).left})`; break; } } else { lastCal = c.d.cal; same = 0; }
       if (c.d.staffOffer) c.declineStaffJob();
       if (c.d.arrival) c.endArrival(pack);
-      if (c.inRear && c.inRear()) { c.setLeave(pack, []); let g = 0; while (c.inRear() && g++ < 10) c.restDay(pack, 'rest'); continue; }
       baseTurn(pack, c, S, rng, stats);
       const dy = c.day(pack);
       if (dy && dy.canGoOut && !(S.rest && c.d.loc === 'firebase' && dy.left < 2)) {

@@ -378,27 +378,6 @@ export class UI {
       <p><i>&ldquo;${t.order}&rdquo;</i></p>${t.weak ? '<p class="sub">The platoon is understrength, so the company commander has given you a lighter task.</p>' : ''}
       <p><b>Tasking:</b> ${t.title}</p>`, [['Accept the tasking', () => actions.begin()], ...(pack.supply ? [['Supply and loadout', () => this.showSupply(pack, campaign, actions)]] : []), ['Menu', () => actions.menu()]]);
   }
-  // Stand-down at the base camp: pick the men who go on leave (first day), then choose how to spend each day.
-  showRear(pack, campaign, actions) {
-    const R = pack.rear, r = campaign.d.rear, d = campaign.d;
-    const head = `<h2>${R.base.name}</h2><p class="sub">${dateOf(pack, d.cal)} · stand-down, day ${r.day + 1} of ${r.of}</p>`;
-    if (!r.picked) {
-      const o = campaign.leaveOffer(pack);
-      this.showModal(`${head}<p>${o.text}</p><div class="leave" style="max-height:44vh;overflow:auto;padding-right:6px;border-top:1px solid #3a4630;border-bottom:1px solid #3a4630;margin:6px 0">${o.candidates.map((c) => `<label style="display:block;margin:2px 0"><input type="checkbox" data-slot="${c.slot}"> ${c.rank} ${c.name} <span class="sub">${c.role}, ${c.exp}${c.traits && c.traits.length ? ', ' + traitNames(pack, c.traits).join('/').toLowerCase() : ''}${c.town ? ', ' + c.town : ''}, morale ${Math.round(c.morale ?? R.morale.start)}</span></label>`).join('')}</div>`,
-        [['Send them on leave', () => { const slots = [...this.modal.querySelectorAll('input:checked')].map((i) => i.dataset.slot); campaign.setLeave(pack, slots); actions.save(); this.showRear(pack, campaign, actions); }], ['Nobody goes', () => { campaign.setLeave(pack, []); actions.save(); this.showRear(pack, campaign, actions); }]]);
-      const boxes = [...this.modal.querySelectorAll('input')];
-      boxes.forEach((b) => b.addEventListener('change', () => { const n = boxes.filter((x) => x.checked).length; boxes.forEach((x) => { x.disabled = !x.checked && n >= o.quota; }); }));
-      return;
-    }
-    const people = Object.values(campaign.people).filter((p) => p.status === 'active');
-    const mo = people.length ? Math.round(people.reduce((a, p) => a + (p.morale ?? R.morale.start), 0) / people.length) : 0;
-    this.showModal(`${head}<p>${r.leave.length ? `${r.leave.length} of your men are on leave in ${R.leave.place}. ` : ''}Average morale in the platoon: <b>${mo}</b> of 100. It carries into the next fight as nerve.</p><p class="sub">How does the platoon spend the day?</p>`,
-      R.choices.map((c) => [c.label, () => this.showRearReport(pack, campaign, actions, campaign.restDay(pack, c.id))]));
-  }
-  showRearReport(pack, campaign, actions, lines) {
-    actions.save();
-    this.showModal(`<h2>${pack.rear.base.name}</h2><ul class="rl">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`, [[campaign.inRear() ? 'Next day' : 'Back to the firebase', () => actions.next()], ['Menu', () => actions.menu()]]);
-  }
   // Supply and loadout: what is in stock, what the platoon would draw, and a requisition to battalion supply.
   showSupply(pack, campaign, actions) {
     const S = pack.supply, st = campaign.stock(pack), draft = this.reqDraft = this.reqDraft || {};

@@ -3,7 +3,7 @@ import { loadPack } from './loadpack.mjs';
 import { World } from '../src/sim/world.js';
 import { Campaign } from '../src/sim/campaign.js';
 import { profileFor, mult } from '../src/sim/personality.js';
-import { restDay } from '../src/sim/rear.js';
+import { squadMoraleDay, leaveReturn } from '../src/sim/rear.js';
 const pack = loadPack(); let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const P = pack.personality;
@@ -53,9 +53,9 @@ ok(sEager > sNorm, `a trigger-happy man opens up under hold fire (${sEager} shot
 const mk = (tr) => { const cp = Campaign.fresh(31); const w = run(cp); cp.apply(pack, w.summary(), 'x'); const ppl = cp.d.people, slots = Object.keys(ppl).filter((s) => s.startsWith('sq1:') && ppl[s].status === 'active'); ppl[slots[0]].traits = tr; for (const s of slots.slice(1)) ppl[s].traits = []; return { cp, ppl, slots }; };
 const avg = (o) => o.slots.slice(1).reduce((s, k) => s + (o.ppl[k].morale ?? 60), 0) / (o.slots.length - 1);
 const J = mk(['joker']), G = mk(['grumbler']), N = mk([]);
-for (const o of [J, G, N]) { for (const k of o.slots) o.ppl[k].morale = 50; o.cp.d.rear = { day: 1, of: 3, leave: [] }; restDay(pack, { seed: 31, day: 1, people: o.ppl, rear: o.cp.d.rear }, 'rest'); }
+for (const o of [J, G, N]) { for (const k of o.slots) o.ppl[k].morale = 50; squadMoraleDay(pack, o.ppl); }
 ok(avg(J) > avg(N) && avg(G) < avg(N), `a joker lifts his squad (${avg(J).toFixed(1)}) and a grumbler drags it (${avg(G).toFixed(1)}) against ${avg(N).toFixed(1)}`);
-const trouble = (tr) => { let t = 0; for (let s = 1; s <= 120; s++) { const cp = Campaign.fresh(s), ppl = cp.d.people; const w = run(cp, s, 1); cp.apply(pack, w.summary(), 'x'); const k = Object.keys(cp.d.people).find((x) => cp.d.people[x].status === 'active' && !cp.d.people[x].lt); const p = cp.d.people[k]; p.traits = tr; p.morale = 50; const st = { seed: s, day: 3, people: cp.d.people, rear: { day: 3, of: 3, leave: [k] } }; restDay(pack, st, 'rest'); t += p.trouble || 0; } return t; };
+const trouble = (tr) => { let t = 0; for (let s = 1; s <= 120; s++) { const cp = Campaign.fresh(s), ppl = cp.d.people; const w = run(cp, s, 1); cp.apply(pack, w.summary(), 'x'); const k = Object.keys(cp.d.people).find((x) => cp.d.people[x].status === 'active' && !cp.d.people[x].lt); const p = cp.d.people[k]; p.traits = tr; p.morale = 50; leaveReturn(pack, { seed: s, cal: 3, people: cp.d.people, leave: { slots: [k], picked: true } }); t += p.trouble || 0; } return t; };
 const tD = trouble(['drinker']), tS = trouble(['straight_arrow']);
 ok(tD > tS, `drinkers find more trouble on leave (${tD}) than straight arrows (${tS})`);
 // scrounger bumps supply

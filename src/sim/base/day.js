@@ -4,6 +4,7 @@ import { makeRng } from '../../core/rng.js';
 import { addTrust, addStanding, addStress, stressOf, symptomOf } from './meters.js';
 import { addMorale } from '../rear.js';
 import { dateOf, areaMood } from '../company.js';
+import { perimeterReport } from './fbuild.js';
 import { castChoices, talkLines, lettersDue, waitingChoices, dueChoices } from './cast.js';
 
 export const hasDays = (pack) => !!(pack.base && pack.base.days);
@@ -90,6 +91,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   if (Math.abs(d.meters.standing - s0) >= 0.05) fx.push(`battalion standing ${sg(d.meters.standing - s0)}`);
   if (who.length && E.morale) { const dm = who.reduce((a, p, i) => a + ((p.morale ?? 0) - mor0[i]), 0) / who.length; if (Math.abs(dm) >= 0.05) fx.push(`morale of ${who.length === 1 ? 'the man' : who.length + ' men'} ${sg(dm)}`); }
   if (who.length && E.stress) { const ds = who.reduce((a, p, i) => a + (stressOf(pack, p) - str0[i]), 0) / who.length; if (Math.abs(ds) >= 0.05) fx.push(`${who[0].lt ? 'your stress' : 'stress'} ${sg(ds)}`); }
+  if (ch.report === 'wire') extra += ' ' + perimeterReport(pack, d).join(' ');
   if (ch.intel) { const mood = areaMood(d.intensity ?? 0.4), lc = d.lastContact ? d.cal - d.lastContact.cal : null; extra += ` The area is ${mood}${lc !== null ? `; the last contact was ${lc === 0 ? 'today' : lc + ' day' + (lc === 1 ? '' : 's') + ' ago'}` : '; nothing has been reported lately'}.`; }
   return { ok: true, fx, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + extra + (fx.length ? ` [${fx.join('; ')}]` : '') };
 }
@@ -102,7 +104,12 @@ export function infoLines(pack, d, kind, task) {
     const l = active(d).map(([, p]) => ({ p, s: symptomOf(pack, p) })).filter((x) => x.s && !x.p.lt).sort((a, b) => stressOf(pack, b.p) - stressOf(pack, a.p)).slice(0, 5);
     return l.length ? ['The medic tells you who worries him:', ...l.map((x) => `${x.p.rank ? x.p.rank + ' ' : ''}${x.p.name} (${x.p.role}): ${x.s.text}`)] : ['The medic says nobody is giving him cause to worry.'];
   }
-  if (kind === 'mail') { const M = pack.base.mail, rr = makeRng(((d.seed * 29 + d.cal * 131) >>> 0) || 1); return [M[rr.int(0, M.length - 1)]]; }
+  if (kind === 'mail') {
+    const M = pack.base.mail, rr = makeRng(((d.seed * 29 + d.cal * 131) >>> 0) || 1);
+    const men = active(d).map(([, p]) => p).filter((p) => !p.lt), T = pack.base.mailMen;
+    if (T && men.length && rr.chance(0.7)) { const out = []; for (let i = 0; i < Math.min(2, men.length); i++) { const p = men.splice(rr.int(0, men.length - 1), 1)[0]; out.push(rr.pick(T).replace('{rank}', p.rank || '').replace('{name}', p.name).replace('{town}', (p.bio && p.bio.town) || p.town || 'home').replace('  ', ' ').trim()); } out.push(M[rr.int(0, M.length - 1)]); return out; }
+    return [M[rr.int(0, M.length - 1)]];
+  }
   if (kind === 'board') {
     const P = Object.values(d.people), out = [];
     const dead = P.filter((p) => p.status === 'kia'), rec = P.filter((p) => p.status === 'recovering'), short = P.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays && !p.lt);

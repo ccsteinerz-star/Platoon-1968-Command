@@ -65,10 +65,10 @@ ok(arrived > 120 && late > 5 && lost > 0 && partial > 100, `requisitions usually
 // the campaign: stock falls with use, comes back with routine and requisition, never negative, always capped
 const k = Campaign.fresh(43); mission(k, 40); k.placeOrder(pack, { m16_mag: 200, m60_belt: 20 });
 ok(k.d.orders.length === 1, 'the campaign keeps the requisition in transit');
-let minStock = 1e9, maxOver = 0, orderArrived = false;
-for (let i = 0; i < 8; i++) { if (k.inRear()) { k.setLeave(pack, []); while (k.inRear()) k.restDay(pack, 'rest'); } mission(k, 30); for (const [id, v] of Object.entries(k.d.stock)) { minStock = Math.min(minStock, v); maxOver = Math.max(maxOver, v - S.items[id].cap); } if (!k.d.orders.length) orderArrived = true; }
+let minStock = 1e9, maxOver = 0, orderArrived = false; const dayNotes = [];
+for (let i = 0; i < 8; i++) { if (k.loc(pack) === 'rear' && k.dayOn(pack)) { let g = 0; while (k.loc(pack) === 'rear' && g++ < 20) dayNotes.push(...k.endDay(pack)); } mission(k, 30); for (const [id, v] of Object.entries(k.d.stock)) { minStock = Math.min(minStock, v); maxOver = Math.max(maxOver, v - S.items[id].cap); } if (!k.d.orders.length) orderArrived = true; }
 ok(minStock >= 0 && maxOver <= 0, 'stock stays between zero and its cap over 8 missions');
-ok(orderArrived && k.d.log.some((l) => l.notes.some((x) => /Requisition arrived|convoy/.test(x))), 'the requisition arrived and was reported in the log');
+ok(orderArrived && (k.d.log.some((l) => l.notes.some((x) => /Requisition arrived|convoy/.test(x))) || dayNotes.some((x) => /Requisition arrived|convoy/.test(x))), 'the requisition arrived and was reported in the log');
 // drained stock hits the next mission
 const dr = Campaign.fresh(44); mission(dr, 20); for (const key of Object.keys(dr.d.stock)) dr.d.stock[key] = 0;
 const di = dr.issue(pack); ok(shortages(pack, di).length >= 5 && !di.batteryOk, 'an empty supply room means thin loads, thirst and no battery');

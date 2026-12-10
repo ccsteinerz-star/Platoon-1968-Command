@@ -11,7 +11,7 @@ ok(C.tasks.every((t) => t.order && t.brief && t.goal && t.title), 'every task ha
 // deterministic per campaign seed and day
 const a = Campaign.fresh(11), b = Campaign.fresh(11), c = Campaign.fresh(12);
 ok(a.task(pack).id === b.task(pack).id && a.task(pack).order === b.task(pack).order, 'same campaign seed gives the same first tasking');
-const seq = (cp) => { const out = []; for (let i = 0; i < 12; i++) { if (cp.inRear()) { cp.setLeave(pack, []); while (cp.inRear()) cp.restDay(pack, 'rest'); } out.push(cp.task(pack).id); cp.apply(pack, { men: [], contact: i % 2 === 0, usKIA: 0, usDown: 0 }, 't'); } return out.join(','); };
+const seq = (cp) => { const out = []; for (let i = 0; i < 12; i++) { if (cp.loc(pack) === 'rear' && cp.dayOn(pack)) { let g = 0; while (cp.loc(pack) === 'rear' && g++ < 20) cp.endDay(pack); } out.push(cp.task(pack).id); cp.apply(pack, { men: [], contact: i % 2 === 0, usKIA: 0, usDown: 0 }, 't'); } return out.join(','); };
 ok(seq(Campaign.fresh(11)) === seq(Campaign.fresh(11)), 'a 12 day tasking sequence repeats exactly for one seed');
 ok(seq(Campaign.fresh(11)) !== seq(Campaign.fresh(12)), 'different campaign seeds give different tasking');
 // variety, and no same task twice in a row
