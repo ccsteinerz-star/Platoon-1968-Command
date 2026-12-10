@@ -42,10 +42,10 @@ const tr = c.d.meters.trust, L = c.file(pack, 'orderly', 'letter_' + k, [0, 0, 0
 }
 // patrol paperwork: AAR, casualty report, award come due after a patrol, can be padded, and are checked
 {
-  const q = mk(31); q.endArrival(pack); q.d.aarDue = 3; q.d.casDue = 2; q.d.awardDue = 3; q.d.cal = 3; q.d.dayState = null;
+  const q = mk(31); q.endArrival(pack); q.d.aarDue = 3; q.d.casDue = 2; q.d.awardDue = 3; q.d.cal = 3; q.d.dayState = null; q.d.lastMission = { contact: 1, kia: 1, down: 1, enemyKIA: 0, supportCalls: 0 };
   const ch = choicesOf(pack, q.d, pack.base.places.find((p) => p.id === 'orderly')).filter((x) => /^due_/.test(x.id)).map((x) => x.id);
   ok(ch.length === 3, 'after a patrol the orderly room offers the AAR, casualty report and award: ' + ch.join(','));
-  const r = q.file(pack, 'orderly', 'due_aar', [1, 1, 1]); ok(r.ok && q.d.lies.length === 1 && !q.d.aarDue && /not quite the truth/.test(r.text), 'a padded after-action report is logged and clears the demand');
+  const r = q.file(pack, 'orderly', 'due_aar', [3, 0, 0]); ok(r.ok && q.d.lies.length === 1 && !q.d.aarDue && /not quite the truth/.test(r.text), 'a padded after-action report is logged and clears the demand');
   let caught = 0; for (let s = 1; s <= 80; s++) { const z = mk(400 + s); z.endArrival(pack); z.d.awardDue = 3; z.d.cal = 3; z.d.meters.standing = 60; z.file(pack, 'orderly', 'due_award', [1, 1]); let hit = false; for (let i = 0; i < 6; i++) if (z.endDay(pack).some((n) => /awards board/.test(n))) hit = true; if (hit) caught++; }
   ok(caught > 3 && caught < 60, `an inflated award recommendation is sometimes caught (${caught}/80)`);
   const w = mk(32); w.endArrival(pack); w.d.aarDue = 1; w.d.rearUntil = 99; const s0 = w.d.meters.standing; const nn = []; for (let i = 0; i < 4; i++) nn.push(...w.endDay(pack)); ok(nn.some((n) => /still waiting for your after-action/.test(n)), 'an unwritten after-action report is noticed after three days');

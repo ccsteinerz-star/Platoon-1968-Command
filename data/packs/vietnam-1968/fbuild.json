@@ -1,5 +1,5 @@
 {
- "_note": "Firebase construction and the daily details of the platoon. A new firebase is bare ground. Each day every squad that is at the firebase (not out on a patrol) is on one detail; 'work' puts its fit men's labor into the build queue (first unfinished structure whose needs are done, overflow goes down the queue). Labor is in man-days. defense is the share of the total perimeter strength (all sum to 1.0) that the structure gives when finished; partly built counts partly. comfort raises morale each day when finished. The general order (wire, bunkers and fighting positions first, then living and support structures) follows the pattern in histories, but the sizes and numbers are INVENTED for play; see ROADMAP assumptions.",
+ "_note": "Firebase construction and the daily details of the platoon. A new firebase is bare ground. Each day every squad that is at the firebase (not out on a patrol) is on one detail; 'work' puts its fit men's labor into the build queue (first unfinished structure whose needs are done, overflow goes down the queue). Labor is in man-days. defense is the share of the total perimeter strength (all sum to 1.0) that the structure gives when finished; partly built counts partly. comfort raises morale each day when finished. The general order (wire, bunkers and fighting positions first, then living and support structures) follows the pattern in histories, but the sizes and numbers are INVENTED for play; see ROADMAP assumptions. Playtest 2: labor per man is 0.9 man-days a day; each structure takes at most `perDay` labor in a day (only so many hands fit on a job), so jobs differ in length and the overflow goes to the next open job. The default order puts fighting positions and tents first (basics in the first two days), then fields of fire and wire.",
  "stayDays": [
   30,
   48
@@ -22,7 +22,8 @@
    "defense": 0.12,
    "needs": [],
    "text": "Brush and trees cut back from the wire so the guards can see and shoot.",
-   "verb": "cutting brush and clearing fields of fire"
+   "verb": "cutting brush and clearing fields of fire",
+   "perDay": 10
   },
   {
    "id": "wire",
@@ -31,7 +32,8 @@
    "defense": 0.26,
    "needs": [],
    "text": "Concertina and trip flares around the hill, stakes driven in by hand.",
-   "verb": "stringing concertina wire and setting stakes"
+   "verb": "stringing concertina wire and setting stakes",
+   "perDay": 12
   },
   {
    "id": "fighting",
@@ -40,7 +42,8 @@
    "defense": 0.14,
    "needs": [],
    "text": "Foxholes dug in around the perimeter, one for each pair of men.",
-   "verb": "digging fighting positions"
+   "verb": "digging fighting positions",
+   "perDay": 14
   },
   {
    "id": "bunkers",
@@ -51,7 +54,8 @@
     "fighting"
    ],
    "text": "Bunkers with overhead cover, built from sandbags, timbers and ammunition boxes.",
-   "verb": "filling sandbags and building bunkers"
+   "verb": "filling sandbags and building bunkers",
+   "perDay": 14
   },
   {
    "id": "mortar",
@@ -60,7 +64,8 @@
    "defense": 0.1,
    "needs": [],
    "text": "A sandbagged pit for the 81 mm mortar, with its ammunition bay.",
-   "verb": "building the mortar pit"
+   "verb": "building the mortar pit",
+   "perDay": 12
   },
   {
    "id": "toc",
@@ -71,7 +76,8 @@
     "fighting"
    ],
    "text": "A covered bunker for the company command post and radios.",
-   "verb": "roofing the command bunker"
+   "verb": "roofing the command bunker",
+   "perDay": 10
   },
   {
    "id": "aid",
@@ -81,7 +87,8 @@
    "needs": [],
    "recover": 1,
    "text": "A covered aid post. Wounded men get back to duty a day sooner.",
-   "verb": "building the aid post"
+   "verb": "building the aid post",
+   "perDay": 10
   },
   {
    "id": "tents",
@@ -91,7 +98,8 @@
    "comfort": 0.8,
    "needs": [],
    "text": "Tents up with wooden floors, cots and drains. The men sleep dry.",
-   "verb": "putting up tents and digging drains"
+   "verb": "putting up tents and digging drains",
+   "perDay": 12
   },
   {
    "id": "latrine",
@@ -101,7 +109,8 @@
    "comfort": 0.3,
    "needs": [],
    "text": "Burn-out latrines and a sump. Fewer men sick.",
-   "verb": "digging latrines"
+   "verb": "digging latrines",
+   "perDay": 6
   },
   {
    "id": "cook",
@@ -113,7 +122,8 @@
     "tents"
    ],
    "text": "A cook area and a covered mess: one hot meal a day.",
-   "verb": "building the cook area"
+   "verb": "building the cook area",
+   "perDay": 8
   },
   {
    "id": "lz",
@@ -124,17 +134,18 @@
     "fields"
    ],
    "text": "A landing zone cleared inside the wire. Lifts come in easier.",
-   "verb": "clearing the landing zone"
+   "verb": "clearing the landing zone",
+   "perDay": 8
   }
  ],
  "queueDefault": [
+  "fighting",
+  "tents",
   "fields",
   "wire",
-  "fighting",
-  "bunkers",
-  "tents",
-  "aid",
   "latrine",
+  "aid",
+  "bunkers",
   "mortar",
   "toc",
   "cook",
@@ -144,7 +155,7 @@
   {
    "id": "work",
    "name": "Work party",
-   "labor": 0.35,
+   "labor": 0.9,
    "morale": -0.8,
    "stress": 0,
    "ready": -4,

@@ -19,7 +19,7 @@ export function ensureDay(pack, d) {
   const D = pack.base.days;
   if (!d.dayState || d.dayState.cal !== d.cal) {
     d.dayState = { cal: d.cal, used: 0, did: {}, flags: {} };
-    if (!d.pending && locOf(pack, d) === 'firebase') {
+    if (!d.pending && locOf(pack, d) === 'firebase' && !(d.noTaskUntil > d.cal)) {
       const rng = makeRng(((d.seed * 131 + d.cal * 7907) >>> 0) || 1), inten = d.intensity ?? (pack.company ? pack.company.intensity.start : 0.4);
       if (d.lastTaskCal === undefined || d.cal - d.lastTaskCal >= D.maxGap || rng.chance(D.taskChance + D.taskIntensity * inten)) d.pending = true;
     }

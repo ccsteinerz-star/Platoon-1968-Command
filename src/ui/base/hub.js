@@ -5,7 +5,7 @@ import { choicesOf, choiceState, squadChoices } from '../../sim/base/day.js';
 import { vacancies } from '../../sim/base/personnel.js';
 import { strip, showCards, decisionCount, showRoster, showSelf, showInTray, showDetails, showRequisitions, unreadCount, showPeople } from './fbui.js';
 import { hasFb } from '../../sim/base/fbuild.js';
-import { waitingOpen } from '../../sim/base/cast.js';
+import { waitingOpen, formView } from '../../sim/base/cast.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const fill = (t, pack) => t.replace(/\{rear\}/g, pack.locations ? pack.locations.rear.name : 'the rear').replace(/\{co_rank\}/g, pack.company.commander.rank).replace(/\{co_name\}/g, pack.company.commander.name).replace(/\{callsign\}/g, pack.company.commander.callsign);
@@ -36,9 +36,9 @@ export function showBase(ui, pack, campaign, actions) {
 
 // Fill-in-the-blank paperwork: pick one option per blank; some are the truth and some are lies that may be checked later.
 export function showForm(ui, pack, campaign, actions, placeId, ch) {
-  const F = pack.paperwork[ch.form], picks = F.fields.map(() => 0), man = ch.arg ? campaign.d.people[ch.arg] : null;
+  const F = formView(pack, campaign.d, ch.form), picks = F.fields.map((f) => (f.options[0] ? f.options[0].j : 0)), man = ch.arg ? campaign.d.people[ch.arg] : null;
   const render = () => {
-    ui.showModal(`${strip(pack, campaign)}<h2>${F.title}${man ? `: ${man.name}` : ''}</h2><p>${F.intro}</p>${F.fields.map((f, i) => `<p><b>${f.label}:</b><br>${f.options.map((o, j) => `<label style="display:block;margin:2px 0"><input type="radio" name="f${i}" data-f="${i}" value="${j}"${picks[i] === j ? ' checked' : ''}> ${o.text}</label>`).join('')}</p>`).join('')}`,
+    ui.showModal(`${strip(pack, campaign)}<h2>${F.title}${man ? `: ${man.name}` : ''}</h2><p>${F.intro}</p>${F.factsLine ? `<p class="sub"><i>${F.factsLine}</i></p>` : ''}${F.fields.map((f, i) => `<p><b>${f.label}:</b><br>${f.options.map((o) => `<label style="display:block;margin:2px 0"><input type="radio" name="f${i}" data-f="${i}" value="${o.j}"${picks[i] === o.j ? ' checked' : ''}> ${o.text}</label>`).join('')}</p>`).join('')}`,
       [['Sign and file it', () => { const r = campaign.file(pack, placeId, ch.id, picks); actions.save(); showPlace(ui, pack, campaign, actions, placeId, r.text + (r.fx && r.fx.length ? ` [${r.fx.join('; ')}]` : '')); }], ['Not now', () => showPlace(ui, pack, campaign, actions, placeId)]]);
     ui.modal.querySelectorAll('input[data-f]').forEach((b) => b.addEventListener('change', () => { picks[+b.dataset.f] = +b.value; }));
   };

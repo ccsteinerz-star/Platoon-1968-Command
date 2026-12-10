@@ -289,6 +289,8 @@ export class UI {
     const camp = !!(this.actions.inCampaign && this.actions.inCampaign()); if (this.homeShown !== camp) { this.homeShown = camp; this.btnHome.style.display = camp ? '' : 'none'; }
     const t = Math.floor(w.time); this.clock.textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
     this.clock.title = `${w.missionId}, seed ${w.seed} (F8 copies debug info)`;
+    { const lt = w.lt; if (!this.ltChip) { this.ltChip = el('button', 'btn sm', ''); this.ltChip.title = 'Your own condition. Click to see your wounds.'; this.ltChip.onclick = () => { const q = this.w.lt; if (q) { this.inspect = q; this.cardHtml = ''; } }; this.clock.after(this.ltChip); }
+      if (lt) { const bad = lt.status === 'dead' ? 'dead' : lt.status === 'down' ? 'DOWN' : lt.status === 'wounded' ? 'wounded' : ''; const txt = 'You: ' + (bad || 'fit') + (lt.wounds.length ? ` (${lt.wounds.length} wound${lt.wounds.length === 1 ? '' : 's'})` : ''); if (this.ltChip.textContent !== txt) { this.ltChip.textContent = txt; this.ltChip.style.color = bad === 'DOWN' || bad === 'dead' ? '#ff6a5a' : bad ? '#f0c24a' : ''; } } }
     if (!this.seedTag) { this.seedTag = el('span', 'seedtag'); this.seedTag.style.cssText = 'margin-left:8px;opacity:.6;font-size:11px'; this.clock.after(this.seedTag); }
     this.seedTag.textContent = `${w.missionId} #${w.seed}`;
     // log

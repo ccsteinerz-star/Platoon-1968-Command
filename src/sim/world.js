@@ -71,12 +71,31 @@ export class World {
     if (lzStart) {
       // air assault: the platoon is bunched in the clearing, squads in their own corners
       const lz = map.lz, ang0 = { sq1: 0, hq: 1.57, wpn: 3.14, sq2: 4.2, sq3: 5.3 };
+      this.fbWorks = [];
+      if (this.mission.night) {
+        // night attack: the platoon stands to on the perimeter, squads in sectors facing out, dug in as far as the base was built
+        const PR = this.pack.fbuild, built = (this.roster && this.roster.fbBuilt) || {}, pr = (id) => { const s = PR && PR.structures.find((x) => x.id === id); return s ? Math.min(1, (built[id] || 0) / s.labor) : 0; };
+        const cover = Math.min(0.95, 0.15 + 0.5 * pr('fighting') + 0.4 * pr('bunkers')), RING = 30;
+        const sec = { sq1: 0, sq2: 2.1, sq3: 4.2, wpn: 1.05, hq: 0 };
+        for (const e of col) e.units.forEach((u, i) => {
+          if (e.id === 'hq') { const a = i * 1.3; u.x = lz.x + Math.cos(a) * (3 + i); u.y = lz.y + Math.sin(a) * (3 + i); u.heading = a; }
+          else {
+            const n = e.units.length, a = sec[e.id] + (i - (n - 1) / 2) * (e.id === 'wpn' ? 0.2 : 0.17), r = RING + (i % 2) * 2;
+            u.x = lz.x + Math.cos(a) * r; u.y = lz.y + Math.sin(a) * r; u.heading = a;
+            if (rng.chance(cover)) { u.dugIn = true; this.fbWorks.push({ x: u.x, y: u.y, kind: pr('bunkers') > 0.5 && rng.chance(pr('bunkers')) ? 'bunker' : 'pit' }); }
+          }
+          u.posture = e.id === 'hq' ? 'stand' : 'crouch'; u.crumbs = [];
+        });
+        for (const e of col) e.order = { type: 'halt', t: 0 };
+        this.checkpoint = null;
+      } else {
       for (const e of col) e.units.forEach((u, i) => {
         const a = ang0[e.id] + (i % 5 - 2) * 0.22, r = 4 + Math.floor(i / 5) * 3.2 + (e.id === 'hq' ? 0 : 3);
         u.x = lz.x + Math.cos(a) * r; u.y = lz.y + Math.sin(a) * r; u.heading = a; u.posture = 'stand'; u.crumbs = [];
       });
       for (const e of col) e.order = { type: 'halt', t: 0 };
       this.checkpoint = null;
+      }
     } else {
       units.forEach((u, i) => {
         const s = headS - i * spacing;
@@ -229,7 +248,7 @@ export class World {
     const squads = live.filter((e) => e.kind === 'squad'), lead = squads.find((e) => e.id === spec.lead) || squads[0];
     if (!lead) return false;
     this.platoonForm = spec.kind || 'column'; this.platoonFormT = this.time;
-    const base = { type: 'move', pace: spec.pace || 'normal', route: spec.route || 'quick', formation: spec.formation || 'auto', technique: spec.technique, point: !!spec.point };
+    const PF = this.pack.doctrine.formations.platoon[spec.kind || 'column'], base = { type: 'move', pace: spec.pace || 'normal', route: spec.route || 'quick', formation: spec.formation && spec.formation !== 'auto' ? spec.formation : (PF.squadForm || 'auto'), formSoft: !(spec.formation && spec.formation !== 'auto'), technique: spec.technique, point: !!spec.point };
     let maxDelay = 0;
     for (const e of live) {
       let o; const rest = squads.filter((q) => q !== lead);
@@ -637,7 +656,7 @@ export class World {
       men, contact: this.ambush.mode !== 'hidden',
       time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,
       observed: this.seenIds ? this.seenIds.size : 0, enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
-      supplyUse: this.supplyUse(),
+      supplyUse: this.supplyUse(), supportCalls: this.supportCalls || 0,
       usEvac: us.filter((u) => u.evac).length, usStabilized: us.filter((u) => u.status === 'down' && u.stabilized).length, usRounds: us.reduce((a, u) => a + u.shots, 0), enemyRounds: en.reduce((a, u) => a + u.shots, 0),
     };
   }

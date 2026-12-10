@@ -7,7 +7,7 @@ const c = Campaign.fresh(5); c.setLt(pack, { name: 'Test Lt', hometown: 'Dayton'
 ok(c.dayOn(pack) && c.loc(pack) === 'rear', 'a new game starts at the rear base');
 c.endArrival(); { const n = []; c.moveForward(pack, n); ok(c.loc(pack) === 'firebase' && n.length >= 1, 'the company moves forward to the firebase'); }
 let d = c.day(pack);
-ok(d.left === 3 && d.block === 'Morning' && d.open, 'day 1: three blocks and a tasking open');
+ok(d.left === 3 && d.block === 'Morning' && !d.open, 'day 1: three blocks, and the company leaves a new hill alone for two days'); c.d.noTaskUntil = 0; c.d.dayState = null; c.d.pending = true; d = c.day(pack); ok(d.open, 'a tasking opens once the grace days are over');
 // give the platoon a roster: fold in one quiet mission
 import { World } from '../src/sim/world.js';
 const w = new World({ pack, seed: 3, missionId: c.missionId(pack), roster: c.rosterView(), task: c.task(pack) });

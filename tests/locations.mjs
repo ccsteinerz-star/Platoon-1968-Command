@@ -23,6 +23,7 @@ ok(c.visit(pack, 'officers_club', 'drink').ok && c.visit(pack, 'px', 'buy').ok =
 c.endArrival();
 // days at the rear, then forward
 let g = 0, moved = false; while (c.loc(pack) === 'rear' && g++ < 12) { const n = c.endDay(pack); if (n.some((x) => /ordered to/.test(x))) moved = true; }
+ok(moved && c.loc(pack) === 'firebase' && !c.day(pack).open, 'no tasking on arrival at the firebase'); c.d.noTaskUntil = 0; c.d.dayState = null;
 ok(moved && c.loc(pack) === 'firebase' && c.day(pack).open, `the company moves forward after ${g} days and a tasking is open`);
 ok(c.places(pack).some((p) => p.id === 'cp') && !c.places(pack).some((p) => p.id === 'club'), 'firebase menu has the CP and no clubs');
 ok(!c.visit(pack, 'club', 'sit', 'sq1').ok, 'the EM club cannot be reached from the firebase');

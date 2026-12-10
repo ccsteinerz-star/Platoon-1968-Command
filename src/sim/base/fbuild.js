@@ -35,6 +35,31 @@ export function defenseMult(pack, d, kind, garrisonSquads) {
   return (a + (b - a) * def) * (1 + M.readyEffect * (1 - rs / 100));
 }
 // the next structure the labor goes to
+// Put a day's labor into the queue. A job can only use so many hands in a day (`perDay`), so the rest overflows to the next job that is open.
+export function allocate(pack, f, pool, built) {
+  const put = {}, notes = [];
+  for (let guard = 0; guard < 40 && pool > 0.01; guard++) {
+    let moved = false;
+    for (const id of f.queue) {
+      if (pool <= 0.01) break;
+      const S = structDef(pack, id); if ((built[id] || 0) >= S.labor - 1e-6 || !S.needs.every((n) => (built[n] || 0) >= structDef(pack, n).labor - 1e-6)) continue;
+      const room = S.perDay ? Math.max(0, S.perDay - (put[id] || 0)) : Infinity, take = Math.min(S.labor - (built[id] || 0), pool, room);
+      if (take <= 0.001) continue;
+      built[id] = (built[id] || 0) + take; put[id] = (put[id] || 0) + take; pool -= take; moved = true;
+      if (built[id] >= S.labor - 1e-6) notes.push(`Finished: ${S.name}. ${S.text}`);
+    }
+    if (!moved) break;
+  }
+  return notes;
+}
+// How many more days a structure needs if the squads keep on as they are now (null: nobody is on a work party)
+export function laborToday(pack, d) { let pool = 0; for (const [sq, men] of Object.entries(menBySquad(pack, d, []))) { const D = detailDef(pack, d.fb.details[sq] || 'idle'); if (D && D.labor) pool += D.labor * men.length; } return pool; }
+export function etaDays(pack, d, id) {
+  const f = d.fb, pool = laborToday(pack, d); if (!f || pool <= 0) return null;
+  const built = { ...f.built }; if ((built[id] || 0) >= structDef(pack, id).labor) return 0;
+  for (let day = 1; day <= 60; day++) { allocate(pack, f, pool, built); if ((built[id] || 0) >= structDef(pack, id).labor - 1e-6) return day; }
+  return null;
+}
 function nextOpen(pack, f) { for (const id of f.queue) if (!done(pack, f, id) && structDef(pack, id).needs.every((n) => done(pack, f, n))) return id; return null; }
 export function setDetail(d, sq, id) { const f = d.loc === 'rear' ? d.rb : d.fb; if (f) f.details[sq] = id; }
 export function moveInQueue(d, id, dir) { const q = d.fb.queue, i = q.indexOf(id); const j = i + dir; if (i < 0 || j < 0 || j >= q.length) return; [q[i], q[j]] = [q[j], q[i]]; }
@@ -81,12 +106,7 @@ export function dayFb(pack, d, outToday) {
   // squads that were out (or not on any detail) lose edge slowly
   for (const sq of outToday || []) f.ready[sq] = Math.max(0, readyOf(pack, f, sq) - F.readyDecay);
   // labor into the build queue
-  while (pool > 0.01) {
-    const id = nextOpen(pack, f); if (!id) break;
-    const S = structDef(pack, id), need = S.labor - (f.built[id] || 0), put = Math.min(need, pool);
-    f.built[id] = (f.built[id] || 0) + put; pool -= put;
-    if (f.built[id] >= S.labor - 1e-6) notes.push(`Finished: ${S.name}. ${S.text}`);
-  }
+  notes.push(...allocate(pack, f, pool, f.built));
   return notes;
 }
 
@@ -103,16 +123,7 @@ export const recoverBonus = (pack, d) => { const f = d.fb; return f ? pack.fbuil
 export const lzDone = (pack, d) => !!(d.fb && done(pack, d.fb, 'lz'));
 
 // labor put in by something other than the daily work parties (a company detail): fills the queue the same way
-export function queueLabor(pack, d, pool) {
-  const f = d.fb, notes = []; if (!f) return notes;
-  while (pool > 0.01) {
-    const id = nextOpen(pack, f); if (!id) break;
-    const S = structDef(pack, id), put = Math.min(S.labor - (f.built[id] || 0), pool);
-    f.built[id] = (f.built[id] || 0) + put; pool -= put;
-    if (f.built[id] >= S.labor - 1e-6) notes.push(`Finished: ${S.name}. ${S.text}`);
-  }
-  return notes;
-}
+export function queueLabor(pack, d, pool) { const f = d.fb; return f ? allocate(pack, f, pool, f.built) : []; }
 
 // "Walk the wire": the real state of the perimeter in plain words (what is built, how strong it makes the hill, how ready the squads on it are)
 export function perimeterReport(pack, d) {

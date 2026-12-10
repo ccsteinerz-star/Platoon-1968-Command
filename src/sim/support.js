@@ -65,7 +65,7 @@ export const KINDS = {
       if (a.rounds <= 0) return { ok: false, msg: `${a.def.callsign}: Out of ammunition.` };
       const d = Math.hypot(pt.x - w.lt.x, pt.y - w.lt.y);
       if (d < a.def.minRange) return { ok: false, msg: `${a.def.callsign}: Too close to the LT, minimum range ${a.def.minRange} m. Check your target.` };
-      return { ok: true, danger: a.def.dangerClose };
+      return { ok: true, danger: cmd.id === 'fire_illum' ? 0 : a.def.dangerClose }; // a flare over friendlies hurts nobody
     },
     start: (w, a, cmd, pt) => {
       if (cmd.id === 'cease') { if (a.mission) { a.mission.left = 0; w.say(`${a.def.callsign}: Cease fire, cease fire. Rounds in the air will still land.`, 'support'); } return; }
@@ -296,6 +296,7 @@ export class SupportNet {
     w.queue.push({ t: w.time + ack, fn: () => w.say(`${a.def.callsign}: Roger, wait.`, 'support') });
     w.queue.push({ t: w.time + delay, fn: () => K.start(w, a, cmd, pt) });
     if (isReq && (cmd.id.startsWith('fire_') || cmd.id === 'on' || cmd.id === 'shift')) w.supportCallT = w.time + delay; // the enemy hears the guns and the rotors coming
+    if (isReq) w.supportCalls = (w.supportCalls || 0) + 1;
     return { ok: true, delay };
   }
   update(dt) {

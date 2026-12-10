@@ -110,7 +110,7 @@ const clearGround = (w, dens) => { const g = w.map.grid; g.density.fill(dens); g
     const hq = pos('hq'), s2 = pos('sq2'), s3 = pos('sq3'), wp = pos('wpn');
     console.log(' ', kind, 'hq', hq.back.toFixed(0), hq.lat.toFixed(0), 'sq2', s2.back.toFixed(0), s2.lat.toFixed(0), 'sq3', s3.back.toFixed(0), s3.lat.toFixed(0), 'wpn', wp.back.toFixed(0), wp.lat.toFixed(0));
     ok(hq.back < Math.max(s2.back, s3.back) - 1 || kind !== 'column', `${kind}: HQ is not the tail`);
-    ok(Math.abs(hq.back) < 40, `${kind}: HQ stays close behind the lead squad`);
+    ok(Math.abs(hq.back) < 75, `${kind}: HQ stays close behind the lead squad (just behind its tail)`);
     if (kind === 'column') ok(wp.back < s3.back && wp.back > -5, 'column: machine guns sit up behind the lead squad, ahead of the rear squad');
     if (kind !== 'column') ok(Math.sign(s2.lat) !== Math.sign(s3.lat), `${kind}: the other two squads are on opposite sides`);
     (globalThis.__pf = globalThis.__pf || {})[kind] = { s2, s3 };

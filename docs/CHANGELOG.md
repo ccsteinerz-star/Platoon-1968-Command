@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, version, what changed, what Dylan should test.
 
+## v1.10.0 - 2026-12-10 - Playtest 2 fixes (branch `fix-playtest-1`)
+- **Platoon movement:** squad leaders hold the ordered formation unless in contact for 40 s; followers keep walking to their own slot after the lead squad halts; a point man reaching the spot no longer stops the squad.
+- **Casualties:** a death now hits morale and stress even with no contact; the debrief never says "nothing lost" after a death; morale falls with the share of the platoon lost.
+- **After-action forms** only offer options for things that happened (support, enemy losses, bunching).
+- **Work details:** each job has a daily cap, the base queue puts fighting positions and tents first, the screen shows percent and days left, and no tasking arrives for the first two days.
+- **Night attack:** the platoon now stands to on a perimeter ring, dug in according to what the base built (fighting positions, bunkers); pits are drawn on the map. Bare base lost about 8 men in a test, a built one 2.
+- **LT wounds:** a "You: fit/wounded/DOWN" chip beside the clock (click for your wound card), and the Yourself screen lists your wounds.
+**Dylan should test:** a night attack before and after building fighting positions; the You chip after you get hit.
+
 ## v1.9.0 - 2026-12-10 - Mission variety, first two real new missions (branch `fix-playtest-1`)
 - **Honest note:** cordon, escort, bridge and the air-assault relief were already in the tasking list, but they run on the same maps and rules as the patrol, ambush and hot LZ. They are retellings, not new mechanics. This version adds two missions with new rules.
 - **Landing zone security** (`lz_hold`, tasking `lzhold`): the platoon lands first and holds the clearing for 6 minutes while the company lifts in behind it. Three enemy waves come out of the treeline on a clock (a 4-man probe, a 6-man group, another probe). A one-minute warning is given. The mission ends on the clock with 'held'. Data: `missions.json` `end.holdFor`, new enemy forces `vc_probe` and `nva_half`.

@@ -155,7 +155,8 @@
    "sq1": "1st Squad",
    "sq2": "2nd Squad",
    "sq3": "3rd Squad"
-  }
+  },
+  "firstTaskDays": 2
  },
  "places": [
   {

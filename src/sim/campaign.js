@@ -160,7 +160,8 @@ export class Campaign {
   endArrival(pack) { this.d.arrival = false; if (pack) meetAtArrival(pack, this.d); }
   moveForward(pack, notes) {
     const L = pack.locations, r = makeRng(((this.d.seed * 47 + this.d.cal * 13) >>> 0) || 1);
-    this.d.loc = 'firebase'; this.d.arrival = false; this.d.coForward = r.chance(L.forwardChance); this.d.pending = true; this.d.lastTaskCal = undefined;
+    this.d.loc = 'firebase'; this.d.arrival = false; this.d.coForward = r.chance(L.forwardChance); this.d.pending = false; this.d.lastTaskCal = undefined; this.d.noTaskUntil = this.d.cal + (pack.base.days.firstTaskDays ?? 0); // company lets a new hill dig in before it asks for a patrol
+   
     if (hasFb(pack)) notes.push(startSite(pack, this.d));
     notes.push(`The company is ordered to ${L.firebase.name}. The platoon lifts forward by helicopter. ${this.d.coForward ? 'The captain comes with the company and sets up the CP.' : 'The captain stays at battalion: tasking will come to you by radio.'}`);
   }
@@ -220,7 +221,7 @@ export class Campaign {
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; this.d.notesSeen = false; return notes;
   }
-  rosterView() { return { people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt, vacant: this.d.vacant }; }
+  rosterView() { return { fbBuilt: this.d.fb && this.d.loc !== 'rear' ? this.d.fb.built : null, people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt, vacant: this.d.vacant }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
   apply(pack, summary, missionTitle) {
@@ -236,6 +237,7 @@ export class Campaign {
       if (hasTour(pack) && p.dep === undefined) assignDeros(pack, this.d.seed, m.slot, p, this.d.cal, m.isLt ? 'lt' : m.replacement ? 'arrival' : 'initial');
       if (summary.contact) p.contact++;
       if (m.wounds.length) p.wounds += m.wounds.length;
+      if (m.isLt && m.wounds.length) { p.woundLog = (p.woundLog || []).concat(m.wounds.map((x) => ({ cal: this.d.cal, sev: x.sev, what: x.what, loc: x.loc }))).slice(-8); }
       if (m.isLt) { // the player's own man: if he is killed the campaign is over; if he is only down he is evacuated and returns
         const lost = m.status === 'dead' || (m.status === 'down' && pack.base && makeRng(((this.d.seed * 31 + this.d.cal * 977 + this.d.done) >>> 0) || 1).chance(m.stabilized ? pack.base.ltDownDeath.stabilized : pack.base.ltDownDeath.unstabilized));
         if (lost) { p.status = 'kia'; p.diedCal = this.d.cal; p.diedWhere = missionTitle; this.d.over = { reason: 'lt_killed', cal: this.d.cal, where: missionTitle }; notes.push(`${p.rank} ${p.name}, the platoon leader, was killed in action.`); }
@@ -268,7 +270,7 @@ export class Campaign {
     if (pack.base) { // stress, and what the mission did to the men's trust and battalion's opinion
       stressAfterMission(pack, this.d.people, summary);
       const A = pack.base.meters.afterMission, kia = summary.usKIA || 0, down = summary.usDown || 0;
-      if (summary.contact) {
+      if (summary.contact || kia > 0 || down > 0) {
         addTrust(pack, this.d, kia * A.trustPerKIA + down * A.trustPerDown + (kia <= 2 ? A.trustHeld : 0));
         addStanding(pack, this.d, kia * A.standingPerKIA + (kia <= 3 ? A.standingHeld : 0) + Math.min(A.standingEnemyCap, summary.enemyKIA || 0) * A.standingPerEnemy);
       } else { addTrust(pack, this.d, A.trustQuiet); addStanding(pack, this.d, A.standingQuiet); }
@@ -284,6 +286,7 @@ export class Campaign {
       const stay = garrisonRule(pack, this.d.people, this.d.squads).stay; const gn = garrisonCheck(pack, this.d, stay.slice(), 1, !!(this.d.flags && this.d.flags.perimeter && this.d.flags.perimeter.v === 'tight' && this.d.cal - this.d.flags.perimeter.cal <= 2)); notes.push(...gn);
     }
     if (tk) { this.d.outCal = { cal: this.d.cal, squads: this.d.squads ? this.d.squads.slice() : ['sq1', 'sq2', 'sq3', 'wpn'] }; this.d.squads = null; }
+    if (tk) this.d.lastMission = { contact: summary.contact ? 1 : 0, kia: summary.usKIA || 0, down: summary.usDown || 0, enemyKIA: summary.enemyKIA || 0, supportCalls: summary.supportCalls || 0 };
     if (tk && pack.paperwork) { this.d.aarDue = this.d.cal + 1; if ((summary.usKIA || 0) + (summary.usDown || 0) > 0) this.d.casDue = (this.d.casDue || 0) + (summary.usKIA || 0) + (summary.usDown || 0); if (summary.contact && (summary.usKIA || 0) <= 3) this.d.awardDue = this.d.cal + 1; }
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });

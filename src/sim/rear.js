@@ -12,10 +12,12 @@ const fill = (t, p) => t.replace(/\{name\}/g, `${p.rank ? p.rank + ' ' : ''}${p.
 
 // After a field mission: morale moves with what happened.
 export function afterMission(pack, people, summary) {
-  const M = pack.rear.morale, kia = summary.usKIA || 0;
+  const M = pack.rear.morale, kia = summary.usKIA || 0, down = summary.usDown || 0, engaged = !!summary.contact || kia > 0 || down > 0; // a mine or a booby trap is not "contact" but it still costs the men
+  const total = Math.max(1, summary.men.length), lost = (kia + down) / total, bySquad = {};
+  for (const m of summary.men) if (m.status === 'dead') { const sq = String(m.slot).split(':')[0]; bySquad[sq] = (bySquad[sq] || 0) + 1; }
   for (const m of summary.men) {
     const p = people[m.slot]; if (!p) continue;
-    let d = summary.contact ? -M.contactLoss - Math.min(M.killLossMax, kia * M.killLoss) : M.quietGain;
+    let d = engaged ? (summary.contact ? -M.contactLoss : 0) - Math.min(M.killLossMax, kia * M.killLoss) - lost * (M.lossFrac || 0) - (bySquad[String(m.slot).split(':')[0]] || 0) * (M.squadKill || 0) : M.quietGain; // losses hit everyone, the dead man's own squad hardest
     if (m.status === 'wounded' || m.status === 'down') d -= M.woundedLoss;
     addMorale(pack, p, d);
   }

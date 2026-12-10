@@ -36,6 +36,20 @@ export function meetAtArrival(pack, d) { d.met = d.met || {}; for (const id of [
 // ---- paperwork: fill in the blanks, the truth or a lie ----
 export const hasPaper = (pack) => !!pack.paperwork;
 export const formDef = (pack, id) => pack.paperwork[id];
+// What the last patrol really did (set in campaign.apply). Options of a form can depend on it: `when` is a list like "enemyKIA>0,contact<1".
+export const missionFacts = (d) => ({ kia: 0, down: 0, enemyKIA: 0, contact: 0, supportCalls: 0, ...(d.lastMission || {}) });
+const factVal = (f, expr) => expr.split('+').reduce((a, k) => a + (Number.isFinite(+k) ? +k : f[k] || 0), 0);
+export function optionShown(d, o) {
+  if (!o.when) return true; const f = missionFacts(d);
+  return o.when.split(',').every((c) => { const m = /^([\w+]+)(>=|<=|>|<|==)(-?[\d.]+)$/.exec(c.trim()); if (!m) return true; const v = factVal(f, m[1]), n = +m[3]; return m[2] === '>' ? v > n : m[2] === '<' ? v < n : m[2] === '>=' ? v >= n : m[2] === '<=' ? v <= n : v === n; });
+}
+const factText = (d, t) => { const f = missionFacts(d); return t.replace(/\{(\w+)\}/g, (x, k) => (f[k] !== undefined ? f[k] : x)); };
+// the form as the player sees it: only the options that fit what happened, each keeping its original index `j`, with the facts filled in
+export function formView(pack, d, id) {
+  const F = formDef(pack, id);
+  return { ...F, factsLine: F.facts ? factText(d, F.facts) : null, fields: F.fields.map((f) => ({ ...f, options: f.options.map((o, j) => ({ ...o, j, text: factText(d, o.text) })).filter((o) => optionShown(d, o)) })) };
+}
+const pickOf = (d, f, k) => { const o = f.options[k]; return o && optionShown(d, o) ? o : f.options.find((x) => optionShown(d, x)) || f.options[0]; };
 export const a15Due = (d) => Object.entries(d.people).filter(([, p]) => p.status === 'active' && !p.lt && p.a15).map(([k, p]) => ({ key: k, p }));
 export const lettersDue = (d) => Object.entries(d.people).filter(([, p]) => p.status === 'kia' && !p.lt && !p.lettered).map(([k, p]) => ({ key: k, p }));
 export function fileForm(pack, d, id, picks, arg) {
@@ -44,7 +58,7 @@ export function fileForm(pack, d, id, picks, arg) {
   const t0 = d.meters.trust, s0 = d.meters.standing;
   if (id === 'morning') {
     let lies = 0, size = 0; const gain = { trust: 0, standing: F.truthGain.standing || 0 };
-    F.fields.forEach((f, i) => { const o = f.options[picks[i]] || f.options[0]; if (!o.truth) { lies++; size += o.size || 1; for (const [k, v] of Object.entries(o.gain || {})) gain[k] = (gain[k] || 0) + v; } });
+    F.fields.forEach((f, i) => { const o = pickOf(d, f, picks[i]); if (!o.truth) { lies++; size += o.size || 1; for (const [k, v] of Object.entries(o.gain || {})) gain[k] = (gain[k] || 0) + v; } });
     if (lies) { addStanding(pack, d, gain.standing - F.truthGain.standing); d.lies = d.lies || []; d.lies.push({ cal: d.cal, kind: id, size, n: lies }); }
     addTrust(pack, d, gain.trust || 0); addStanding(pack, d, F.truthGain.standing);
     if (d.meters.trust - t0) fx.push(`the men's trust ${sg(d.meters.trust - t0)}`);
@@ -54,7 +68,7 @@ export function fileForm(pack, d, id, picks, arg) {
   if (id === 'letter') {
     const man = d.people[arg]; if (!man) return { text: 'There is nobody to write to.', fx };
     man.lettered = true; const E = F.effectBy, picked = [];
-    F.fields.forEach((f, i) => { const o = f.options[picks[i]] || f.options[0]; if (o.good) picked.push('good'); if (o.form) picked.push('form'); });
+    F.fields.forEach((f, i) => { const o = pickOf(d, f, picks[i]); if (o.good) picked.push('good'); if (o.form) picked.push('form'); });
     const eff = picked.includes('good') ? E.good : picked.includes('form') ? E.form : E.default;
     addTrust(pack, d, eff.trust || 0);
     const lt = Object.values(d.people).find((p) => p.lt); if (lt && eff.stress) addStress(pack, lt, eff.stress);
@@ -67,7 +81,7 @@ export function fileForm(pack, d, id, picks, arg) {
   }
   if (F.fields) { // generic fill-in form: some options are lies (logged, may be caught later)
     let lies = 0, size = 0; const gain = { trust: 0, standing: F.truthGain ? F.truthGain.standing || 0 : 0, morale: 0 };
-    F.fields.forEach((f, i) => { const o = f.options[picks[i]] || f.options[0]; if (!o.truth) { lies++; size += o.size || 1; for (const [k, v] of Object.entries(o.gain || {})) gain[k] = (gain[k] || 0) + v; } else for (const [k, v] of Object.entries(o.fx || {})) gain[k] = (gain[k] || 0) + v; });
+    F.fields.forEach((f, i) => { const o = pickOf(d, f, picks[i]); if (!o.truth) { lies++; size += o.size || 1; for (const [k, v] of Object.entries(o.gain || {})) gain[k] = (gain[k] || 0) + v; } else for (const [k, v] of Object.entries(o.fx || {})) gain[k] = (gain[k] || 0) + v; });
     if (lies) { d.lies = d.lies || []; d.lies.push({ cal: d.cal, kind: id, size, n: lies }); }
     addTrust(pack, d, gain.trust || 0); addStanding(pack, d, gain.standing || 0);
     if (gain.morale) for (const p of Object.values(d.people)) if (p.status === 'active' && !p.lt) addMorale(pack, p, gain.morale);

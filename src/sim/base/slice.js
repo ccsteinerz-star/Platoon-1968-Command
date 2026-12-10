@@ -4,6 +4,7 @@ import { makeRng } from '../../core/rng.js';
 import { hasFb, defenseOf, progress } from './fbuild.js';
 import { returnDays } from './personnel.js';
 import { addStress } from './meters.js';
+import { addMorale } from '../rear.js';
 
 export const hasSlice = (pack) => !!pack.slice && hasFb(pack);
 
@@ -45,7 +46,7 @@ function mortarAttack(pack, d, rng) {
   // what it did to the hill: a built structure loses part of its progress
   const built = pack.fbuild.structures.filter((s) => progress(pack, f, s.id) > 0);
   if (built.length && rng.chance(0.6)) { const s = rng.pick(built); f.built[s.id] = Math.max(0, (f.built[s.id] || 0) - s.labor * S.structHit * rng.range(0.6, 1.4)); notes.push(S.damage.replace('{struct}', s.name.toLowerCase())); }
-  for (const [, p] of men) if (p.status === 'active') addStress(pack, p, S.stress);
+  for (const [, p] of men) if (p.status === 'active') { addStress(pack, p, S.stress); addMorale(pack, p, -(dead.length * (pack.rear.morale.killLoss + 2) + hurt.length * 2)); } // the men who saw it lose heart
   notes.push(`[the men's stress +${S.stress}${dead.length ? `; ${dead.length} killed` : ''}${hurt.length ? `; ${hurt.length} hurt` : ''}]`);
   return notes;
 }

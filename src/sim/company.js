@@ -40,9 +40,11 @@ export function nextIntensity(pack, intensity, summary) {
 }
 
 export function debrief(pack, summary) {
-  const D = pack.company.debrief;
-  if (!summary.contact) return fill(D.none, pack);
-  return fill(summary.usKIA + summary.usDown >= 5 ? D.bad : D.good, pack);
+  const D = pack.company.debrief, lost = (summary.usKIA || 0) + (summary.usDown || 0);
+  const pick = (v) => (Array.isArray(v) ? v[Math.abs(Math.round((summary.time || 0) * 7) + (summary.usKIA || 0) * 13) % v.length] : v); // a few ways to say it, steady for one mission
+  if (summary.usKIA > 0 && !summary.contact) return fill(pick(D.lossQuiet), pack);
+  if (!summary.contact && !lost) return fill(pick(D.none), pack);
+  return fill(pick(lost >= 5 ? D.bad : D.good), pack);
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

@@ -66,7 +66,7 @@ export function goTo(w, u, gx, gy, speed, dt, tol = 0.6, route = 'direct') {
   u.x = nx; u.y = ny;
   if (!(u.ghost > 0)) slideTrunks(w, u, sx, sy);
   u.speedNow = Math.hypot(u.x - ox, u.y - oy) / dt;
-  if (u.speedNow > 0.05) u.heading = Math.atan2(u.y - oy, u.x - ox);
+  if (u.speedNow > 0.35) u.heading = Math.atan2(u.y - oy, u.x - ox); // a shuffle or a snag push does not turn him
   // long-term snag: still near the same spot after many seconds of trying to move -> squeeze through for a moment
   if (!u.anchor || Math.hypot(u.anchor.x - u.x, u.anchor.y - u.y) > 3) u.anchor = { x: u.x, y: u.y, t: w.time };
   else if (speed > 0.3 && d > tol + 3 && w.time - u.anchor.t > 6) { u.ghost = 3.5; u.sidestep = 0; u.path = null; u.pathGoal = null; u.anchor = { x: u.x, y: u.y, t: w.time }; }

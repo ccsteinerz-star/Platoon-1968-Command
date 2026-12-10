@@ -84,10 +84,11 @@ export function driveElement(w, el, dt) {
   L = act[0];
   if (type === 'move' || type === 'follow') {
     const pace = o.pace || 'normal';
-    let gx, gy, tol = 2.5;
+    let gx, gy, tol = 2.5, guideMoving = false;
     if (type === 'move' && o.guide) { // platoon formation: hold a place relative to the lead squad
       const ge = w.elById[o.guide], G = ge && leaderOf(ge);
-      if (!G || !ge.order || !['move', 'follow'].includes(ge.order.type)) { el.order = { type: 'halt', t: w.time, arrived: true }; return; }
+      if (!G) { el.order = { type: 'halt', t: w.time, arrived: true }; return; }
+      guideMoving = !!(ge.order && ['move', 'follow'].includes(ge.order.type)); // the lead squad has arrived: keep going to your own place around it, do not stop where you are
       const p = offsetPoint(G, o.off[0], o.off[1]); gx = p.x; gy = p.y; tol = 2;
     } else if (type === 'move') { gx = o.x; gy = o.y; }
     else {
@@ -98,8 +99,8 @@ export function driveElement(w, el, dt) {
     const ctx = formCtx(w, el, L, o);
     if (ctx) { el.spNow = meanSpacing(act); keepOrder(w, el, act, L); }
     if (ctx && ctx.tech === 'bounding' && act.length >= 4 && type === 'move' && !o.guide) return driveBounding(w, el, act, L, o, gx, gy, pace, ctx);
-    const arrived = Math.hypot(L.x - gx, L.y - gy) < tol && type === 'move' && !o.guide;
-    if (arrived) { el.order = { type: 'halt', t: w.time, arrived: true }; w.say(`${el.name}: in position.`, 'radio'); w.advanceQueue(el); return; }
+    const arrived = Math.hypot(L.x - gx, L.y - gy) < (o.guide ? 3.5 : tol) && type === 'move' && (!o.guide || !guideMoving);
+    if (arrived) { el.order = { type: 'halt', t: w.time, arrived: true, formation: o.formation, formSoft: o.formSoft }; w.say(`${el.name}: in position.`, 'radio'); w.advanceQueue(el); return; }
     const gd = Math.hypot(L.x - gx, L.y - gy), lpace = o.guide && gd > 8 ? 'fast' : pace; // a squad that has fallen out of its place hurries to regain it
     go(L, gx, gy, lpace, { post: pace === 'cautious' ? 'crouch' : null, route: type === 'move' ? (o.route || 'quick') : 'direct', tol: o.guide ? 1.5 : undefined });
     for (let i = 1; i < act.length; i++) {
@@ -128,7 +129,7 @@ export function driveElement(w, el, dt) {
   // halt / hold: close up in place
   const inContact = inContactFor(w, el);
   const post = type === 'hold' || inContact ? 'prone' : 'crouch';
-  const hctx = formCtx(w, el, L, null);
+  const hctx = formCtx(w, el, L, o && o.formation ? o : null);
   if (hctx) { el.spNow = meanSpacing(act); keepOrder(w, el, act, L); }
   const hsec = (i) => (hctx ? sectorFor(w, hctx.fmt, i, act.length, L, true) : null);
   const s0 = hsec(0); if (s0) L.sector = s0;
@@ -138,7 +139,7 @@ export function driveElement(w, el, dt) {
     const d = Math.hypot(s.x - act[i].x, s.y - act[i].y), sc = hsec(i);
     if (sc) act[i].sector = sc;
     if (inContact) { seekCoverIntent(w, el, act[i], 'prone'); continue; }
-    if (d > 2.2 && d < 40) go(act[i], s.x, s.y, 'normal', { post, tol: 1.2 });
+    if (d > 2.2 && d < 150) go(act[i], s.x, s.y, d > 20 ? 'fast' : 'normal', { post, tol: 1.2 }); // close up on the leader, however far back the man has fallen
     else stay(act[i], post, null, sc ? faceOf(act[i], sc) : null);
   }
   if (inContact) seekCoverIntent(w, el, L, post);

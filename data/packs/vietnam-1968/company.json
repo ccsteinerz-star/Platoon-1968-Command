@@ -236,9 +236,26 @@
   }
  ],
  "debrief": {
-  "good": "{callsign}, this is {co}. Good work. I'll pass it up to battalion.",
-  "bad": "{callsign}, this is {co}. That cost us more than it should have. Get your people sorted out and be ready for the next one.",
-  "none": "{callsign}, this is {co}. Nothing found, but nothing lost either. Good enough for today."
+  "good": [
+   "{callsign}, this is {co}. Good work. I'll pass it up to battalion.",
+   "{callsign}, this is {co}. Solid work out there. Battalion will hear about it.",
+   "{callsign}, this is {co}. Well done. Get them fed and rested."
+  ],
+  "bad": [
+   "{callsign}, this is {co}. That cost us more than it should have. Get your people sorted out and be ready for the next one.",
+   "{callsign}, this is {co}. That was a hard one. Look after the men you have left.",
+   "{callsign}, this is {co}. We paid for that. Get your platoon back in order."
+  ],
+  "none": [
+   "{callsign}, this is {co}. Nothing found, but nothing lost either. Good enough for today.",
+   "{callsign}, this is {co}. Quiet one. Good. Bring them in and get some rest.",
+   "{callsign}, this is {co}. No contact, no losses. I will take it."
+  ],
+  "lossQuiet": [
+   "{callsign}, this is {co}. I heard you lost a man out there with no contact. I am sorry. See that his people are looked after.",
+   "{callsign}, this is {co}. A mine, a trap, the kind of thing we cannot shoot back at. I am sorry for your loss. Write to the family when you can.",
+   "{callsign}, this is {co}. No fight, and still we lose a man. Get your platoon together and take care of your men."
+  ]
  },
  "quiet": {
   "pivot": 0.35,

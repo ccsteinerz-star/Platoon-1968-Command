@@ -7,7 +7,7 @@ import { moraleOf } from '../../sim/rear.js';
 import { vacancies } from '../../sim/base/personnel.js';
 import { orderStatus, lineText } from '../../sim/supply.js';
 import { openCards, cardText } from '../../sim/base/events.js';
-import { fb, hasFb, detailsFor, defenseOf, progress, stateWord, setDetail, toTop, moveInQueue, menBySquad, sqName, readyOf, activityText, structDef, detailDef } from '../../sim/base/fbuild.js';
+import { fb, hasFb, detailsFor, defenseOf, progress, stateWord, etaDays, setDetail, toTop, moveInQueue, menBySquad, sqName, readyOf, activityText, structDef, detailDef } from '../../sim/base/fbuild.js';
 
 const li = (arr) => `<ul class="rl">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const label = (p) => `${p.rank ? p.rank + ' ' : ''}${p.name}`;
@@ -76,12 +76,18 @@ export function showRoster(ui, pack, campaign, actions, back) {
 }
 
 // ---- the Lieutenant
+function ltWounds(lt, d, pack) {
+  const log = (lt && lt.woundLog) || [];
+  if (!lt || (!lt.wounds && !log.length)) return 'None. You have not been hit.';
+  const rec = log.slice(-3).map((w) => `${w.sev} ${w.what || 'wound'}${w.loc ? ' (' + w.loc + ')' : ''}, ${dateOf(pack, w.cal)}`);
+  return `${lt.wounds} wound${lt.wounds === 1 ? '' : 's'} so far${lt.hurt ? `, evacuated ${lt.hurt} time${lt.hurt === 1 ? '' : 's'}` : ''}. ${rec.join('; ')}.`;
+}
 export function showSelf(ui, pack, campaign, actions, back) {
   const d = campaign.d, lt = Object.values(d.people).find((p) => p.lt), sy = lt ? symptomOf(pack, lt) : null, M = pack.base.meters;
   const st = lt ? stressOf(pack, lt) : 0, dy = campaign.day(pack), left = campaign.ltDaysLeft ? campaign.ltDaysLeft(pack) : null;
   ui.showModal(`${strip(pack, campaign)}<h2>${lt ? label(lt) : 'The Lieutenant'}</h2>
     <p class="sub">${d.lt ? d.lt.hometown || '' : ''}${left != null ? ` · ${Math.max(0, left)} days to your DEROS` : ''}</p>
-    ${li([`<b>The men:</b> ${wordFor(M.trustWords, d.meters.trust)} <span class="sub">(${Math.round(d.meters.trust)}/100)</span>`, `<b>Battalion:</b> ${wordFor(M.standingWords, d.meters.standing)} <span class="sub">(${Math.round(d.meters.standing)}/100)</span>`, `<b>Your stress:</b> ${sy ? sy.text : 'You are holding together.'} <span class="sub">(${Math.round(st)}/100)</span>`, `<b>Orders pending:</b> ${dy && dy.open ? 'a tasking from the company is open' : 'none from the company'}${(d.orders || []).length ? `; ${(d.orders || []).length} requisition(s) on the way` : ''}`])}
+    ${li([`<b>The men:</b> ${wordFor(M.trustWords, d.meters.trust)} <span class="sub">(${Math.round(d.meters.trust)}/100)</span>`, `<b>Battalion:</b> ${wordFor(M.standingWords, d.meters.standing)} <span class="sub">(${Math.round(d.meters.standing)}/100)</span>`, `<b>Your stress:</b> ${sy ? sy.text : 'You are holding together.'} <span class="sub">(${Math.round(st)}/100)</span>`, `<b>Your wounds:</b> ${ltWounds(lt, d, pack)}`, `<b>Orders pending:</b> ${dy && dy.open ? 'a tasking from the company is open' : 'none from the company'}${(d.orders || []).length ? `; ${(d.orders || []).length} requisition(s) on the way` : ''}`])}
     <p class="sub">Trust is what the men think of you; it changes how they fight for you. Standing is what battalion thinks; it changes how supply and company treat you.</p>`, [['Back', back]]);
 }
 
@@ -104,7 +110,7 @@ export function showDetails(ui, pack, campaign, actions, back) {
   const render = () => {
     const here = menBySquad(pack, d, []), F = pack.fbuild, def = Math.round(defenseOf(pack, f) * 100);
     const rowSq = Object.entries(here).map(([sq, men]) => `<tr><td><b>${sqName(pack, sq)}</b> <span class="sub">${men.length} fit · ready ${Math.round(readyOf(pack, f, sq))}%</span></td><td>${detailsFor(pack, d).map((x) => `<button class="btn sm${(f.details[sq] || 'idle') === x.id ? ' on' : ''}" data-d="${sq}:${x.id}" title="${x.name}">${x.name}</button>`).join(' ')}</td></tr>`).join('');
-    const q = f.queue.map((id, i) => { const s = structDef(pack, id), p = progress(pack, f, id), open = s.needs.every((n) => progress(pack, f, n) >= 1); return `<tr><td>${i + 1}. ${s.name}${open ? '' : ' <span class="sub">(needs ' + s.needs.map((n) => structDef(pack, n).name.toLowerCase()).join(', ') + ')</span>'}</td><td><div class="bar2" style="width:90px;display:inline-block"><i style="width:${Math.round(p * 100)}%;background:${p >= 1 ? '#7bb661' : '#e0b43c'}"></i></div> <span class="sub">${stateWord(pack, f, id)}</span></td><td><button class="btn sm" data-q="${id}:top">First</button> <button class="btn sm" data-q="${id}:-1">↑</button> <button class="btn sm" data-q="${id}:1">↓</button></td></tr>`; }).join('');
+    const q = f.queue.map((id, i) => { const s = structDef(pack, id), p = progress(pack, f, id), open = s.needs.every((n) => progress(pack, f, n) >= 1); return `<tr><td>${i + 1}. ${s.name}${open ? '' : ' <span class="sub">(needs ' + s.needs.map((n) => structDef(pack, n).name.toLowerCase()).join(', ') + ')</span>'}</td><td><div class="bar2" style="width:90px;display:inline-block"><i style="width:${Math.round(p * 100)}%;background:${p >= 1 ? '#7bb661' : '#e0b43c'}"></i></div> <span class="sub">${stateWord(pack, f, id)}, ${Math.round(p * 100)}%${p < 1 && open ? (() => { const e = etaDays(pack, d, id); return e === null ? ', nobody on a work party' : `, about ${e} more day${e === 1 ? '' : 's'}`; })() : ''}</span></td><td><button class="btn sm" data-q="${id}:top">First</button> <button class="btn sm" data-q="${id}:-1">↑</button> <button class="btn sm" data-q="${id}:1">↓</button></td></tr>`; }).join('');
     ui.showModal(`${strip(pack, campaign)}<h2>${rear ? 'Squad details at the rear' : f.site + ': work details'}</h2>
       <p class="sub">${rear ? 'Back here the men are off the line, but not off duty. What each squad does changes its morale and how sharp it is. ' : `${def < pack.fbuild.vulnerableBelow * 100 ? `<b style="color:#e0b43c">${F.vulnerableNote}</b> ` : ''}You have been here ${d.cal - f.since} days. Perimeter strength ${def}%. `}Squads out on a patrol do no detail that day. Anything you leave unassigned goes slack; the men notice, and so does the first sergeant.</p>
       <table class="aar">${rowSq}</table>

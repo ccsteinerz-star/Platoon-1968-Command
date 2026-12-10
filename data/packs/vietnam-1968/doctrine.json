@@ -164,7 +164,10 @@
   "freezeChance": 0.07,
   "greenFreeze": 0.07,
   "freezeRadius": 12,
-  "freezeTime": [4, 9],
+  "freezeTime": [
+   4,
+   9
+  ],
   "shout": "Man down! {who} is hit! Medic!",
   "states": {
    "calm": "Calm",
@@ -315,9 +318,9 @@
     "bounding": "Bounding overwatch"
    },
    "icons": {
-    "traveling": "\u00bb",
-    "overwatch": "\u00bb\u00b7",
-    "bounding": "\u21af"
+    "traveling": "»",
+    "overwatch": "»·",
+    "bounding": "↯"
    },
    "contactBelowTraveling": 0.25,
    "contactBelowOverwatch": 0.6,
@@ -376,22 +379,24 @@
       0
      ],
      "hq": [
-      14,
+      58,
       0
      ],
      "wpn": [
-      26,
+      88,
       8
      ],
      "sq2": [
-      40,
+      120,
       0
      ],
      "sq3": [
-      66,
+      165,
       0
      ]
-    }
+    },
+    "squadForm": "file",
+    "_note": "squadForm: the formation each squad uses inside this platoon formation (held until the squad leader is under fire, then he decides). Column offsets are long enough that squads do not walk inside each other (a file of 9 is about 50 m)."
    },
    "wedge": {
     "name": "Platoon wedge",
@@ -416,7 +421,8 @@
       24,
       34
      ]
-    }
+    },
+    "squadForm": "wedge"
    },
    "vee": {
     "name": "Platoon vee",
@@ -442,7 +448,8 @@
       34
      ]
     },
-    "note": "two squads forward, lead squad at the base. Offsets are [metres behind the lead squad's leader, metres to the right]; negative means ahead."
+    "note": "two squads forward, lead squad at the base. Offsets are [metres behind the lead squad's leader, metres to the right]; negative means ahead.",
+    "squadForm": "vee"
    }
   }
  },

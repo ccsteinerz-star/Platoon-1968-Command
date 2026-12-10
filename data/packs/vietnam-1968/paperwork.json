@@ -154,7 +154,7 @@
  },
  "aar": {
   "title": "After-action report",
-  "intro": "Battalion wants the after-action report on the last patrol. Three blanks. The S-3 will read it against the radio log and what the other platoons say.",
+  "intro": "Battalion wants the after-action report on the last patrol. The S-3 will read it against the radio log and what the other platoons say. What the platoon really did is on the left.",
   "due": "aarDue",
   "lateDays": 3,
   "lateStanding": -1,
@@ -165,8 +165,19 @@
     "label": "Enemy losses",
     "options": [
      {
-      "text": "Only the bodies and weapons you counted",
-      "truth": true
+      "text": "Only what you counted: {enemyKIA} enemy dead",
+      "truth": true,
+      "when": "enemyKIA>0"
+     },
+     {
+      "text": "No enemy dead counted in the fight",
+      "truth": true,
+      "when": "contact>0,enemyKIA<1"
+     },
+     {
+      "text": "No contact, no enemy losses",
+      "truth": true,
+      "when": "contact<1"
      },
      {
       "text": "Round it up: the blood trails and drag marks count",
@@ -174,7 +185,8 @@
       "size": 2,
       "gain": {
        "standing": 1.2
-      }
+      },
+      "when": "contact>0"
      }
     ]
    },
@@ -188,15 +200,22 @@
       "fx": {
        "standing": -0.3,
        "trust": 0.5
-      }
+      },
+      "when": "kia+down>0"
      },
      {
-      "text": "Leave out the part where the squads were too bunched up",
+      "text": "Nothing went wrong that you can see",
+      "truth": true,
+      "when": "kia+down<1"
+     },
+     {
+      "text": "Leave out the order that cost the men",
       "truth": false,
       "size": 1,
       "gain": {
        "standing": 0.5
-      }
+      },
+      "when": "kia+down>0"
      }
     ]
    },
@@ -205,8 +224,14 @@
     "label": "Support used",
     "options": [
      {
-      "text": "List the fire missions and the time they took",
-      "truth": true
+      "text": "List the {supportCalls} fire missions or medevac calls and the time they took",
+      "truth": true,
+      "when": "supportCalls>0"
+     },
+     {
+      "text": "No support was called",
+      "truth": true,
+      "when": "supportCalls<1"
      },
      {
       "text": "Say the support was slow and blame the gunners",
@@ -214,7 +239,8 @@
       "size": 1,
       "gain": {
        "standing": 0.2
-      }
+      },
+      "when": "supportCalls>0"
      }
     ]
    }
@@ -228,7 +254,8 @@
    "standing": -5,
    "trust": -1
   },
-  "caughtText": "The S-3 compared your after-action report with the radio log and the other platoon's. The numbers did not match."
+  "caughtText": "The S-3 compared your after-action report with the radio log and the other platoon's. The numbers did not match.",
+  "facts": "What happened: {kia} killed, {down} down, {enemyKIA} enemy counted, {supportCalls} fire support or medevac calls."
  },
  "casualty": {
   "title": "Casualty report",
@@ -240,7 +267,7 @@
     "label": "Circumstances",
     "options": [
      {
-      "text": "Write it as it happened, including the bad ground you sent them over",
+      "text": "Write it as it happened, and what you would do differently",
       "truth": true,
       "fx": {
        "trust": 0.5
@@ -296,7 +323,7 @@
     "label": "What he did",
     "options": [
      {
-      "text": "Exactly what happened: he stayed with the wounded man under fire",
+      "text": "Exactly what happened, as the men who were there saw it",
       "truth": true,
       "fx": {
        "trust": 1,

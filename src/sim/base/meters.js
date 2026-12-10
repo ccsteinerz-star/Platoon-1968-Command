@@ -34,7 +34,7 @@ export function symptomOf(pack, p) { const s = stressOf(pack, p); let best = nul
 // after a mission: who was where, and what it cost
 export function stressAfterMission(pack, people, summary) {
   const S = pack.base.stress.mission, gone = summary.usKIA || 0, down = summary.usDown || 0;
-  const add = summary.contact ? S.contact + gone * S.perKIA + down * S.perDown : S.quiet;
+  const add = summary.contact || gone > 0 || down > 0 ? (summary.contact ? S.contact : 0) + gone * S.perKIA + down * S.perDown : S.quiet;
   for (const m of summary.men || []) { const p = people[m.slot]; if (!p || p.status === 'kia') continue; addStress(pack, p, add + (m.wounds ? m.wounds.length * S.perWound : 0)); }
 }
 // a day without fighting: everyone recovers a little (more on a rest day)

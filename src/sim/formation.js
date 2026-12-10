@@ -48,7 +48,7 @@ export function autoFormation(w, el, L, o) {
 export const settingsOf = (el) => el.settings || {};
 // which formation and technique is a squad using now (manual setting overrides, 'auto' picks)
 export function resolve(w, el, L, o) {
-  const s = settingsOf(el), want = (o && o.formation) || s.formation || el.formation || 'auto';
+  const s = settingsOf(el), soft = !!(o && o.formSoft && el.contactT > w.time - 40), want = soft ? 'auto' : (o && o.formation) || s.formation || el.formation || 'auto'; // a formation set by a platoon order holds until the squad leader is under fire, then he uses his judgement
   el.autoForm = want === 'auto' || !FORMS.includes(want);
   const fmt = el.autoForm ? (el.fmtT !== undefined && w.time - el.fmtT < 4 && el.fmtNow ? el.fmtNow : autoFormation(w, el, L, o)) : want;
   if (el.autoForm && (el.fmtT === undefined || w.time - el.fmtT >= 4)) { if (fmt !== el.fmtNow && el.fmtNow) el.fmtChanged = w.time; el.fmtNow = fmt; el.fmtT = w.time; }

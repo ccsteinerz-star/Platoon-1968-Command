@@ -122,6 +122,10 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
     ctx.fillStyle = '#4a3a24'; ctx.strokeStyle = '#1e170d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.75, 0, 0, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#120d06'; ctx.fillRect(x - r * 0.55, y - r * 0.12, r * 1.1, r * 0.24);
   }
+  if (w.fbWorks) for (const b of w.fbWorks) {
+    const x = cam.sx(b.x), y = cam.sy(b.y), r = Math.max(4, (b.kind === 'bunker' ? 2.6 : 1.8) * zoom);
+    ctx.fillStyle = b.kind === 'bunker' ? '#5a4a30' : '#3b2c18'; ctx.strokeStyle = '#1e170d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke();
+  }
   if (w.mines) for (const m of w.mines) if (m.state === 'marked') {
     const x = cam.sx(m.x), y = cam.sy(m.y);
     ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 7, y + 5); ctx.lineTo(x - 7, y + 5); ctx.closePath(); ctx.fill(); ctx.stroke();

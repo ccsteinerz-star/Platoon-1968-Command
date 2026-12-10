@@ -10,9 +10,12 @@
   "start": 70,
   "contactLoss": 4,
   "killLoss": 2,
-  "killLossMax": 10,
+  "killLossMax": 20,
   "woundedLoss": 5,
-  "quietGain": 1
+  "quietGain": 1,
+  "lossFrac": 40,
+  "squadKill": 4,
+  "_note2": "lossFrac: morale lost by everyone in proportion to the share of the platoon killed or down; squadKill: extra loss for each man killed from your own squad."
  },
  "moraleNerve": [
   0.85,
