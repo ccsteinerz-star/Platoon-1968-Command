@@ -679,5 +679,101 @@
   "brief": "Higher wants eyes on the trail, not a fight. An enemy column is expected to come down it. Put the platoon in cover on the side, men prone and quiet, and count what passes without firing. If a point man sees you the job is blown and you are in a fight you did not choose. Support is on the net if it comes to that.",
   "startMessage": "The platoon is in position on the trail. Stay down, stay quiet and count them.",
   "goal": "Watch the column pass and count it without being seen."
+ },
+ "medevac_pz": {
+  "name": "Dustoff: secure the pickup zone",
+  "map": {
+   "size": 420,
+   "cell": 2,
+   "lz": true
+  },
+  "trail": {
+   "width": 3,
+   "wobble": 28
+  },
+  "start": {
+   "distToKillZone": 150,
+   "type": "lz"
+  },
+  "friendly": {
+   "fill": 0.9,
+   "expMix": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "enemy": {
+   "force": "nva_ambush",
+   "strength": 0,
+   "ambush": {
+    "killZoneLen": 40,
+    "offset": [
+     8,
+     16
+    ],
+    "triggerRange": 1,
+    "duration": [
+     70,
+     110
+    ],
+    "withdrawCasualtyFrac": 0.45,
+    "ring": [
+     85,
+     125
+    ],
+    "advance": 22
+   },
+   "placement": "ring"
+  },
+  "end": {
+   "afterClearSeconds": 20,
+   "holdFor": {
+    "seconds": 600,
+    "until": "evac",
+    "blast": {
+     "at": 8,
+     "text": "BOOM! A booby trap! Men are down in the lead squad! Medic!",
+     "minDown": 2
+    },
+    "text": "The last wounded man is loaded and the bird lifts off. The platoon is clear of the pickup zone.",
+    "timeoutText": "The dustoff never got its wounded out in time.",
+    "waves": [
+     {
+      "at": 160,
+      "force": "vc_probe",
+      "dur": 100,
+      "ring": [
+       85,
+       125
+      ],
+      "text": "Movement in the treeline! They heard the blast and are coming to see."
+     },
+     {
+      "at": 320,
+      "force": "nva_half",
+      "dur": 120,
+      "ring": [
+       85,
+       125
+      ],
+      "text": "A group is coming out of the trees at the pickup zone!"
+     }
+    ]
+   }
+  },
+  "support": [
+   "mortar_81",
+   "arty_105",
+   "gunship",
+   "airstrike",
+   "medevac",
+   "resupply",
+   "smoke"
+  ],
+  "title": "Medevac pickup zone",
+  "brief": "A booby trap on the approach has just torn into the lead squad. There are men down. Treat them, mark a pickup zone, call the dustoff and hold the clearing until the last wounded man is on the bird. The bleeding will not wait, and the enemy will come to see what the noise was. The medevac is on the net.",
+  "startMessage": "The platoon is moving across the clearing. Stand by.",
+  "goal": "Get every wounded man onto the dustoff."
  }
 }

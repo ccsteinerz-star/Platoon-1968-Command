@@ -9,7 +9,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 const mk = (seed) => { const c = Campaign.fresh(seed); c.setLt(pack, { name: 'Test Man', hometown: 'Dayton, Ohio', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, 2).map((x) => x.id), flaws: [pack.lt.flaws[0].id], statement: '' }); c.seedRoster(pack, World); c.endArrival(); c.moveForward(pack, []); return c; };
 const seen = {}; let unresolved = 0;
 for (let s = 1; s <= 60; s++) { const c = mk(s); for (const inten of [0.2, 0.45, 0.7]) { c.d.intensity = inten; for (let day = 0; day < 6; day++) { c.d.day = day + s; c.d.task = null; const t = c.task(pack); seen[t.id] = (seen[t.id] || 0) + 1; if (/\{dir\}|\{co\}|\{callsign\}/.test(t.order + t.override.brief)) unresolved++; } } }
-for (const id of ['patrol', 'cache', 'ambush', 'sniper', 'bunkers', 'lzsecure', 'lzhold', 'recon', 'perimeter', 'road', 'bridge', 'escort', 'cordon', 'carry']) ok(seen[id] > 0, `tasking "${id}" is offered (${seen[id] || 0} times)`);
+for (const id of ['patrol', 'cache', 'ambush', 'sniper', 'bunkers', 'lzsecure', 'lzhold', 'medevac', 'recon', 'perimeter', 'road', 'bridge', 'escort', 'cordon', 'carry']) ok(seen[id] > 0, `tasking "${id}" is offered (${seen[id] || 0} times)`);
 ok(unresolved === 0, 'no tasking text keeps an unfilled {placeholder}');
 // conditions: training only with green men, the wire only while it is thin
 const c = mk(3); for (const p of Object.values(c.d.people)) if (p.exp === 'green') p.exp = 'seasoned'; let tr = 0; for (let day = 0; day < 80; day++) { c.d.day = day; c.d.task = null; if (c.task(pack).id === 'train') tr++; }

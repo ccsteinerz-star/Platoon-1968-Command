@@ -510,6 +510,23 @@ export class World {
       for (const u of el.units) { u.holdFire = false; u.fireT = rng.range(3, 8); u.posture = 'prone'; }
       this.clearT = null; this.say(wv.text || 'More of them, coming in from the treeline!', 'alert');
     }
+    if (HF.blast && !this.blastDone && this.time >= HF.blast.at) { // the story: a booby trap on the approach has just hit the point squad
+      this.blastDone = true;
+      const cand = this.usUnits.filter((u) => isActive(u) && !u.isLt && Math.hypot(u.x - this.lt.x, u.y - this.lt.y) > 9), v = cand.length ? rng.pick(cand) : null;
+      if (v) {
+        mineBlast(this, v.x + 0.6, v.y); this.say(HF.blast.text, 'alert');
+        const need = HF.blast.minDown || 2; let have = this.usUnits.filter((u) => u.status === 'down').length;
+        for (const u of this.usUnits.filter((q) => isActive(q) && !q.isLt).sort((a, b) => Math.hypot(a.x - v.x, a.y - v.y) - Math.hypot(b.x - v.x, b.y - v.y))) { // the trap was bad enough to put some men on the ground
+          if (have >= need) break;
+          damage(this, u, Math.max(1, u.hp) + 6, null, 'blast', { t: Math.round(this.time), dmg: 40, sev: 'serious', what: 'booby trap fragments', loc: 'legs and lower body' }); have++;
+        }
+      }
+    }
+    if (HF.until === 'evac') {
+      if (this.blastDone && !this.usUnits.some((u) => u.status === 'down')) { return this.usUnits.some((u) => u.evac) ? this.finish('held', HF.text) : this.finish('timeout', HF.noneText || 'There was no one left to lift out.'); }
+      if (this.time >= HF.seconds) return this.finish('timeout', HF.timeoutText || 'The wounded were not lifted out in time.');
+      return;
+    }
     if (HF.warnAt && this.time >= HF.warnAt && !this.holdWarned) { this.holdWarned = true; this.say(HF.warnText || 'The lift is a minute out. Keep the LZ.', 'sys'); }
     if (this.time >= HF.seconds) this.finish('held', HF.text || 'The lift lands and the platoon is relieved.');
   }

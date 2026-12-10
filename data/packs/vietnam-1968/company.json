@@ -111,6 +111,16 @@
    "goal": "Hold the landing zone until the last lift is down."
   },
   {
+   "id": "medevac",
+   "mission": "medevac_pz",
+   "pref": 0.5,
+   "weight": 0.4,
+   "title": "Dustoff: secure the pickup zone",
+   "order": "{callsign}, this is {co}. One of our patrols is hit and there are wounded to get out. You go in, work the casualties, mark a pickup zone and hold it until the dustoff lifts them. Over.",
+   "brief": "Treat the wounded, call the medevac, hold the pickup zone until the last man is on the bird.",
+   "goal": "Get every wounded man onto the dustoff."
+  },
+  {
    "id": "perimeter",
    "mission": "firebase_attack",
    "pref": 0.85,
