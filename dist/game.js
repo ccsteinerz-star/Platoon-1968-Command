@@ -2977,6 +2977,7 @@ class World {
     });
     let ex = { x: cx, y: cy }; for (let r = 120; r > 20; r -= 10) { const a = rng.range(0, 6.283), x = Math.max(15, Math.min(map.size - 15, cx + Math.cos(a) * r)), y = Math.max(15, Math.min(map.size - 15, cy + Math.sin(a) * r)); if (!map.grid.blockedAt(x, y)) { ex = { x, y }; break; } }
     el.exfil = ex;
+    this.hadContact = this.hadContact || this.ambush.mode !== 'hidden'; // the fight outbound still counts after the walk home resets the ambush
     this.ambush = { mode: 'hidden', t0: 0, dur: rng.range(40, 70), trig: R.trigger };
     this.clearT = null; if (this.ret) this.ret.ambush = true;
     return el;
@@ -2988,7 +2989,7 @@ class World {
     // a fight on the way home: when it is over, the walk resumes (the orders are still standing)
     if (this.ambush.mode !== 'hidden') {
       const enAct = this.enemyUnits.filter(isActive).length;
-      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('The shooting stops. Quiet again.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) { this.ambush.mode = 'hidden'; this.ret.ambushFought = true; this.say(R.resumeMsg, 'info'); for (const e of this.elements) if (e.units.some(isActive) && !e.order) e.order = { type: 'move', x: ret.spot.x, y: ret.spot.y, pace: 'normal', route: ret.kind === 'walk' ? 'trail' : 'quick', formation: 'auto', t: 0, ignoreContact: false }; } }
+      if (enAct === 0) { if (this.clearT === null) { this.clearT = this.time; this.say('The shooting stops. Quiet again.', 'info'); } else if (this.time - this.clearT > this.mission.end.afterClearSeconds) { this.hadContact = true; this.ambush.mode = 'hidden'; this.ret.ambushFought = true; this.say(R.resumeMsg, 'info'); for (const e of this.elements) if (e.units.some(isActive) && !e.order) e.order = { type: 'move', x: ret.spot.x, y: ret.spot.y, pace: 'normal', route: ret.kind === 'walk' ? 'trail' : 'quick', formation: 'auto', t: 0, ignoreContact: false }; } }
       else this.clearT = null;
       return;
     }
@@ -3024,7 +3025,7 @@ class World {
     const wnd = us.filter((u) => u.status === 'wounded').length;
     const men = us.map((u) => ({ slot: u.slot, replacement: !!u.replacement, isLt: u.isLt, id: u.id, name: u.name, rank: u.rank, role: u.roleName, squad: this.elOf(u).name, status: u.status, stabilized: u.stabilized, dow: u.diedOfWounds, evac: !!u.evac, exp: u.exp, kills: u.kills, shots: u.shots, hits: u.hits, wounds: u.wounds.slice() }));
     return {
-      men, contact: this.ambush.mode !== 'hidden',
+      men, contact: this.ambush.mode !== 'hidden' || !!this.hadContact,
       time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,
       observed: this.seenIds ? this.seenIds.size : 0, enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
       supplyUse: this.supplyUse(), supportCalls: this.supportCalls || 0,
@@ -5706,11 +5707,11 @@ function playCampaign({ pack, World, Campaign }, opt = {}) {
         while (!w.result && w.time < 1500) { w.step(); if (w.tick % 10 === 0) missionBot(w, b, S); }
         if (!w.result) w.finish('timeout', 'Time limit reached.');
         const bad = checkInvariants(pack, c, w); for (const x of bad) stats.violations.push(`day ${c.d.cal} in mission ${tk.id}: ${x}`);
-        const r = w.result; c.apply(pack, r, tk.title);
+        const r = w.result; const mnotes = c.apply(pack, r, tk.title); if (opt.onMission) opt.onMission({ tk, r, w, notes: mnotes, cal: c.d.cal, style: S.name });
         stats.missions++; stats.kia += r.usKIA; stats.down += r.usDown; stats.wounded += r.usWounded; if (r.outcome === 'lt_down') stats.ltDown++; stats.byTask[tk.id] = (stats.byTask[tk.id] || 0) + 1;
         log(`day ${c.d.cal} MISSION ${tk.id} ${r.outcome} kia ${r.usKIA} down ${r.usDown} wounded ${r.usWounded}`);
       } else {
-        const n = c.endDay(pack); stats.endDays++; for (const x of n) log(`day ${c.d.cal} note: ${x.slice(0, 90)}`);
+        const n = c.endDay(pack); stats.endDays++; if (opt.onDay) opt.onDay({ notes: n, cal: c.d.cal, loc: c.d.loc, c }); for (const x of n) log(`day ${c.d.cal} note: ${x.slice(0, 90)}`);
       }
       const act = Object.values(c.d.people).filter((p) => p.status === 'active').length; stats.strengthSum += act / 34; stats.strengthN++;
       if (c.d.fb) { stats.sites.add(c.d.fb.site); stats.maxDefense = Math.max(stats.maxDefense, defenseOf(pack, c.d.fb)); }

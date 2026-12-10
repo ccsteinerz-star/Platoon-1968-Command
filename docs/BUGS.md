@@ -43,8 +43,11 @@ Playtest 1 addendum (same branch):
 10. **Night attack in the open: the platoon sits in a bare clearing with nothing around and is wiped out.** The night attacks must start from the firebase's real positions (built or not), with at least scrape-and-sandbag cover for the first nights.
 11. **The Lieutenant cannot see his own wounds** after being hit (Yourself screen shows nothing).
 12. **Morale and steadiness stay high after heavy losses.**
-13. **Self-play and review tool for Claude** (the game plays itself and I look for boring content, broken rules and wrong text). Build, then use it to find more bugs.
+13. **(BUILT: `node tools/review.mjs`, first run found that every return-leg mission reported "no contact" after a fight; fixed.)** **Self-play and review tool for Claude** (the game plays itself and I look for boring content, broken rules and wrong text). Build, then use it to find more bugs.
 14. **Future, add to the roadmap:** recovering bodies and getting them out by helicopter, with trouble if you leave them.
 
 Playtest 2 (branch fix-playtest-1):
 - **Supply room (battalion) at the rear showed nothing useful, and the two arrival errands could not be done.** Cause: the place is marked `special: supply`, and the place screen jumped straight to the stock screen for any such place, so its errands ("Draw a cot, net and a place in the officers' tent", "Sign for your weapon, web gear and a map case") and the supply sergeant's conversation were never shown. The errands then went overdue and cost stress and standing. Fix: a supply place with errands or people now opens the normal place screen with an extra button "Stock, loadout and requisitions"; the stock screen names the right location. Test: `tests/browser_rear.cjs` (needs Playwright).
+
+
+Found by the review tool (open): the night attack kills about 6 of 34 for a passive bot (heavy, tune after Dylan's retest); "slept on the floor of the orderly room again" and the unsigned-gear lines repeat daily until the errands are done (by design, but add variants); perimeter attacks can come on consecutive days.

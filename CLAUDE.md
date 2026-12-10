@@ -15,6 +15,7 @@ Read `docs/VISION.md` first (what Dylan wants the game to become), then `docs/AR
 - `node tools/build.mjs` rebuilds `dist/game.js` (open `index.html`, or serve the folder).
 - `node tests/smoke.mjs` quick run. `node tests/batch.mjs 12 assault [mission]` balance runs.
 - `node tests/orders.mjs`, `node tests/support.mjs`, `node tests/ambush.mjs 8 good` feature checks. `node tests/fuzz.mjs 40` random orders and support calls over all missions (looks for exceptions, NaN, out of bounds).
+- `node tools/review.mjs 2 40` self-play content review: plays whole campaigns and flags boring missions, repeated lines, broken text, contradictions (`--md file` saves it). `node tools/playtest.mjs 2 60` checks invariants.
 - `python3 tests/shot.py` browser screenshots through Playwright and Chrome (needs them installed).
 
 ## Current balance targets (patrol_contact, assault bot)

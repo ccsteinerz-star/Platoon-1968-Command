@@ -89,11 +89,11 @@ export function playCampaign({ pack, World, Campaign }, opt = {}) {
         while (!w.result && w.time < 1500) { w.step(); if (w.tick % 10 === 0) missionBot(w, b, S); }
         if (!w.result) w.finish('timeout', 'Time limit reached.');
         const bad = checkInvariants(pack, c, w); for (const x of bad) stats.violations.push(`day ${c.d.cal} in mission ${tk.id}: ${x}`);
-        const r = w.result; c.apply(pack, r, tk.title);
+        const r = w.result; const mnotes = c.apply(pack, r, tk.title); if (opt.onMission) opt.onMission({ tk, r, w, notes: mnotes, cal: c.d.cal, style: S.name });
         stats.missions++; stats.kia += r.usKIA; stats.down += r.usDown; stats.wounded += r.usWounded; if (r.outcome === 'lt_down') stats.ltDown++; stats.byTask[tk.id] = (stats.byTask[tk.id] || 0) + 1;
         log(`day ${c.d.cal} MISSION ${tk.id} ${r.outcome} kia ${r.usKIA} down ${r.usDown} wounded ${r.usWounded}`);
       } else {
-        const n = c.endDay(pack); stats.endDays++; for (const x of n) log(`day ${c.d.cal} note: ${x.slice(0, 90)}`);
+        const n = c.endDay(pack); stats.endDays++; if (opt.onDay) opt.onDay({ notes: n, cal: c.d.cal, loc: c.d.loc, c }); for (const x of n) log(`day ${c.d.cal} note: ${x.slice(0, 90)}`);
       }
       const act = Object.values(c.d.people).filter((p) => p.status === 'active').length; stats.strengthSum += act / 34; stats.strengthN++;
       if (c.d.fb) { stats.sites.add(c.d.fb.site); stats.maxDefense = Math.max(stats.maxDefense, defenseOf(pack, c.d.fb)); }
