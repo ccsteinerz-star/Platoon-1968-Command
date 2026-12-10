@@ -47,7 +47,7 @@ export function showForm(ui, pack, campaign, actions, placeId, ch) {
 
 export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   const pl = pack.base.places.find((p) => p.id === placeId), dy = campaign.day(pack), D = pack.base.days;
-  if (pl.special === 'supply') return ui.showSupply(pack, campaign, actions);
+  if (pl.special === 'supply' && !choicesOf(pack, campaign.d, pl).length) return ui.showSupply(pack, campaign, actions); // a supply room with errands or people goes through the normal place screen and offers the stock as a button
   const back = ['Back to the base', () => showBase(ui, pack, campaign, actions)];
   const head = `${strip(pack, campaign)}<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} block${dy.left === 1 ? '' : 's'} left.</p>`;
   const body = msg ? (Array.isArray(msg) ? li(msg) : `<p>${msg}</p>`) : '';
@@ -73,6 +73,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
       const r = campaign.visit(pack, placeId, ch.id); actions.save(); showPlace(ui, pack, campaign, actions, placeId, r.text);
     }]);
   }
+  if (pl.special === 'supply') btns.push(['Stock, loadout and requisitions', () => ui.showSupply(pack, campaign, actions)]);
   btns.push(back);
   const cpText = pl.id === 'cp' && dy.open && !msg ? `<p><i>&ldquo;${campaign.task(pack).order}&rdquo;</i></p>${campaign.task(pack).intel ? `<p class="sub">${campaign.task(pack).override.brief.split('Intelligence:').pop().trim() ? 'Intelligence:' + campaign.task(pack).override.brief.split('Intelligence:').pop() : ''}</p>` : ''}` : '';
   ui.showModal(head + cpText + body, btns);

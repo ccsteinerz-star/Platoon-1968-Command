@@ -16,6 +16,17 @@ const { chromium } = require('playwright');
   ok(await p.locator('input[data-f]').count() >= 6, 'the morning report is a form with blanks');
   await p.locator('input[data-f="0"]').nth(1).check(); await p.getByText('Sign and file it').click({ force: true });
   ok(/not quite the truth/.test(await p.locator('body').innerText()), 'a padded report says so');
+  // the supply room at the rear must show its errands (it used to jump straight to the stock screen and the errands could not be done)
+  await p.getByText('Back to the base').click({ force: true });
+  ok(/Draw a cot, net and a place in the officers/.test(await p.locator('body').innerText()), 'the base lists the cot errand');
+  await p.getByRole('button', { name: 'Supply room (battalion)' }).click({ force: true });
+  const sr = await p.locator('body').innerText();
+  ok(/Draw a cot, net/.test(sr) && /Sign for your weapon/.test(sr), 'the supply room offers both errands');
+  ok(/Stock, loadout and requisitions/.test(sr), 'the supply room still offers the stock screen');
+  await p.getByText('Draw a cot, net').click({ force: true });
+  ok(/sign for a cot/i.test(await p.locator('body').innerText()), 'drawing the cot works and says so');
+  await p.getByText('Stock, loadout and requisitions').click({ force: true });
+  ok(/Supply/.test(await p.locator('h2').first().innerText()), 'the stock screen opens from the supply room');
   await p.screenshot({ path: '/tmp/claude-0/s/198205305452/scratchpad/rear.png' });
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 2));
   await b.close(); process.exit(fails ? 1 : 0);

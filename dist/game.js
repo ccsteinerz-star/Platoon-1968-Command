@@ -4429,7 +4429,7 @@ function showForm(ui, pack, campaign, actions, placeId, ch) {
 
 function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   const pl = pack.base.places.find((p) => p.id === placeId), dy = campaign.day(pack), D = pack.base.days;
-  if (pl.special === 'supply') return ui.showSupply(pack, campaign, actions);
+  if (pl.special === 'supply' && !choicesOf(pack, campaign.d, pl).length) return ui.showSupply(pack, campaign, actions); // a supply room with errands or people goes through the normal place screen and offers the stock as a button
   const back = ['Back to the base', () => showBase(ui, pack, campaign, actions)];
   const head = `${strip(pack, campaign)}<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} block${dy.left === 1 ? '' : 's'} left.</p>`;
   const body = msg ? (Array.isArray(msg) ? li(msg) : `<p>${msg}</p>`) : '';
@@ -4455,6 +4455,7 @@ function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
       const r = campaign.visit(pack, placeId, ch.id); actions.save(); showPlace(ui, pack, campaign, actions, placeId, r.text);
     }]);
   }
+  if (pl.special === 'supply') btns.push(['Stock, loadout and requisitions', () => ui.showSupply(pack, campaign, actions)]);
   btns.push(back);
   const cpText = pl.id === 'cp' && dy.open && !msg ? `<p><i>&ldquo;${campaign.task(pack).order}&rdquo;</i></p>${campaign.task(pack).intel ? `<p class="sub">${campaign.task(pack).override.brief.split('Intelligence:').pop().trim() ? 'Intelligence:' + campaign.task(pack).override.brief.split('Intelligence:').pop() : ''}</p>` : ''}` : '';
   ui.showModal(head + cpText + body, btns);
@@ -4913,7 +4914,7 @@ class UI {
       const sel = (key, opts) => `<div class="optrow"><span class="lbl">${{ ammo: 'Ammunition', water: 'Water', meals: 'Rations' }[key]}</span> ${Object.entries(opts).map(([id, o]) => `<button class="btn sm${lo[key] === id ? ' on' : ''}" data-lo="${key}:${id}">${o.label}</button>`).join(' ')}</div>`;
       const rows = Object.entries(S.items).map(([k, it]) => `<tr><td>${it.name}</td><td>${st[k]}</td><td>${need[k]}${st[k] < need[k] ? ' <b style="color:#e8a070">short</b>' : ''}</td><td>${transit[k] || ''}</td><td><button class="btn sm" data-rq="${k}:-1">&minus;</button> <b>${draft[k] || 0}</b> <button class="btn sm" data-rq="${k}:1">+</button></td></tr>`).join('');
       const due = campaign.d.orders.map((o) => `due ${dateOf(pack, o.due)}`).join(', ');
-      this.showModal(`${strip(pack, campaign)}<h2>Supply</h2><p class="sub">${pack.company.firebase.name} supply room. Stock, what the platoon would draw for one mission at this loadout, and what is on its way${due ? ' (' + due + ')' : ''}.</p>
+      this.showModal(`${strip(pack, campaign)}<h2>Supply</h2><p class="sub">${campaign.locName(pack)} supply room. Stock, what the platoon would draw for one mission at this loadout, and what is on its way${due ? ' (' + due + ')' : ''}.</p>
         ${sel('ammo', S.loadouts.ammo)}${sel('water', S.loadouts.water)}${sel('meals', S.loadouts.meals)}
         <table class="aar"><tr><td><b>Item</b></td><td><b>Stock</b></td><td><b>Need</b></td><td><b>On order</b></td><td><b>Order more</b></td></tr>${rows}</table>
         <p class="sub">Heavier ammunition loads slow the men down. Short water and rations wear down speed and nerve. Requisitions take ${S.requisition.delayDays} days and may arrive short, late, or be turned down.</p><h3 style="margin:8px 0 3px">Requisition tracker</h3>${trackerHtml(pack, campaign)}`,
