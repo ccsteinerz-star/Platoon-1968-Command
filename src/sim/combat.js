@@ -28,7 +28,7 @@ export function damage(w, u, amount, from, kind, wound) {
       u.status = 'down'; u.posture = 'prone'; u.state = 'down';
       u.bleed = w.rng.range(wd.bleedOut[0], wd.bleedOut[1]);
       u.burstLeft = 0; u.path = null;
-      if (from && from !== u) { from.kills++; u.creditedDown = true; }
+      if (from && from !== u) { if (from.side !== u.side) from.kills++; else from.friendlyHits = (from.friendlyHits || 0) + 1; u.creditedDown = true; }
       w.event('casualty', u, from); manDown(w, u);
     }
     return;
@@ -40,7 +40,7 @@ export function kill(w, u, from) {
   if (u.status === 'dead') return;
   const was = u.status;
   u.status = 'dead'; u.state = 'dead'; u.posture = 'prone'; u.hp = Math.min(u.hp, -50); u.burstLeft = 0;
-  if (from && from !== u && !u.creditedDown) from.kills++;
+  if (from && from !== u && !u.creditedDown) { if (from.side !== u.side) from.kills++; else from.friendlyHits = (from.friendlyHits || 0) + 1; }
   if (was === 'down') u.diedOfWounds = true;
   w.event(was === 'down' ? 'died' : 'killed', u, from); if (was !== 'down') manDown(w, u);
   // nearby friends feel it
@@ -96,7 +96,7 @@ export function fireRound(w, u, ax, ay, mult = 1) {
       v.supp = Math.min(100, v.supp + wd.suppress * f / Math.max(0.6, v.nerve * 0.8 + 0.2));
       if (v.side !== u.side) v.lastThreat = { x: u.x, y: u.y, t: w.time };
     }
-    if (dd < P.radius && OUT.t < best) {
+    if (dd < P.radius && OUT.t < best && (v.side !== u.side || w.rng.chance(w.pack.doctrine.friendlyFire || 1))) { // men do not fire through their own people: only a fraction of such rounds ever reach a friend
       // vertical check: standing ~1.7m tall, crouch ~1.1, prone ~0.4
       const hh = v.posture === 'stand' ? 0.85 : v.posture === 'crouch' ? 0.55 : 0.2;
       const eff = Math.abs(vert) < hh + 0.35 * (1 - v.supp * 0.002);

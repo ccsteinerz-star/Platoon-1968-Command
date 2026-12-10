@@ -7,7 +7,7 @@ const pack = loadPack(); let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = (seed) => { const c = Campaign.fresh(seed); c.setLt(pack, { name: 'Test Man', hometown: 'Dayton, Ohio', commission: pack.lt.commissions[0].id, prior: pack.lt.priors[0].id, strengths: pack.lt.strengths.slice(0, 2).map((x) => x.id), flaws: [pack.lt.flaws[0].id], statement: '' }); c.seedRoster(pack, World); c.endArrival(); c.moveForward(pack, []); return c; };
 // 1. schema: every card is well formed
-const K = ['trust', 'standing', 'ltStress', 'morale', 'stressAll', 'manMorale', 'manStress', 'manExp', 'supply', 'flag', 'drill', 'labor', 'hurtMan'], W = ['dayMin', 'dayMax', 'trustMin', 'trustMax', 'standingMin', 'standingMax', 'moraleMin', 'moraleMax', 'minGreen', 'defenseMax', 'contactWithin', 'quietFor', 'flag', 'notFlag'];
+const K = ['trust', 'standing', 'ltStress', 'morale', 'stressAll', 'manMorale', 'manStress', 'manExp', 'supply', 'flag', 'drill', 'labor', 'hurtMan'], W = ['taskOpen', 'dayMin', 'dayMax', 'trustMin', 'trustMax', 'standingMin', 'standingMax', 'moraleMin', 'moraleMax', 'minGreen', 'defenseMax', 'contactWithin', 'quietFor', 'flag', 'notFlag'];
 const bad = [], ids = new Set();
 for (const c of pack.cards.cards) {
   if (ids.has(c.id)) bad.push('duplicate ' + c.id); ids.add(c.id);

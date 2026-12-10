@@ -1,5 +1,6 @@
 // Base screens that show what is going on: the status strip, the roster, the Lieutenant's own view, the firebase work details,
 // the requisition tracker and the in-tray. Menus only. Data: fbuild.json, base.json, supply.json.
+import { kitWord } from '../../sim/base/day.js';
 import { castList, metCount } from '../../sim/base/cast.js';
 import { dateOf } from '../../sim/company.js';
 import { wordFor, stressOf, symptomOf } from '../../sim/base/meters.js';
@@ -87,7 +88,7 @@ export function showSelf(ui, pack, campaign, actions, back) {
   const st = lt ? stressOf(pack, lt) : 0, dy = campaign.day(pack), left = campaign.ltDaysLeft ? campaign.ltDaysLeft(pack) : null;
   ui.showModal(`${strip(pack, campaign)}<h2>${lt ? label(lt) : 'The Lieutenant'}</h2>
     <p class="sub">${d.lt ? d.lt.hometown || '' : ''}${left != null ? ` · ${Math.max(0, left)} days to your DEROS` : ''}</p>
-    ${li([`<b>The men:</b> ${wordFor(M.trustWords, d.meters.trust)} <span class="sub">(${Math.round(d.meters.trust)}/100)</span>`, `<b>Battalion:</b> ${wordFor(M.standingWords, d.meters.standing)} <span class="sub">(${Math.round(d.meters.standing)}/100)</span>`, `<b>Your stress:</b> ${sy ? sy.text : 'You are holding together.'} <span class="sub">(${Math.round(st)}/100)</span>`, `<b>Your wounds:</b> ${ltWounds(lt, d, pack)}`, `<b>Orders pending:</b> ${dy && dy.open ? 'a tasking from the company is open' : 'none from the company'}${(d.orders || []).length ? `; ${(d.orders || []).length} requisition(s) on the way` : ''}`])}
+    ${li([`<b>The men:</b> ${wordFor(M.trustWords, d.meters.trust)} <span class="sub">(${Math.round(d.meters.trust)}/100)</span>`, `<b>Battalion:</b> ${wordFor(M.standingWords, d.meters.standing)} <span class="sub">(${Math.round(d.meters.standing)}/100)</span>`, `<b>Your stress:</b> ${sy ? sy.text : 'You are holding together.'} <span class="sub">(${Math.round(st)}/100)</span>`, `<b>The platoon's kit:</b> ${pack.base.welfare ? kitWord(pack, d) : 'n/a'} <span class="sub">(socks, ponchos, boots: wears out in the field, comes back in the rear or from favors)</span>`, `<b>Your wounds:</b> ${ltWounds(lt, d, pack)}`, `<b>Orders pending:</b> ${dy && dy.open ? 'a tasking from the company is open' : 'none from the company'}${(d.orders || []).length ? `; ${(d.orders || []).length} requisition(s) on the way` : ''}`])}
     <p class="sub">Trust is what the men think of you; it changes how they fight for you. Standing is what battalion thinks; it changes how supply and company treat you.</p>`, [['Back', back]]);
 }
 

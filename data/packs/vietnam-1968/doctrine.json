@@ -52,6 +52,7 @@
    "outMult": 0.88
   }
  },
+ "friendlyFire": 0.15,
  "suppression": {
   "nearMissRadius": 4,
   "decay": 7,

@@ -69,8 +69,11 @@
     "label": "Ask Pruitt for dry socks and ponchos for the platoon",
     "cost": 1,
     "minStanding": 50,
+    "cooldown": 8,
+    "again": "\"I gave you what I had, sir. The next shipment is not in yet.\"",
     "effects": {
-     "morale": 3,
+     "kit": 35,
+     "morale": 1,
      "trust": 1,
      "to": "platoon"
     },
@@ -163,9 +166,11 @@
     "high": "\"I held back a tray for your squad leaders, sir.\""
    },
    "favor": {
-    "label": "Get the platoon a hot meal before they go forward",
+    "label": "Get the platoon a hot meal",
     "cost": 1,
     "minStanding": 35,
+    "cooldown": 7,
+    "again": "\"The colonel noticed the tray count, sir. Not this week.\"",
     "effects": {
      "morale": 4,
      "trust": 1,

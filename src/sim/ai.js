@@ -412,7 +412,10 @@ function fireControl(w, u, dt, el, pinned) {
     if ((w.tick + u.id) % 6 === 0) { const pt = pickTarget(w, u, false); if (pt && pt.vis && pt.k.unit && Math.hypot(pt.k.unit.x - u.x, pt.k.unit.y - u.y) < 50) u.eagerT = w.time; }
     if (w.time - (u.eagerT ?? -99) < 2) fm = 'free';
   }
-  if (fm === 'return' && !(el.contactT > w.time - 20)) return;
+  if (fm === 'return' && !(el.contactT > w.time - 20 || w.platContactT > w.time - 15)) { // 'return fire' still means firing once the platoon is in a fight, or when an enemy is right on top of you
+    if ((w.tick + u.id) % 6 === 0) { const pt = pickTarget(w, u, false); u.closeEnemyT = pt && pt.vis && pt.k.unit && Math.hypot(pt.k.unit.x - u.x, pt.k.unit.y - u.y) < 25 ? w.time : u.closeEnemyT; }
+    if (!(w.time - (u.closeEnemyT ?? -99) < 3)) return;
+  }
   // 'signal': hold fire until somebody else opens up (or we are shot at), then everyone joins in. The ambush trigger.
   if (fm === 'signal' && !(w.time - w.usFiredT < 25 || u.supp > 10 || w.time - u.hitT < 5)) { u.burstLeft = 0; return; }
   if (fm === 'hold' && !(el.contactT > w.time - 6 && u.target && u.target.vis && Math.hypot(u.target.k.x - u.x, u.target.k.y - u.y) < 15)) { u.burstLeft = 0; return; }

@@ -60,6 +60,13 @@ export const choiceState = (pack, d, ch, placeId) => {
   return 'ok';
 };
 
+export function kitWord(pack, d) { const W = pack.base.welfare, k = d.kit ?? W.kitStart; return (W.words.find(([min]) => k >= min) || W.words[W.words.length - 1])[1]; }
+// Morale gifts have limits: a man only takes so much comfort in a few days, and nothing cheers a platoon that just buried someone.
+function welfareGain(pack, d, p, gain, grief) {
+  const CD = pack.base.welfare || {}, cap = CD.cap ?? 6, win = CD.window ?? 4, w = p.welfare && d.cal - p.welfare.cal < win ? p.welfare.v * (1 - (d.cal - p.welfare.cal) / win) : 0;
+  const g = Math.max(0, Math.min(gain * (grief ? (CD.griefMult ?? 0.3) : 1), cap - w));
+  p.welfare = { v: w + g, cal: d.cal }; return g;
+}
 // Do one place choice. Returns { ok, text } (text is the line the player reads). Nothing is spent on a refusal.
 export function visitPlace(pack, d, placeId, choiceId, arg) {
   const s = ensureDay(pack, d), pl = placeById(pack, placeId), ch = pl && choicesOf(pack, d, pl).find((c) => c.id === choiceId);
@@ -69,14 +76,22 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   if (st === 'done') return { ok: false, text: 'You have already done that today.' };
   if (st === 'noblock') return { ok: false, text: 'There is not enough of the day left.' };
   if (ch.minStanding !== undefined && d.meters.standing < ch.minStanding) return { ok: false, text: ch.refuse || 'Not today.' };
-  const E = ch.effects || {}, who = E.to ? targets(pack, d, E.to, arg) : [];
+  const E = { ...(ch.effects || {}) }, who = E.to ? targets(pack, d, E.to, arg) : [];
+  const CD = pack.base.welfare || {};
+  if (ch.castId) { // a favor is a favor: it can be asked once in a while, and it costs the Lieutenant standing
+    const last = d.favorLast && d.favorLast[ch.castId], cdDays = ch.cooldown ?? CD.favorCooldown ?? 6;
+    if (last !== undefined && d.cal - last < cdDays) return { ok: false, text: (ch.again || 'He already did what he could for you. Come back in a few days.') + ` [again in ${cdDays - (d.cal - last)} day${cdDays - (d.cal - last) === 1 ? '' : 's'}]` };
+  }
   if (E.to && !who.length) return { ok: false, text: E.to === 'recovering' ? 'Nobody from your platoon is in the aid station.' : 'There is nobody there to do that for.' };
+  if (ch.castId) { (d.favorLast = d.favorLast || {})[ch.castId] = d.cal; if (CD.favorStanding) addStanding(pack, d, -CD.favorStanding); }
+  if (E.kit) d.kit = Math.min(100, (d.kit ?? CD.kitStart ?? 70) + E.kit);
   s.used += ch.cost; s.did[placeId + ':' + ch.id] = 1;
   if (ch.wait) (d.waitDone = d.waitDone || {})[ch.wait] = { cal: d.cal };
   const t0 = d.meters.trust, s0 = d.meters.standing, mor0 = who.map((p) => p.morale ?? (pack.rear ? pack.rear.morale.start : 0)), str0 = who.map((p) => stressOf(pack, p));
   if (E.trust) addTrust(pack, d, E.trust);
   if (E.standing) addStanding(pack, d, E.standing);
-  for (const p of who) { if (E.stress) addStress(pack, p, E.stress); if (E.morale && pack.rear) addMorale(pack, p, E.morale); }
+  const grief = Object.values(d.people).some((q) => q.status === 'kia' && q.diedCal !== undefined && d.cal - q.diedCal < (CD.griefDays || 3));
+  for (const p of who) { if (E.stress) addStress(pack, p, E.stress); if (E.morale && pack.rear) addMorale(pack, p, E.morale > 0 ? welfareGain(pack, d, p, E.morale, grief) : E.morale); }
   if (ch.flag) { s.flags[ch.flag[0]] = ch.flag[1]; (d.flags = d.flags || {})[ch.flag[0]] = { v: ch.flag[1], cal: d.cal }; }
   const squad = (pack.base.days.squadNames || {})[arg] || '';
   let extra = '';
@@ -89,6 +104,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   const fx = [], sg = (x) => (x > 0 ? '+' : '') + (Math.round(x * 10) / 10);
   if (Math.abs(d.meters.trust - t0) >= 0.05) fx.push(`the men's trust ${sg(d.meters.trust - t0)}`);
   if (Math.abs(d.meters.standing - s0) >= 0.05) fx.push(`battalion standing ${sg(d.meters.standing - s0)}`);
+  if (E.kit) fx.push(`dry kit ${sg(E.kit)} (now ${kitWord(pack, d)})`);
   if (who.length && E.morale) { const dm = who.reduce((a, p, i) => a + ((p.morale ?? 0) - mor0[i]), 0) / who.length; if (Math.abs(dm) >= 0.05) fx.push(`morale of ${who.length === 1 ? 'the man' : who.length + ' men'} ${sg(dm)}`); }
   if (who.length && E.stress) { const ds = who.reduce((a, p, i) => a + (stressOf(pack, p) - str0[i]), 0) / who.length; if (Math.abs(ds) >= 0.05) fx.push(`${who[0].lt ? 'your stress' : 'stress'} ${sg(ds)}`); }
   if (ch.report === 'wire') extra += ' ' + perimeterReport(pack, d).join(' ');

@@ -14,7 +14,7 @@ import { resolveDetail } from './base/detail.js';
 import { fileForm, auditLies, meetAtArrival, waitingDay, dueDay } from './base/cast.js';
 import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
-import { hasRear, afterMission, standDownDue, leaveCandidates, leaveReturn, squadMoraleDay } from './rear.js';
+import { hasRear, afterMission, standDownDue, leaveCandidates, leaveReturn, squadMoraleDay, addMorale } from './rear.js';
 // Campaign state: the platoon persists between missions. No DOM here; the UI saves/loads the JSON.
 // People are keyed by a slot id (element:role:nth) so replacements slot into the same job.
 export class Campaign {
@@ -211,6 +211,9 @@ export class Campaign {
     if (this.d.pending && this.loc(pack) === 'firebase') { addStanding(pack, this.d, D.ignoredStanding); notes.push('Company wanted to know why the platoon did not go out. Battalion heard about it.'); }
     if (pack.base) stressRecover(pack, this.d.people, 1, this.loc(pack) === 'rear');
     if (this.loc(pack) === 'rear') squadMoraleDay(pack, this.d.people);
+    { const W = pack.base.welfare; if (W) { // dry kit: socks, ponchos, boots wear out in the field and recover in the rear
+      const k0 = this.d.kit ?? W.kitStart, rear = this.loc(pack) === 'rear'; this.d.kit = Math.max(0, Math.min(100, k0 + (rear ? W.kitRearGain : -W.kitFieldLoss)));
+      if (this.d.kit < W.kitLow) { for (const p of Object.values(this.d.people)) if (p.status === 'active') addMorale(pack, p, -W.kitMoralePenalty); notes.push(W.kitText); } } }
     if (hasTour(pack)) this.advanceCalendar(pack, 1, notes); else this.d.cal++;
     if (hasSupply(pack)) this.supplyStep(pack, 1, notes);
     if (this.loc(pack) === 'rear' && !this.d.over && this.d.cal >= (this.d.rearUntil ?? 0) && pack.locations) { if (this.d.fb) this.returnToFirebase(pack, notes); else this.moveForward(pack, notes); }
@@ -227,6 +230,7 @@ export class Campaign {
   apply(pack, summary, missionTitle) {
     const rules = pack.campaign.promotion, ex = ['green', 'seasoned', 'veteran'];
     const notes = [];
+    if (pack.base && pack.base.welfare) this.d.kit = Math.max(0, (this.d.kit ?? pack.base.welfare.kitStart) - pack.base.welfare.kitMission); // a patrol soaks everything the men own
     // anyone who sat this mission out has recovered
     if (!hasPersonnel(pack)) for (const [slot, p] of Object.entries(this.d.people)) if (p.status === 'recovering' && !summary.men.some((m) => m.slot === slot && !m.replacement)) { p.status = 'active'; notes.push(`${p.name} is back from the hospital.`); }
     for (const m of summary.men) {

@@ -26,7 +26,7 @@ function manFits(pack, d, p, who) {
 // the state the `when` conditions are read against
 export function eventState(pack, d) {
   const men = activeMen(d), mor = men.length ? men.reduce((a, [, p]) => a + moraleOf(pack, p), 0) / men.length : 0;
-  return { cal: d.cal, loc: d.loc === 'rear' ? 'rear' : 'firebase', trust: d.meters.trust, standing: d.meters.standing, morale: mor, greens: men.filter(([, p]) => p.exp === 'green').length, defense: d.fb ? defenseOf(pack, d.fb) : 0, contactDays: d.lastContact ? d.cal - d.lastContact.cal : 99, short: men.length < 24 };
+  return { cal: d.cal, loc: d.loc === 'rear' ? 'rear' : 'firebase', trust: d.meters.trust, standing: d.meters.standing, morale: mor, greens: men.filter(([, p]) => p.exp === 'green').length, defense: d.fb ? defenseOf(pack, d.fb) : 0, contactDays: d.lastContact ? d.cal - d.lastContact.cal : 99, taskOpen: !!d.pending, short: men.length < 24 };
 }
 function eligible(pack, d, c, S, rng) {
   if (c.where && !c.where.includes(S.loc)) return false;
@@ -35,6 +35,7 @@ function eligible(pack, d, c, S, rng) {
   if (w.trustMax !== undefined && S.trust > w.trustMax) return false; if (w.trustMin !== undefined && S.trust < w.trustMin) return false;
   if (w.standingMax !== undefined && S.standing > w.standingMax) return false; if (w.standingMin !== undefined && S.standing < w.standingMin) return false;
   if (w.moraleMax !== undefined && S.morale > w.moraleMax) return false; if (w.moraleMin !== undefined && S.morale < w.moraleMin) return false;
+  if (w.taskOpen !== undefined && !!w.taskOpen !== S.taskOpen) return false;
   if (w.minGreen !== undefined && S.greens < w.minGreen) return false; if (w.defenseMax !== undefined && S.defense > w.defenseMax) return false;
   if (w.contactWithin !== undefined && S.contactDays > w.contactWithin) return false; if (w.quietFor !== undefined && S.contactDays < w.quietFor) return false;
   if (w.flag && !(d.evFlags && d.evFlags[w.flag] >= d.cal)) return false; if (w.notFlag && d.evFlags && d.evFlags[w.notFlag] >= d.cal) return false;

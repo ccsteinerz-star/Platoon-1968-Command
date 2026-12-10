@@ -967,7 +967,7 @@
   {
    "id": "fng_arrival_note",
    "title": "The first sergeant says",
-   "text": "The first sergeant says the new men are 'green as grass' and need a few more days with the squad before they go out.",
+   "text": "Company has a tasking waiting. The first sergeant says the new men are 'green as grass' and need a few more days with the squad before they go out.",
    "where": [
     "rear",
     "firebase"
@@ -975,13 +975,16 @@
    "weight": 1,
    "cooldown": 12,
    "when": {
-    "minGreen": 3
+    "minGreen": 3,
+    "taskOpen": true
    },
    "choices": [
     {
      "label": "Give them the time",
-     "text": "The new men work on the range for two days. They get a little better each time.",
+     "text": "The new men work on the range for two days. They get a little better each time. The tasking will wait, and company will not like that.",
      "effects": {
+      "drill": 2,
+      "standing": -0.5,
       "morale": -0.5
      }
     },

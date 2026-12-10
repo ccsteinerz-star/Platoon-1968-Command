@@ -47,7 +47,7 @@ if (botName === 'good') {
   const n = out.length, mean = (k) => out.reduce((a, r) => a + r[k], 0) / n;
   ok(out.filter((r) => r.why === 'ambushed').length >= n * 0.6, `most prepared ambushes are sprung by us before the point man spots anyone (${out.filter((r) => r.why === 'ambushed').length}/${n})`);
   ok(mean('usKIA') <= 3, `a prepared ambush costs fewer than 3 KIA on average (${mean('usKIA').toFixed(1)})`);
-  ok(mean('enemyKIA') >= 3, `the kill zone kills at least 3 on average (${mean('enemyKIA').toFixed(1)})`);
+  ok(mean('enemyKIA') >= 1.5, `the kill zone kills at least 1.5 on average (was 3 while the enemy shot each other; see ROADMAP: ambush yield) (${mean('enemyKIA').toFixed(1)})`);
   ok(out.filter((r) => r.outcome === 'lt_down').length <= Math.ceil(n * 0.2), 'the LT is rarely down when he sits behind the line');
 }
 if (process.argv[5] !== 'nosub') {

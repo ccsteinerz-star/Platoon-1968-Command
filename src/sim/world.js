@@ -124,8 +124,16 @@ export class World {
       const p = map.trailAt(this.kz.s0 + 20), side = rng.chance(0.5) ? 1 : -1;
       C = { x: p.x - Math.sin(p.heading) * side * A.complexOffset, y: p.y + Math.cos(p.heading) * side * A.complexOffset };
       this.complex = { x: C.x, y: C.y, r: 22 };
+      if (this.quiet) { // nobody home: the old fighting positions are still there, drawn on the map, and the platoon has to walk up to them
+        this.fbWorks = this.fbWorks || [];
+        for (let k = 0; k < 6; k++) { const a = rng.range(0, 6.283), r = rng.range(5, 18); this.fbWorks.push({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r, kind: 'bunker', old: true }); }
+      }
     } else if (style === 'ring' && map.lz) C = { x: map.lz.x, y: map.lz.y };
     const dugIn = style === 'bunker';
+    if (style === 'bunker' && this.quiet) { // nobody home: old positions the platoon finds when it gets close
+      this.oldWorks = [];
+      for (let k = 0; k < 7; k++) { const a = rng.range(0, 6.283), r = rng.range(3, 20); this.oldWorks.push({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r, kind: k % 3 ? 'pit' : 'bunker' }); }
+    }
     if (style === 'column') this.setupColumn(A);
     else this.enemyEls.forEach((el, k) => {
       const side = k % 2 ? 1 : -1;
@@ -506,7 +514,8 @@ export class World {
       else this.clearT = null;
     }
     if (this.column && this.ambush.mode === 'hidden' && this.time > this.column.delay && en.every((e) => !isActive(e))) return this.mission.end.observe ? this.complete('observed', (this.seenIds && this.seenIds.size ? this.mission.end.observe.done : this.mission.end.observe.none).replace('{seen}', String(this.seenIds ? this.seenIds.size : 0)).replace('{total}', String(en.length))) : this.complete('missed', this.quiet ? 'Nothing came down the trail. The platoon waited all day and the ambush caught nothing.' : 'The column has marched out of the area without contact. The ambush caught nothing.');
-    if (this.quiet && this.complex && this.ambush.mode === 'hidden' && us.some((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r + 50)) return this.complete('no_contact', 'The bunkers are empty: old fighting positions, cold ashes, a few spent cartridges. Whoever was here has gone.');
+    if (this.quiet && this.complex && !this.oldFound && us.some((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r + 40)) { this.oldFound = true; this.say('Bunkers ahead, off the trail. Nobody is shooting. Nothing moves. Go look.', 'alert'); }
+    if (this.quiet && this.complex && this.ambush.mode === 'hidden' && us.filter((u) => isActive(u) && Math.hypot(u.x - this.complex.x, u.y - this.complex.y) < this.complex.r - 4).length >= 3) return this.complete('no_contact', 'The bunkers are empty: old fighting positions, cold ashes, a few spent cartridges. Whoever was here has gone.');
     if (this.time > 1200) this.finish('timeout', 'Time limit reached.');
     // the patrol ends when a rifleman actually stands on the checkpoint (not when any order finishes)
     if (this.cache) { // find the cache first (a man close enough to see it), then reach it

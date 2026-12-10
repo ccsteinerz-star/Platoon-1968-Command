@@ -806,5 +806,12 @@
   "{rank} {name} has had no mail for three weeks. He asks the clerk twice.",
   "A letter comes for {rank} {name} from a girl in {town}. The squad pretends not to notice that he is smiling.",
   "{rank} {name} gets a letter from his father in {town}. It is one page long and he does not say what it says."
- ]
+ ],
+ "welfare": {
+  "_note": "Comfort has limits. `cap` is the most morale one man takes from favors and treats in `window` days; after a death in the last `griefDays` days a gift is worth `griefMult` of its usual. A favor can be asked of one person once per `favorCooldown` days and costs `favorStanding`. `kit` is the platoon's dry socks, ponchos and boots (0 to 100): it falls in the field and on patrol, recovers in the rear, and a low kit hurts morale each day.",
+  "cap": 6, "window": 4, "griefDays": 3, "griefMult": 0.3, "favorCooldown": 6, "favorStanding": 1,
+  "kitStart": 70, "kitFieldLoss": 4, "kitMission": 10, "kitRearGain": 8, "kitLow": 35, "kitMoralePenalty": 0.8,
+  "kitText": "Feet are rotting. Nobody has dry socks and the ponchos are in rags. The men are miserable about it.",
+  "words": [[80, "dry and serviceable"], [55, "damp but all right"], [35, "wet and worn"], [0, "rotting: no dry socks, rags for ponchos"]]
+ }
 }

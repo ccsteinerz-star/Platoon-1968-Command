@@ -122,7 +122,12 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
     ctx.fillStyle = '#4a3a24'; ctx.strokeStyle = '#1e170d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.75, 0, 0, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#120d06'; ctx.fillRect(x - r * 0.55, y - r * 0.12, r * 1.1, r * 0.24);
   }
+  if (w.oldWorks && w.oldFound) for (const b of w.oldWorks) {
+    const x = cam.sx(b.x), y = cam.sy(b.y), r = Math.max(4, (b.kind === 'bunker' ? 2.6 : 1.8) * zoom);
+    ctx.fillStyle = '#4a4636'; ctx.strokeStyle = '#1e170d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke();
+  }
   if (w.fbWorks) for (const b of w.fbWorks) {
+    if (b.old && !w.usUnits.some((u) => u.status !== 'dead' && Math.hypot(u.x - b.x, u.y - b.y) < 55)) continue; // old positions only show once the men are close enough to see them
     const x = cam.sx(b.x), y = cam.sy(b.y), r = Math.max(4, (b.kind === 'bunker' ? 2.6 : 1.8) * zoom);
     ctx.fillStyle = b.kind === 'bunker' ? '#5a4a30' : '#3b2c18'; ctx.strokeStyle = '#1e170d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke();
   }

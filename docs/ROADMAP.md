@@ -139,3 +139,23 @@ Done: squad formations (file, staggered column, wedge, line, vee) with spacing s
 
 ## Added by Dylan after Playtest 2 (2026-12-10)
 - **Recover the dead.** Bodies have to be carried out and lifted by helicopter. Leave men behind and there is trouble (morale, the Captain, the family letter); to be checked against what historically happened. Needs: a carry order for the dead, a body count in the mission result, an extraction point, consequences in the campaign.
+
+## Playtest 3 (Dylan's friend, 2026-12-10): what was done and what is planned
+
+Done in this pass (branch fix-playtest-1):
+- **Danger close always possible.** The pop-up warning was already there, but the gunship still refused a confirmed danger-close run inside 44 m. A confirmed call now always goes ("Danger close acknowledged"). Mortar and artillery minimum range from the LT still apply (a shell cannot be fired at a target 20 m away; that is physics, not a rule).
+- **Friendly fire was 40% of casualties** (found while chasing the sniper-mission kill count). Bullets passed through friends in the line of fire at full chance. Now only 15% of such rounds reach a friend (`doctrine.friendlyFire`), and friendly hits are no longer credited as kills (this was the "2 of 2 slipped away but a man has a kill" bug). Side effect: the enemy column no longer kills itself in ambushes, so ambush yield dropped (see below).
+- **"Return fire only" units now fire** when the platoon is in a fight or an enemy is within 25 m (a weapons squad next to a squad under fire stayed silent).
+- **Favors cannot be spammed.** Each favor has a cooldown (6 to 8 days), costs standing, and morale gifts are capped per man (6 in 4 days) and worth 30% after a death in the last 3 days. Dry socks and ponchos now raise a real metric, the platoon's **kit** (0-100): it falls 4 a day in the field and 10 per patrol, recovers 8 a day in the rear, and below 35 the men lose morale every day. Shown on the Yourself screen.
+- Hot meal no longer says "before they go forward"; the "green as grass" card only appears when a tasking is open and now actually trains the men (drill +2) at a standing cost.
+- Quiet bunker complex: old positions appear when the platoon closes in, and the mission ends only when three men are inside the complex (it used to end 30 m away, "halfway down the trail").
+
+Planned (not done yet), grouped:
+- **Ambush yield** (Dylan's 7 killed, 17 escaped, weapons squad fired 200 rounds): the sim currently kills about 2 of 24 in a prepared ambush. Weapons squad fire rate and rifle squads engaging at kill-zone range need tuning against the manuals, and the column should be caught in the zone, not shot at the head. Test bot geometry in `tests/ambush.mjs` is also poor (it springs on the first man).
+- **Individual men:** select and order single men and fire teams; weapon-type symbols on the map (M60, M79, M16, medic, RTO); orders show where each man will stand and face, and let the player set facing; some men have their backs turned (facing rule when idle).
+- **Casualties:** any man drags a wounded man (not just medics); the medic can be told to treat men in or out of the fight; seriously wounded men who are still fighting board the medevac; medevac needs a proper rework (9-line request, landing zone, loading time). Pick up the RTO radio as LT when the RTO goes down.
+- **Processing questionnaire at the start:** more questions whose answers set traits, how men and commander see the LT. **Dynamic traits** that change with what happens (green West Pointer to chainsmoking drinker with medals and scars).
+- **Camp and firebase as a place you walk around (CK3 adventurer-camp style):** clickable buildings you enter and use, firebase visibly built up over time, patrol camps too. Today's menus stay as the fallback.
+- **Interactions that make sense:** check every rear and camp choice for timing sense (nothing "before going forward" unless a tasking is near); replace placeholder choices with ones that have real stakes; more things to do with the men.
+- Squad work details feel forced: rethink as requests from the NCOs the LT approves or overrides.
+- Bunker fights in single missions "do not make sense": need a concrete repro from Dylan's friend; until then, bunker fights are being watched by `tools/review.mjs`.

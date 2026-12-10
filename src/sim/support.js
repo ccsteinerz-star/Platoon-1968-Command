@@ -251,8 +251,8 @@ function gunshipPass(w, a) {
   for (const c of w.contacts.values()) { const d = Math.hypot(c.x - a.pt.x, c.y - a.pt.y); if (w.time - c.t < 12 && d < best) { best = d; t = { x: c.x, y: c.y }; } }
   const marked = w.smokeNear(t.x, t.y, 35, 'yellow');
   const sc = D.scatter * (marked ? 0.5 : 1);
-  if (near(w, t.x, t.y, D.dangerClose * (a.confirmed ? 0.4 : 1))) { w.say(`${D.callsign}: Holding fire. Friendlies too close to the target.`, 'support'); return; }
-  w.say(`${D.callsign}: Rolling in hot.`, 'support');
+  if (!a.confirmed && near(w, t.x, t.y, D.dangerClose)) { w.say(`${D.callsign}: Holding fire. Friendlies too close to the target.`, 'support'); return; }
+  w.say(a.confirmed && near(w, t.x, t.y, D.dangerClose) ? `${D.callsign}: Danger close acknowledged. Rolling in hot, keep your heads down.` : `${D.callsign}: Rolling in hot.`, 'support');
   for (let i = 0; i < D.rockets; i++) w.queue.push({ t: w.time + 1.2 + i * 0.25, fn: () => explode(w, t.x + w.rng.gauss() * sc, t.y + w.rng.gauss() * sc, D.rocketRadius, D.rocketDmg, null, { big: false }) });
   for (let i = 0; i < D.gunBursts; i++) w.queue.push({ t: w.time + 1.4 + i * 0.08, fn: () => explode(w, t.x + w.rng.gauss() * sc * 0.8, t.y + w.rng.gauss() * sc * 0.8, 1.6, [25, 70], null, { tiny: true }) });
 }
