@@ -42,7 +42,8 @@ function reach(w) {
   const ss = w.usUnits.filter((u) => isActive(u) && u.elId !== 'hq').map((u) => sOf(w, u.x, u.y)).sort((a, b) => a - b);
   return { lo: ss[0] - 8, hi: ss[ss.length - 1] + 8 };
 }
-function spring(w, st) { st.sprung = w.time; st.springS = w.enemyUnits.filter(isActive).map((e) => sOf(w, e.x, e.y)); const R = reach(w); st.kzIds = w.enemyUnits.filter((e) => isActive(e) && sOf(w, e.x, e.y) >= R.lo && sOf(w, e.x, e.y) <= R.hi).map((e) => e.id); w.order('wpn', { type: 'firemode', mode: 'free' }); for (const e of w.elements) if (e.id !== 'wpn') w.order(e.id, { type: 'firemode', mode: 'signal' }); }
+// the kill zone = every enemy within 30 m of one of our riflemen or gunners at the moment the ambush opens
+function spring(w, st) { st.sprung = w.time; st.springS = w.enemyUnits.filter(isActive).map((e) => sOf(w, e.x, e.y)); st.kzIds = w.enemyUnits.filter((e) => isActive(e) && w.usUnits.some((f) => isActive(f) && f.elId !== 'hq' && Math.hypot(f.x - e.x, f.y - e.y) < 30)).map((e) => e.id); w.order('wpn', { type: 'firemode', mode: 'free' }); { const mid = w.map.trailAt(st.kzIds && st.kzIds.length ? sOf(w, w.enemyUnits.find((e) => e.id === st.kzIds[Math.floor(st.kzIds.length / 2)]).x, w.enemyUnits.find((e) => e.id === st.kzIds[Math.floor(st.kzIds.length / 2)]).y) : (w.kz.s0 + w.kz.s1) / 2); w.order('wpn', { type: 'suppress', x: mid.x, y: mid.y, dur: 40 }); } for (const e of w.elements) if (e.id !== 'wpn') w.order(e.id, { type: 'firemode', mode: 'signal' }); }
 // bots: good = springs when the main body fills the kill zone (at least `fill` men inside) or the lead man reaches its far end
 export function bot(w, st, name, o = {}) {
   if (name === 'lazy') return;

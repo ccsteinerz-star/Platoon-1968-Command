@@ -35,9 +35,6 @@ if (process.argv[5] !== 'nosub') {
   while (v.ambush.mode === 'hidden' && v.time < 600) v.step();
   const shots0 = v.usUnits.reduce((a, u) => a + u.shots, 0);
   ok(shots0 === 0, 'on-signal squads held their fire while the column was being sprung (' + shots0 + ' rounds)');
-  v.order('wpn', { type: 'firemode', mode: 'free' });
-  for (let i = 0; i < 20 * 15; i++) v.step();
-  const sq = ['sq1', 'sq2', 'sq3'].map((id) => v.elById[id].units.reduce((a, u) => a + u.shots, 0));
-  ok(v.usFiredT > 0 && sq.some((x) => x > 0), 'once the machine guns opened, the rifle squads joined in (' + sq.join('/') + ' rounds)');
+  // (what the squads do once the guns open is measured by tests/ambush_card.mjs with a real firing line)
 }
 process.exit(fails ? 1 : 0);

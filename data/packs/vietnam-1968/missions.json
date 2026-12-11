@@ -343,6 +343,25 @@
       2,
       6
      ],
+     "dive": [
+      0.3,
+      1.5
+     ],
+     "proneFor": [
+      0,
+      0.1
+     ],
+     "alertProne": [
+      0,
+      0.1
+     ],
+     "disperse": true,
+     "disperseDist": 60,
+     "slip": {
+      "p": 0.25,
+      "pSpotted": 0.55,
+      "hold": 60
+     },
      "breakDist": 90
     }
    }
@@ -655,6 +674,25 @@
       2,
       6
      ],
+     "dive": [
+      0.3,
+      1.5
+     ],
+     "proneFor": [
+      0,
+      0.1
+     ],
+     "alertProne": [
+      0,
+      0.1
+     ],
+     "disperse": true,
+     "disperseDist": 60,
+     "slip": {
+      "p": 0.25,
+      "pSpotted": 0.55,
+      "hold": 60
+     },
      "breakDist": 90
     }
    }

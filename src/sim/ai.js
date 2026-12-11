@@ -278,6 +278,13 @@ export function driveColumn(w, dt) {
 
 // An enemy soldier caught on a trail drops off it toward the nearest trunk away from the nearest of our men.
 function enemyCover(w, u) {
+  // caught in the open: a second of shock, then the men who are still on their feet hit the dirt and lie flat before they crawl for the trees
+  const C = w.mission.enemy.ambush.column;
+  if (C && C.dive) {
+    if (u.diveT === undefined) { u.diveT = w.time + w.rng.range(C.dive[0], C.dive[1]); u.proneUntil = u.diveT + w.rng.range(C.proneFor[0], C.proneFor[1]); }
+    if (w.time < u.diveT) { stay(u, 'stand'); return; }
+    if (w.time < u.proneUntil) { stay(u, 'prone'); return; }
+  }
   if (!u.cover || w.time - u.coverT > 20) {
     let th = null, bd = 1e9;
     for (const f of w.usUnits) if (isActive(f)) { const d = Math.hypot(f.x - u.x, f.y - u.y); if (d < bd) { bd = d; th = f; } }
@@ -296,7 +303,7 @@ export function driveEnemy(w, el, dt) {
   if (A.mode === 'engaged') {
     vcFlank(w, el, act, A);
     for (const u of act) {
-      u.holdFire = false;
+      u.holdFire = u.shieldUntil > w.time;
       const adv = w.mission.enemy.ambush.advance; // an attacking force closes on our men until it can see someone, then fights from where it is
       if (adv && !(u.target && u.target.vis && w.time - u.target.k.seenT < 3)) {
         let near = null, nd = 1e9; for (const f of w.usUnits) if (isActive(f)) { const d = Math.hypot(f.x - u.x, f.y - u.y); if (d < nd) { nd = d; near = f; } }
@@ -312,11 +319,18 @@ export function driveEnemy(w, el, dt) {
     return;
   }
   // withdraw: fall back to exfil point, fighting only when pressed
-  for (const u of act) { u.holdFire = false; if (u.rearGuard && w.time < u.rearGuard) { stay(u, 'prone'); continue; } enemyBreak(w, el, u); }
+  for (const u of act) { u.holdFire = u.shieldUntil > w.time; if (u.rearGuard && w.time < u.rearGuard) { stay(u, 'prone'); continue; } enemyBreak(w, el, u); }
 }
 
 function enemyBreak(w, el, u) {
   const ex = el.exfil;
+  // scatter: leave the trail at right angles, away from our line, and only then head for the exit
+  if (w.column && u.disperse && !u.dispersed) {
+    if (!u.dispTo) { let th = null, bd = 1e9; for (const f of w.usUnits) if (isActive(f)) { const d = Math.hypot(f.x - u.x, f.y - u.y); if (d < bd) { bd = d; th = f; } } const a = th ? Math.atan2(u.y - th.y, u.x - th.x) : 0, L = w.mission.enemy.ambush.column.disperseDist || 30; u.dispTo = { x: u.x + Math.cos(a) * L, y: u.y + Math.sin(a) * L }; }
+    if (Math.hypot(u.dispTo.x - u.x, u.dispTo.y - u.y) > 3 && w.time - u.dispT0 < 45) { go(u, u.dispTo.x, u.dispTo.y, 'fast', { post: 'crouch', tol: 2, route: 'direct' }); return; }
+    u.dispersed = true;
+    if (u.slipped) { u.status = 'gone'; w.escaped++; return; } // into the jungle and away: nobody follows a man through that
+  }
   if (Math.hypot(u.x - ex.x, u.y - ex.y) < 6) { u.status = 'gone'; w.escaped++; return; }
   go(u, ex.x, ex.y, 'fast', { post: 'stand', tol: 3, route: w.column ? 'trail' : 'direct' });
 }
@@ -430,7 +444,7 @@ function fireControl(w, u, dt, el, pinned) {
     return;
   }
   const area = u.intent && u.intent.area;
-  const blindOK = fm === 'free' && (!!area || (el && el.contactT > w.time - 15) || u.side === 'enemy');
+  const blindOK = (fm === 'free' || fm === 'signal') && (!!area || (fm === 'signal' && w.time - w.usFiredT < 25) || (el && el.contactT > w.time - 15) || u.side === 'enemy');
   // retarget twice a second
   if (w.time - u.targetT > 0.5 || !u.target) {
     const pt = pickTarget(w, u, blindOK);

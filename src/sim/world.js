@@ -462,12 +462,17 @@ export class World {
           // the tail of a long column is nowhere near the fight: those men break contact and go back the way they came
           let near = 1e9; for (const f of this.usUnits) if (isActive(f)) near = Math.min(near, Math.hypot(f.x - e.x, f.y - e.y));
           e.breaks = near > this.mission.enemy.ambush.column.breakDist;
+          const C = this.mission.enemy.ambush.column;
+          if (C.disperse && trig === 'ambushed' && !e.breaks) { e.disperse = true; e.dispT0 = this.time; }
+          // a few men are never really in the kill zone: behind a bend, a deadfall, a man who took the burst for them. The rounds pass them while they go to ground and crawl off; nobody can tell who will be one of them.
+          if (C.slip && (trig === 'ambushed' || trig === 'spotted') && !e.breaks && this.rng.chance(trig === 'spotted' ? C.slip.pSpotted : C.slip.p)) { e.shieldUntil = this.time + C.slip.hold; e.breaks = true; e.disperse = true; e.dispT0 = this.time; e.slipped = true; } // survivors scatter into the jungle away from the line instead of fighting on the trail
         }
         // caught strung out on a trail, men need a moment to understand what is happening; a spotted column reacts at once
         const shock = this.column && trig === 'ambushed' ? this.mission.enemy.ambush.column.shock : [0, 0.5];
         for (const e of en) { e.holdFire = false; e.fireT = this.rng.range(shock[0], shock[1]); }
       }
     } else if (A.mode === 'engaged') {
+      for (const e of en) if (e.shieldUntil > this.time) e.supp = Math.min(e.supp, 5); // the ones who slipped are not pinned: they keep moving
       const fighters = this.column ? en.filter((e) => !e.breaks) : en;
       const total = fighters.length, out = fighters.filter((e) => !isActive(e)).length;
       const frac = out / total;

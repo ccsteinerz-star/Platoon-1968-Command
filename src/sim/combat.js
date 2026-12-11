@@ -8,6 +8,7 @@ const OUT = { t: 0 };
 
 export function damage(w, u, amount, from, kind, wound) {
   if (!isLive(u) || u.status === 'dead') return;
+  if (u.shieldUntil > w.time) return; // the rounds pass him (see ambush.column.slip)
   const wd = w.pack.doctrine.wounds;
   if (u.isLt) amount *= (wd.ltFactor || 1) * (wd.ltEarly && w.time < wd.ltEarly.seconds ? wd.ltEarly.factor : 1); // the first minute: the men around him take the fire first
   if (u.dugIn) amount *= kind === 'grenade' ? 0.8 : 0.45;
@@ -96,6 +97,7 @@ export function fireRound(w, u, ax, ay, mult = 1) {
       v.supp = Math.min(100, v.supp + wd.suppress * f / Math.max(0.6, v.nerve * 0.8 + 0.2));
       if (v.side !== u.side) v.lastThreat = { x: u.x, y: u.y, t: w.time };
     }
+    if (v.shieldUntil > w.time) continue;
     if (dd < P.radius && OUT.t < best && (v.side !== u.side || w.rng.chance(w.pack.doctrine.friendlyFire || 1))) { // men do not fire through their own people: only a fraction of such rounds ever reach a friend
       // vertical check: standing ~1.7m tall, crouch ~1.1, prone ~0.4
       const hh = v.posture === 'stand' ? 0.85 : v.posture === 'crouch' ? 0.55 : 0.2;
