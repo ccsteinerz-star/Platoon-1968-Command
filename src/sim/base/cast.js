@@ -17,7 +17,7 @@ export function castChoices(pack, d, pl) {
     const c = castById(pack, id); if (!c) continue;
     const met = !!(d.met && d.met[id]);
     out.push({ id: 'talk_' + id, label: met ? `Talk to ${nameOf(c)} (${c.role})` : `Meet ${nameOf(c)} (${c.role})`, cost: 0, info: 'cast:' + id });
-    if (met && c.favor) out.push({ id: 'favor_' + id, label: c.favor.label, cost: c.favor.cost, effects: c.favor.effects, intel: c.favor.intel, text: c.favor.text, minStanding: c.favor.minStanding, refuse: c.favor.refuse, cooldown: c.favor.cooldown, again: c.favor.again, castId: id });
+    if (met && c.favor) out.push({ id: 'favor_' + id, label: c.favor.label, cost: c.favor.cost, effects: c.favor.effects, intel: c.favor.intel, text: c.favor.text, minStanding: c.favor.minStanding, refuse: c.favor.refuse, labor: c.favor.labor, cooldown: c.favor.cooldown, again: c.favor.again, castId: id });
   }
   return out;
 }

@@ -194,6 +194,7 @@
    },
    "favor": {
     "label": "Ask Rivera for a truck to haul the platoon's lumber and wire",
+    "labor": 14,
     "cost": 1,
     "minStanding": 50,
     "effects": {
@@ -266,7 +267,7 @@
     "high": "\"Tab is open for you and your sergeants, sir. Do not mention it.\""
    },
    "favor": {
-    "label": "Ask Barrow to set aside beer for the platoon's return",
+    "label": "Ask Barrow for a couple of cases of beer for the platoon",
     "cost": 1,
     "minStanding": 40,
     "effects": {
@@ -275,7 +276,7 @@
      "standing": -0.3,
      "to": "platoon"
     },
-    "text": "Two cases appear and a promise not to say who paid. The men notice.",
+    "text": "Two cases appear and a promise not to say who paid. The sergeants hand them round that evening and the men notice.",
     "refuse": "\"Cash only, sir. It is not personal.\""
    }
   }

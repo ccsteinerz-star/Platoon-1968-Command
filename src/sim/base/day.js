@@ -4,7 +4,7 @@ import { makeRng } from '../../core/rng.js';
 import { addTrust, addStanding, addStress, stressOf, symptomOf } from './meters.js';
 import { addMorale } from '../rear.js';
 import { dateOf, areaMood } from '../company.js';
-import { perimeterReport } from './fbuild.js';
+import { perimeterReport, queueLabor } from './fbuild.js';
 import { castChoices, talkLines, lettersDue, a15Due, waitingChoices, dueChoices } from './cast.js';
 
 export const hasDays = (pack) => !!(pack.base && pack.base.days);
@@ -84,6 +84,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   }
   if (E.to && !who.length) return { ok: false, text: E.to === 'recovering' ? 'Nobody from your platoon is in the aid station.' : 'There is nobody there to do that for.' };
   if (ch.castId) { (d.favorLast = d.favorLast || {})[ch.castId] = d.cal; if (CD.favorStanding) addStanding(pack, d, -CD.favorStanding); }
+  let laborNote = ''; if (ch.labor && d.fb) { const n = queueLabor(pack, d, ch.labor); if (n.length) laborNote = ' ' + n.join(' '); } else if (ch.labor) laborNote = ' The truck will be waiting at the firebase.';
   if (E.kit) d.kit = Math.min(100, (d.kit ?? CD.kitStart ?? 70) + E.kit);
   s.used += ch.cost; s.did[placeId + ':' + ch.id] = 1;
   if (ch.wait) (d.waitDone = d.waitDone || {})[ch.wait] = { cal: d.cal };
@@ -109,7 +110,7 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   if (who.length && E.stress) { const ds = who.reduce((a, p, i) => a + (stressOf(pack, p) - str0[i]), 0) / who.length; if (Math.abs(ds) >= 0.05) fx.push(`${who[0].lt ? 'your stress' : 'stress'} ${sg(ds)}`); }
   if (ch.report === 'wire') extra += ' ' + perimeterReport(pack, d).join(' ');
   if (ch.intel) { const mood = areaMood(d.intensity ?? 0.4), lc = d.lastContact ? d.cal - d.lastContact.cal : null; extra += ` The area is ${mood}${lc !== null ? `; the last contact was ${lc === 0 ? 'today' : lc + ' day' + (lc === 1 ? '' : 's') + ' ago'}` : '; nothing has been reported lately'}.`; }
-  return { ok: true, fx, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + extra + (fx.length ? ` [${fx.join('; ')}]` : '') };
+  return { ok: true, fx, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + laborNote + extra + (fx.length ? ` [${fx.join('; ')}]` : '') };
 }
 
 // Free information choices: lines of plain text.
