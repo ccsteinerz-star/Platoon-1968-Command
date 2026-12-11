@@ -26,7 +26,7 @@ function newWorld(sameSeed) {
   world.autoMine = false; // the player decides what to do about a spotted mine
   mapCv = prerenderMap(world);
   const lt = world.lt; cam.x = lt.x; cam.y = lt.y; cam.zoom = 4;
-  ui.shown = 0; ui.log.innerHTML = ''; ui.shownResult = false; ui.sel = null; ui.inspect = null; ui.renderCard(); ui.chips = {}; ui.oob.innerHTML = '';
+  ui.shown = 0; ui.log.innerHTML = ''; ui.shownResult = false; ui.sel = null; ui.inspect = null; ui.renderCard(); ui.chips = {}; ui.oob.innerHTML = ''; ui.oob.prepend(ui.selRow); ui.extra = []; ui.logKeys = {}; ui.sgtShown = false; ui.sgtBar.classList.add('hidden'); ui.missionLive = false;
 }
 const firebase = () => { if (campaign && pack.fbuild && campaign.d.meters && campaign.d.lt) campaign.seedRoster(pack, World); if (pack.tour && campaign.d.over) ui.showTourEnd(pack, campaign, actions); else if (pack.tour && campaign.d.staffOffer) ui.showStaffOffer(pack, campaign, actions); else if (pack.company) ui.showHome(pack, campaign, actions); else begin(); };
 const begin = () => { newWorld(false); ui.showBriefing(pack, world.mission, mode === 'campaign' ? campaign : null); ui.setSpeed(0); };

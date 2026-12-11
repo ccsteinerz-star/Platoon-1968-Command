@@ -352,7 +352,7 @@
    "driftSec": 3,
    "correctEvery": 30,
    "shoutEvery": 300,
-   "shoutAnyEvery": 90,
+   "shoutAnyEvery": 240,
    "correctPower": {
     "green": 0.35,
     "seasoned": 0.6,
@@ -518,5 +518,58 @@
   "mines": {
    "curveBias": 15
   }
+ },
+ "sergeant": {
+  "_note": "The platoon sergeant advises once per mission, a few seconds after first contact. How good his advice is depends on his experience and traits (judgment = base + traitMods, clamped 0.2..0.95): a sound plan with that chance, otherwise a plan the situation does not call for. {plan} is the plan in words. Bias: traits that lean him toward attack or caution when he is wrong.",
+  "delay": 1,
+  "ttl": 50,
+  "base": {
+   "green": 0.45,
+   "seasoned": 0.65,
+   "veteran": 0.85
+  },
+  "traitMods": {
+   "natural_leader": 0.1,
+   "steady": 0.05,
+   "keen_eyed": 0.05,
+   "daydreamer": -0.15,
+   "jumpy": -0.1,
+   "hothead": -0.1,
+   "trigger_happy": -0.05
+  },
+  "bold": [
+   "hothead",
+   "trigger_happy"
+  ],
+  "careful": [
+   "jumpy"
+  ],
+  "lines": {
+   "fix": [
+    "Sir, I'd pin them where they are first. {plan} Say the word.",
+    "Get fire on them before they move, sir. {plan} Your call.",
+    "They're dug in or close to it. Fix them, then decide. {plan} Say the word."
+   ],
+   "flank": [
+    "Sir, we can hurt them from the side. {plan} Say the word.",
+    "Pin them and go round, sir. {plan} Your call.",
+    "There's a free squad. Put it on their flank. {plan} Say the word."
+   ],
+   "break": [
+    "Sir, I don't like this. Get us out of here. {plan} Say the word.",
+    "We're taking too much, sir. Break contact. {plan} Your call.",
+    "Back off and let the guns work, sir. {plan} Say the word."
+   ],
+   "hold": [
+    "Hold what we've got, sir, and let them come to us. {plan} Say the word.",
+    "Stay down and return fire, sir. {plan} Your call.",
+    "Nobody moves till we know what we're facing. {plan} Say the word."
+   ]
+  },
+  "unsure": [
+   "I... maybe this, sir? {plan} It's your call.",
+   "Not sure, sir. Something like this: {plan} Your call.",
+   "If it was me, sir, I think... {plan} Your call."
+  ]
  }
 }

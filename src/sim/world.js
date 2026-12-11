@@ -1,4 +1,6 @@
 // The simulation. No DOM, no rendering: step(dt) advances everything; the UI reads state.
+import { adviseSergeant } from './sergeant.js';
+import { trackOrders } from './review.js';
 import { makeRng } from '../core/rng.js';
 import { generateMap } from './mapgen.js';
 import { buildFriendly, buildEnemy, addEnemySquad } from './oob.js';
@@ -222,6 +224,12 @@ export class World {
   }
 
   // ---------------------------------------------------------------- orders
+  // the player's orders, kept so the result screen can say what each one did (UI calls this; bots and tests need not)
+  logOrder(label, ids) {
+    const snap = (el) => { let hit = 0, kills = 0; for (const u of el.units) { if (u.wounds.length || u.status === 'dead') hit++; kills += u.kills; } return { hit, kills }; };
+    const els = ids.map((id) => this.elById[id]).filter(Boolean);
+    this.orderLog = this.orderLog || []; this.orderLog.push({ t: this.time, label, ids, base: els.map(snap), snap, done: null });
+  }
   order(elId, spec, queued = false) {
     const el = this.elById[elId];
     if (!el || this.result) return false;
@@ -395,6 +403,7 @@ export class World {
     const el = this.elOf(u);
     if (!el) return;
     el.contactT = this.time; el.threat = { x: foe.x, y: foe.y, t: this.time };
+    if (u.side === 'us' && this.firstContactT === undefined) { this.firstContactT = this.time; this.firstContactEl = el.name; }
     if (u.side !== 'us') return;
     this.queue.push({ t: this.time + 1.0, fn: () => { for (const m of el.units) if (isActive(m) && m !== u) { const k = m.known.get(foe.id); if (!k || this.time - k.t > 3) m.known.set(foe.id, { x: foe.x, y: foe.y, t: this.time, seenT: k ? k.seenT : -99, vis: false, unc: 4, unit: foe }); } } });
     this.queue.push({ t: this.time + this.pack.doctrine.comms.reportDelay, fn: () => {
@@ -405,6 +414,7 @@ export class World {
   noticeFire(u, el) {
     if (this.time - this.lastFireMsg < 8) return;
     this.lastFireMsg = this.time;
+    if (this.firstContactT === undefined) { this.firstContactT = this.time; this.firstContactEl = el.name; }
     const th = u.lastThreat;
     this.queue.push({ t: this.time + this.pack.doctrine.comms.reportDelay, fn: () => {
       this.platContactT = Math.max(this.platContactT, this.time); this.threat = { x: th.x, y: th.y, t: this.time };
@@ -425,7 +435,7 @@ export class World {
     for (const el of this.enemyEls) driveEnemy(this, el, dt);
     for (const u of this.units) updateUnit(this, u, dt);
     separate(this, this.usUnits.filter(isActive)); separate(this, this.enemyUnits.filter(isActive));
-    if (this.tick % 20 === 0) { this.refreshContacts(); this.checkEnd(); }
+    if (this.tick % 20 === 0) { this.refreshContacts(); this.checkEnd(); if (this.orderLog) trackOrders(this); if (!this.sgtDone && this.platContactT >= 0 && this.time - this.platContactT >= (this.pack.doctrine.sergeant ? this.pack.doctrine.sergeant.delay : 6)) { this.sgtDone = true; adviseSergeant(this); } }
     while (this.tracers.length && this.time - this.tracers[0].t > 0.6) this.tracers.shift();
     while (this.booms.length && this.time - this.booms[0].t > 1.2) this.booms.shift();
   }

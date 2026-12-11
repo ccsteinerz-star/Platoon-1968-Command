@@ -90,7 +90,12 @@ export function emitSound(w, shooter) {
     if (d > R) continue;
     const k = h.known.get(shooter.id);
     if (k && w.time - k.seenT < 1.5) continue;
-    const unc = 0.1 * d;
+    // how well our men can place a shot they only hear: worse at night, through thick growth, for green men and under fire
+    let unc = 0.1 * d;
+    if (h.side === 'us') {
+      const cond = (w.night ? 1.5 : 1) * (1 + Math.min(1, opticalDepth(w, h.x, h.y, shooter.x, shooter.y) / 40) * 0.8) * ({ green: 1.3, veteran: 0.75 }[h.exp] || 1) * (w.time - (h.hitT ?? -99) < 4 ? 1.25 : 1);
+      unc *= cond;
+    }
     h.known.set(shooter.id, { x: shooter.x + w.rng.gauss() * unc, y: shooter.y + w.rng.gauss() * unc, t: w.time, seenT: k ? k.seenT : -99, vis: false, unc, unit: shooter });
   }
 }

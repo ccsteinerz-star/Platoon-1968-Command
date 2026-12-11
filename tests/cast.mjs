@@ -11,7 +11,7 @@ for (const pl of ['personnel', 'mess', 'motor', 'airfield', 'hospital']) ok(rear
 c.endArrival(pack); ok(metCount(pack, c.d) >= 2, 'arrival meets people');
 const pr = pack.base.places.find((p) => p.id === 'supply_rear');
 ok(choicesOf(pack, c.d, pr).some((x) => x.id === 'favor_pruitt'), 'once met, the supply sergeant offers a favor');
-const t = c.info(pack, 'cast:s1'); ok(t.length === 2 && /Hollis/.test(t[0]) && c.d.met.s1, 'meeting records the person');
+const t = c.info(pack, 'cast:s1'); ok(t.length === 2 && /Whitlock/.test(t[0]) && c.d.met.s1, 'meeting records the person');
 ok(!choicesOf(pack, c.d, pack.base.places.find((p) => p.id === 'personnel')).some((x) => x.id === 'favor_s1') === false, 'the S-1 favor appears after meeting');
 c.d.meters.standing = 20; const lo = c.visit(pack, 'personnel', 'favor_s1'); ok(!lo.ok && /list/.test(lo.text), 'low standing is refused: ' + lo.text);
 c.d.meters.standing = 80; const hi = c.visit(pack, 'personnel', 'favor_s1'); ok(hi.ok && /standing|trust/.test(hi.text), 'high standing gets the favor, with its effect shown');

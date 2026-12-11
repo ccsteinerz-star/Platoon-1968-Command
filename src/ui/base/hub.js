@@ -49,7 +49,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   const pl = pack.base.places.find((p) => p.id === placeId), dy = campaign.day(pack), D = pack.base.days;
   if (pl.special === 'supply' && !choicesOf(pack, campaign.d, pl).length) return ui.showSupply(pack, campaign, actions); // a supply room with errands or people goes through the normal place screen and offers the stock as a button
   const back = ['Back to the base', () => showBase(ui, pack, campaign, actions)];
-  const head = `${strip(pack, campaign)}<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} block${dy.left === 1 ? '' : 's'} left.</p>`;
+  const head = `${strip(pack, campaign)}<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} part${dy.left === 1 ? '' : 's'} of the day left.</p>`;
   const body = msg ? (Array.isArray(msg) ? li(msg) : `<p>${msg}</p>`) : '';
   if (pl.special === 'rr') return ui.showModal(`${head}<p>${pack.base.rr.text}</p><p class="sub">You are eligible from day ${pack.base.rr.from + 1}. You put in for it at the company CP when you are at the firebase.</p>`, [back]);
   if (pickFor) { // which squad?
@@ -58,12 +58,12 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   const btns = [];
   if (pl.id === 'cp' && dy.open) {
     const t = campaign.task(pack), go = () => (t.kind === 'detail' ? showDetailTask(ui, pack, campaign, actions, t) : showSquadPicker(ui, pack, campaign, actions));
-    btns.push([dy.canGoOut ? `Go out: ${t.title} (${D.missionBlocks} blocks)` : `Go out: ${t.title} (needs ${D.missionBlocks} blocks, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
+    btns.push([dy.canGoOut ? `Go out: ${t.title} (takes ${D.missionBlocks} parts of the day)` : `Go out: ${t.title} (needs ${D.missionBlocks} parts of the day, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
   }
   if (pl.id === 'cp' && campaign.canRR(pack)) btns.push([`Put in for R&R (${pack.base.rr.days} days away)`, () => { const l = campaign.takeRR(pack); actions.save(); showBase(ui, pack, campaign, actions); }]);
   if (pl.id === 'personnel' && campaign.canLeave && campaign.canLeave(pack)) btns.push([`Put men in for leave (up to ${pack.rear.leave.quota})`, () => showLeave(ui, pack, campaign, actions)]);
   for (const ch of choicesOf(pack, campaign.d, pl)) {
-    const st = ch.info ? 'ok' : choiceState(pack, campaign.d, ch, pl.id), tag = ch.cost ? ` (${ch.cost} block)` : '';
+    const st = ch.info ? 'ok' : choiceState(pack, campaign.d, ch, pl.id), tag = ch.cost ? ` (uses ${ch.cost} part${ch.cost === 1 ? "" : "s"} of the day)` : '';
     const label = st === 'done' ? `${ch.label} (done today)` : st === 'noblock' ? `${ch.label} (no time left)` : ch.label + tag;
     btns.push([label, () => {
       if (ch.form) return showForm(ui, pack, campaign, actions, placeId, ch);
@@ -114,7 +114,7 @@ export function showDayEnd(ui, pack, campaign, actions) {
   const dy = campaign.day(pack);
   const go = () => { campaign.endDay(pack); actions.save(); actions.next(); };
   if (dy.open) ui.showModal(`<h2>End the day?</h2><p>Company has a tasking open and the platoon has not gone out. Ending the day now will be noticed at battalion.</p>`, [['End the day anyway', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
-  else ui.showModal(`<h2>End the day?</h2><p>${dy.left ? `You have ${dy.left} block${dy.left === 1 ? '' : 's'} left.` : 'The day is used up.'} The platoon rests and the calendar moves on.</p>`, [['End the day', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
+  else ui.showModal(`<h2>End the day?</h2><p>${dy.left ? `You have ${dy.left} part${dy.left === 1 ? '' : 's'} of the day left.` : 'The day is used up.'} The platoon rests and the calendar moves on.</p>`, [['End the day', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
 }
 
 // A non-combat detail: pick the squads, make the decision, read what happened. No map fight.

@@ -3,6 +3,9 @@ import { isActive } from '../sim/units.js';
 import { EL_COLORS } from '../render/draw.js';
 import { leaderOf } from '../sim/ai.js';
 import { lzScore } from '../sim/support.js';
+import { contactMarks } from '../sim/marks.js';
+import { INTENTS, intentOrder } from '../sim/intent.js';
+import { orderReview } from '../sim/review.js';
 import { dateOf, areaMood } from '../sim/company.js';
 import { shortages } from '../sim/supply.js';
 import { traitNames, traitTexts } from '../sim/personality.js';
@@ -49,13 +52,22 @@ export class UI {
     this.btnRoster = el('button', 'btn', '≡'); this.btnRoster.title = 'Squad roster'; this.btnRoster.onclick = () => { this.rosterOpen = !this.rosterOpen; this.renderRoster(); };
     this.btnRadio = el('button', 'btn', 'Radio (R)'); this.btnRadio.title = 'Radio: fire support, air, medevac (R)'; this.btnRadio.onclick = () => { this.radioOpen = !this.radioOpen; this.radioSig = ''; this.renderRadio(); };
     this.btnHome = el('button', 'btn', 'Return to base'); this.btnHome.title = 'Break off and take the platoon back to the base'; this.btnHome.onclick = () => this.confirmReturn();
+    this.autoPause = (() => { try { return localStorage.getItem('pc_autopause') !== 'off'; } catch (e) { return true; } })();
+    this.btnAP = el('button', 'btn', ''); this.btnAP.title = 'Pause the game by itself at the first contact of each mission, so you can look and give orders before the fight runs on.';
+    this.btnAP.onclick = () => { this.autoPause = !this.autoPause; try { localStorage.setItem('pc_autopause', this.autoPause ? 'on' : 'off'); } catch (e) { /* private mode */ } this.refreshTop(); };
     this.btnSound = el('button', 'btn', 'Sound: on'); this.btnSound.title = 'Toggle sound (U)'; this.btnSound.onclick = () => this.toggleSound();
     this.btnFog = el('button', 'btn on', 'Fog: on'); this.btnFog.title = 'Fog of war: darken ground your men cannot see (G)'; this.fog = true; this.btnFog.onclick = () => this.toggleFog();
-    top.append(this.clock, this.btnPause, ...this.speedBtns, this.btnFollow, this.btnRoster, this.btnRadio, this.btnHome, this.btnSound, this.btnFog);
+    top.append(this.clock, this.btnPause, ...this.speedBtns, this.btnFollow, this.btnRoster, this.btnRadio, this.btnHome, this.btnAP, this.btnSound, this.btnFog);
     this.log = el('div', 'log');
     this.status = el('div', 'status');
     const bottom = el('div', 'bottom');
     this.hint = el('div', 'hint', 'Select a squad below, then give it an order.');
+    this.extra = [];
+    this.intentRow = el('div', 'row intents'); this.intentRow.appendChild(el('span', 'lbl', 'Platoon:'));
+    this.intentBtns = INTENTS.map((it) => { const b = el('button', 'btn cmd sm', `${it.label}<small>${it.key.toUpperCase()}</small>`); b.title = it.tip; b.onclick = () => this.intent(it.id); this.intentRow.appendChild(b); return b; });
+    this.sgtBar = el('div', 'sgtbar hidden');
+    this.selRow = el('span', 'selrow'); this.selRow.append(el('span', 'lbl', 'Select'));
+    for (const [label, tip, f] of [['Rifle squads', 'Select all three rifle squads, so one order goes to all of them (Shift-click a squad card adds one at a time).', (e) => e.id.startsWith('sq')], ['All', 'Select every element of the platoon.', () => true]]) { const b = el('button', 'btn sm', label); b.title = tip; b.onclick = () => { const l = this.w.elements.filter((e) => e.act !== 0 && f(e)); if (l.length) { this.select(l[0]); this.extra = l.slice(1); this.refreshSel(); } }; this.selRow.appendChild(b); }
     this.cmdRow = el('div', 'row cmds');
     this.cmdBtns = CMDS.map((c) => { const b = el('button', 'btn cmd', `${c.label}<small>${c.key.toUpperCase()}</small>`); b.onclick = () => this.command(c); this.cmdRow.appendChild(b); return b; });
     this.optRow = el('div', 'row opts');
@@ -70,7 +82,8 @@ export class UI {
     this.btnPoint = el('button', 'btn sm', 'Point man: off'); this.btnPoint.onclick = () => { if (!this.sel) return; this.point = !this.point; this.sel.settings = { ...this.sel.settings, point: this.point }; this.refreshOpts(); };
     this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Technique'), ...this.techBtns, ...this.platBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint, this.btnInit);
     this.oob = el('div', 'oob');
-    bottom.append(this.hint, this.cmdRow, this.optRow, this.oob);
+    this.hintRow = el('div', 'hintrow'); this.hintRow.append(this.hint, this.intentRow); this.oob.prepend(this.selRow);
+    bottom.append(this.sgtBar, this.hintRow, this.cmdRow, this.optRow, this.oob);
     this.roster = el('div', 'roster hidden'); this.card = el('div', 'card2 hidden'); this.radio = el('div', 'radio hidden');
     this.modal = el('div', 'modal hidden');
     r.append(top, this.log, this.status, bottom, this.roster, this.card, this.radio, this.modal);
@@ -101,6 +114,7 @@ export class UI {
     this.btnPause.classList.toggle('on', this.speed === 0);
     this.speedBtns.forEach((b, i) => b.classList.toggle('on', this.speed === [1, 2, 4][i]));
     this.btnFollow.classList.toggle('on', this.follow);
+    this.btnAP.textContent = 'Auto-pause: ' + (this.autoPause ? 'on' : 'off'); this.btnAP.classList.toggle('on', this.autoPause);
   }
   setOpt(k, v) {
     if (k === 'pace') this.pace = v; else if (k === 'route') this.route = v; else if (k === 'technique') this.tech = v; else this.fmt = v;
@@ -121,7 +135,12 @@ export class UI {
     this.btnPoint.textContent = 'Point man: ' + (this.point ? 'on' : 'off'); this.btnPoint.classList.toggle('on', !!this.point);
   }
 
-  select(el_) {
+  isSel(e) { return e === this.sel || this.extra.includes(e); }
+  targets() { return this.sel ? [this.sel, ...this.extra] : []; }
+  refreshSel() { this.updateHint(); this.renderRoster(); }
+  select(el_, add) {
+    if (add && el_ && this.sel && el_ !== this.sel) { const i = this.extra.indexOf(el_); if (i >= 0) this.extra.splice(i, 1); else this.extra.push(el_); this.targeting = null; this.refreshSel(); return; }
+    this.extra = [];
     this.sel = el_; this.targeting = null;
     const st = el_ && el_.settings; // each squad remembers how it was last told to move
     if (st) { this.pace = st.pace; this.route = st.route; this.fmt = st.formation || 'auto'; this.tech = st.technique || 'auto'; this.point = !!st.point; }
@@ -132,14 +151,46 @@ export class UI {
     const w = this.w;
     if (!this.sel || w.result) { this.hint.textContent = 'Select a squad first.'; return; }
     if (c.pt) { this.targeting = c.id; this.updateHint(); return; }
-    const d = w.order(this.sel.id, { type: c.id, formation: this.fmt });
-    this.sent(c.label, d);
+    const T = this.targets(), ds = T.map((e) => w.order(e.id, { type: c.id, formation: this.fmt }));
+    this.sent(c.label, ds.every((d) => d === false) ? false : Math.max(...ds.filter((d) => d !== false)), false, T);
   }
-  sent(label, delay, queued) {
+  // short prompts for a player's first mission only (remembered in the browser), so nobody is left staring at a moving column wondering what to do
+  coached() { try { return localStorage.getItem('pc_coached') === 'yes'; } catch (e) { return true; } }
+  coach(step) {
+    if (this.coached()) return;
+    if (step === 1) this.hint.innerHTML = '<b>Your platoon is moving out on its own.</b> Nothing to do yet: watch the column. Space pauses; 1, 2 and 3 set the speed. The game will pause by itself when the shooting starts.';
+    if (step === 2) this.hint.innerHTML += ' <b>First fight:</b> the sergeant\'s plan is in the bar above. Press <b>Enter</b> to take it, or use the Platoon buttons.';
+    if (step === 3) { try { localStorage.setItem('pc_coached', 'yes'); } catch (e) { /* private mode */ } }
+  }
+  // the platoon sergeant's proposal at first contact: one line, Do it (Enter) or ignore it
+  sgtUpdate() {
+    const w = this.w, a = w.sgtAdvice, show = !!a && !a.done && !w.result && w.time - a.t < a.ttl && !this.modalOpen();
+    if (!show) { if (this.sgtShown) { this.sgtBar.classList.add('hidden'); this.sgtShown = false; } return; }
+    if (!this.sgtShown) {
+      const sgt = w.usUnits.find((u) => u.role === 'plt_sgt');
+      this.sgtBar.innerHTML = ''; this.sgtBar.append(el('span', 'sgtline', `<b>${sgt ? sgt.rank + ' ' + sgt.name : 'Platoon sergeant'}:</b> &ldquo;${a.text}&rdquo;`));
+      const yes = el('button', 'btn sm on', 'Do it (Enter)'), no = el('button', 'btn sm', 'Ignore'); yes.onclick = () => this.takeAdvice(); no.onclick = () => { a.done = 'ignored'; };
+      this.sgtBar.append(yes, no); this.sgtBar.classList.remove('hidden'); this.sgtShown = true;
+    }
+  }
+  modalOpen() { return !this.modal.classList.contains('hidden'); }
+  takeAdvice() { const a = this.w.sgtAdvice; if (!a || a.done) return; a.done = 'taken'; this.intent(a.kind); }
+  // one click for the whole platoon: fix them, flank, break contact, hold (see sim/intent.js)
+  intent(kind) {
+    const w = this.w; if (w.result) return;
+    const r = intentOrder(w, kind), it = INTENTS.find((i) => i.id === kind); if (w.sgtAdvice && !w.sgtAdvice.done) w.sgtAdvice.done = w.sgtAdvice.kind === kind ? 'taken' : 'other';
+    w.say(`Order to the platoon: ${it.label}. ${r.text} (reaches them in ~${r.delay.toFixed(0)}s)`, 'order');
+    w.logOrder(it.label, r.plan.orders.map((o) => o.id));
+    this.hint.innerHTML = `<b>${it.label}:</b> ${r.text} The orders reach the squads in about ${r.delay.toFixed(0)} s.`;
+  }
+  sent(label, delay, queued, T) {
+    const names = (T && T.length > 1 ? T : [this.sel]).map((e) => e.name).join(' and ');
     if (delay === false) { this.targeting = null; this.hint.textContent = 'That squad cannot receive orders.'; return; }
-    this.w.say(`Order to ${this.sel.name}: ${label}${queued ? ' (queued)' : ''}. (reaches them in ~${delay.toFixed(0)}s)`, 'order');
+    this.w.say(`Order to ${names}: ${label}${queued ? ' (queued)' : ''}. (reaches them in ~${delay.toFixed(0)}s)`, 'order');
     if (!queued) this.targeting = null;
     this.updateHint();
+    this.hint.innerHTML = `<b>Order sent:</b> ${names} ${label.toLowerCase()}${queued ? ' (queued)' : ''}. It reaches them in about ${delay.toFixed(0)} s (dotted ring on the map counts down).`;
+    this.sentT = performance.now(); this.w.logOrder(label + (queued ? ' (queued)' : ''), (T && T.length ? T : [this.sel]).map((e) => e.id));
   }
   place(wx, wy, shift) {
     const w = this.w, t = this.targeting;
@@ -147,8 +198,13 @@ export class UI {
     if (typeof t === 'string' && t.startsWith('pmove:')) { const d = w.orderPlatoon({ x: wx, y: wy, kind: t.slice(6), pace: this.pace, route: this.route, formation: this.fmt, technique: this.tech, point: !!this.point }); this.targeting = null; w.say(`Order to the platoon: move in a ${t.slice(6)}. (reaches the squads in ~${(d || 0).toFixed(0)}s)`, 'order'); this.updateHint(); return; }
     if (!t || !this.sel) return;
     const queued = !!(shift || this.queueMode) && t !== 'halt' && t !== 'hold';
-    const d = w.order(this.sel.id, { type: t, x: wx, y: wy, pace: this.pace, formation: this.fmt, technique: this.tech, route: this.route, point: !!this.point }, queued);
-    this.sent(CMDS.find((c) => c.id === t).label, d, queued);
+    if (t === 'assault' && !queued) { // charging a spot where nothing is known costs men: say so once, and go if the player insists
+      let near = false; for (const c of contactMarks(w)) if (Math.hypot(c.x - wx, c.y - wy) < 50 + c.r) near = true;
+      const aw = this.assaultWarn;
+      if (!near && !(aw && Math.hypot(aw.x - wx, aw.y - wy) < 15 && w.time - aw.t < 30)) { this.assaultWarn = { x: wx, y: wy, t: w.time }; this.hint.innerHTML = '<b style="color:#ff8a6a">No enemy is known near there.</b> An assault into the unknown walks men into fire. Suppress the area first, or click the same spot again to go anyway.'; return; }
+    }
+    const T = this.targets(), ds = T.map((e) => w.order(e.id, { type: t, x: wx, y: wy, pace: this.pace, formation: this.fmt, technique: this.tech, route: this.route, point: !!this.point }, queued));
+    this.sent(CMDS.find((c) => c.id === t).label, ds.every((d) => d === false) ? false : Math.max(...ds.filter((d) => d !== false)), queued, T);
   }
   lzCheck(x, y, r) { const k = (x | 0) + ',' + (y | 0); if (this._lzk !== k) { this._lzk = k; this._lzr = lzScore(this.w, x, y, r); } return this._lzr; }
   callSupport(pt, confirm) {
@@ -190,8 +246,8 @@ export class UI {
   updateHint() {
     if (this.targeting === 'support') return;
     if (typeof this.targeting === 'string' && this.targeting.startsWith('pmove:')) this.hint.innerHTML = `<b>Platoon ${this.targeting.slice(6)}</b>: tap the map where the lead squad should go. <u>Esc</u> cancels.`;
-    else if (this.targeting) this.hint.innerHTML = `<b>${CMDS.find((c) => c.id === this.targeting).label}</b> ${this.sel ? this.sel.name : ''}: tap the map to place it. ${this.queueMode ? '<b>Queue on:</b> keep tapping to add steps, <u>Esc</u> to finish.' : '<u>Shift</u>-tap queues it, <u>Esc</u> cancels.'}`;
-    else if (this.sel) this.hint.innerHTML = `<b style="color:${EL_COLORS[this.sel.id]}">${this.sel.name}</b> selected. Choose an order.`;
+    else if (this.targeting) this.hint.innerHTML = `<b>${CMDS.find((c) => c.id === this.targeting).label}</b> ${this.targets().map((e) => e.name).join(' + ')}: tap the map to place it. ${this.queueMode ? '<b>Queue on:</b> keep tapping to add steps, <u>Esc</u> to finish.' : '<u>Shift</u>-tap queues it, <u>Esc</u> cancels.'}`;
+    else if (this.sel) this.hint.innerHTML = `<b style="color:${EL_COLORS[this.sel.id]}">${this.targets().map((e) => e.name).join(' + ')}</b> selected. Choose an order${this.extra.length ? ' (it goes to all of them)' : ''}.`;
     else this.hint.textContent = 'Select a squad below, then give it an order.';
   }
 
@@ -222,6 +278,8 @@ export class UI {
     window.addEventListener('keydown', (e) => {
       if (e.target && /input|textarea/i.test(e.target.tagName)) return;
       const k = e.key.toLowerCase();
+      if (e.altKey && /^Digit[1-5]$/.test(e.code)) { e.preventDefault(); const t = this.w.elements[Number(e.code.slice(5)) - 1]; if (t) { this.select(t, e.shiftKey); const L = leaderOf(t); if (L && !e.shiftKey) { this.follow = false; this.refreshTop(); this.cam.x = L.x; this.cam.y = L.y; } } return; }
+      if (k === 'enter' && this.w.sgtAdvice && !this.w.sgtAdvice.done && !this.modalOpen()) { e.preventDefault(); this.takeAdvice(); return; }
       if (k === ' ') { e.preventDefault(); this.setSpeed(this.speed === 0 ? (this.lastSpeed || 1) : 0); }
       else if (k === '1') this.setSpeed(1); else if (k === '2') this.setSpeed(2); else if (k === '3' || k === '4') this.setSpeed(4);
       else if (k === 'escape') { if (this.inspect && !this.targeting && !this.supportCmd) { this.inspect = null; this.renderCard(); } else { this.targeting = null; this.supportCmd = null; this.updateHint(); } }
@@ -231,16 +289,24 @@ export class UI {
       else if (k === 'r') { this.radioOpen = !this.radioOpen; this.radioSig = ''; this.renderRadio(); }
       else if (k === 'tab') { e.preventDefault(); const els = this.w.elements; const i = els.indexOf(this.sel); this.select(els[(i + 1) % els.length]); }
       else if (k === 'f') { this.follow = !this.follow; this.refreshTop(); }
+      else if (INTENTS.some((i) => i.key === k) && !e.ctrlKey && !e.metaKey) this.intent(INTENTS.find((i) => i.key === k).id);
       else { const c = CMDS.find((c) => c.key === k); if (c) this.command(c); }
     });
   }
 
+  // the enemy marker under a screen point (the ring is the area the platoon thinks he is in)
+  contactAt(sx, sy) {
+    const cam = this.cam; let best = null, bd = 1e9;
+    for (const c of contactMarks(this.w)) { const d = Math.hypot(cam.sx(c.x) - sx, cam.sy(c.y) - sy); if (d < Math.max(c.r * cam.zoom, 14) && d < bd) { bd = d; best = c; } }
+    return best;
+  }
   tap(sx, sy, shift) {
     const cam = this.cam, w = this.w;
     if (this.targeting) { this.place(cam.wx(sx), cam.wy(sy), shift); return; }
     let best = null, bd = 20;
     for (const u of w.usUnits) { if (u.status === 'gone') continue; const d = Math.hypot(cam.sx(u.x) - sx, cam.sy(u.y) - sy); if (d < bd) { bd = d; best = u; } }
     if (best) { this.select(w.elOf(best)); this.inspect = best; this.renderCard(); }
+    else if (this.contactAt(sx, sy)) { const c = this.contactAt(sx, sy); if (this.sel) { this.targeting = 'suppress'; this.place(c.x, c.y, shift); } else this.hint.innerHTML = '<b>Enemy marker.</b> Select a squad first, then click the marker to suppress it.'; }
     else { this.inspect = null; this.renderCard(); if (this.sel) this.select(null); } // click on empty ground: let go of the squad and close the man's card
   }
 
@@ -287,27 +353,46 @@ export class UI {
     const w = this.w;
     if (w.mineQueue && w.mineQueue.length && !this.mineOpen && !w.result) this.askMine(w.mineQueue[0]);
     const camp = !!(this.actions.inCampaign && this.actions.inCampaign()); if (this.homeShown !== camp) { this.homeShown = camp; this.btnHome.style.display = camp ? '' : 'none'; }
+    { const modalOn = !this.modal.classList.contains('hidden'); this.root.classList.toggle('plain', modalOn && !this.missionLive && !this.briefing); }
+    if (this.autoPause && !this.contactPaused && this.missionLive && !w.result && w.platContactT >= 0 && this.speed > 0 && (w.sgtDone || w.time - w.platContactT > 2.5)) {
+      this.contactPaused = true; this.setSpeed(0);
+      const th = w.threat; if (th && Math.hypot(th.x - this.cam.x, th.y - this.cam.y) > 60) { this.follow = false; this.cam.x = (this.cam.x + th.x) / 2; this.cam.y = (this.cam.y + th.y) / 2; this.refreshTop(); }
+      this.hint.innerHTML = '<b style="color:#ff8a6a">Contact. The game is paused.</b> Look, give orders (they are sent when you resume), then press <b>Space</b> to go on. Turn this off with the Auto-pause button.';
+      this.coach(2);
+    }
+    this.sgtUpdate();
     const t = Math.floor(w.time); this.clock.textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
     this.clock.title = `${w.missionId}, seed ${w.seed} (F8 copies debug info)`;
     { const lt = w.lt; if (!this.ltChip) { this.ltChip = el('button', 'btn sm', ''); this.ltChip.title = 'Your own condition. Click to see your wounds.'; this.ltChip.onclick = () => { const q = this.w.lt; if (q) { this.inspect = q; this.cardHtml = ''; } }; this.clock.after(this.ltChip); }
       if (lt) { const bad = lt.status === 'dead' ? 'dead' : lt.status === 'down' ? 'DOWN' : lt.status === 'wounded' ? 'wounded' : ''; const txt = 'You: ' + (bad || 'fit') + (lt.wounds.length ? ` (${lt.wounds.length} wound${lt.wounds.length === 1 ? '' : 's'})` : ''); if (this.ltChip.textContent !== txt) { this.ltChip.textContent = txt; this.ltChip.style.color = bad === 'DOWN' || bad === 'dead' ? '#ff6a5a' : bad ? '#f0c24a' : ''; } } }
     if (!this.seedTag) { this.seedTag = el('span', 'seedtag'); this.seedTag.style.cssText = 'margin-left:8px;opacity:.6;font-size:11px'; this.clock.after(this.seedTag); }
-    this.seedTag.textContent = `${w.missionId} #${w.seed}`;
+    this.seedTag.textContent = /[?&]dev=1/.test(globalThis.location ? location.search : '') ? `${w.missionId} #${w.seed}` : '';
     // log
     while (this.shown < w.events.length) {
       const ev = w.events[this.shown++];
-      const d = el('div', 'ln ' + ev.kind, ev.text); this.log.appendChild(d);
-      while (this.log.children.length > 7) this.log.removeChild(this.log.firstChild);
+      // repeated lines (the same squad taking fire again, five units halting at once) become one line that updates, with a count
+      let key = null, mt;
+      if ((mt = /^(.+?): Taking fire! Source roughly (.*)$/.exec(ev.text))) key = 'fire:' + mt[1];
+      else if (/: contact, halting\./.test(ev.text)) key = 'halt';
+      const prev = key && this.logKeys && this.logKeys[key];
+      if (prev && prev.div.parentNode === this.log && performance.now() - prev.at < 45000) {
+        prev.n++; prev.at = performance.now(); prev.div.dataset.t = performance.now();
+        prev.div.textContent = key === 'halt' ? `Contact: ${prev.n} units halting.` : `${mt[1]}: under fire (${mt[2]}) x${prev.n}`;
+        continue;
+      }
+      const d = el('div', 'ln ' + (ev.kind === 'radio' ? 'rad' : ev.kind), ev.text); this.log.appendChild(d);
+      if (key) { this.logKeys = this.logKeys || {}; this.logKeys[key] = { div: d, n: 1, at: performance.now() }; }
       d.dataset.t = performance.now();
+      while (this.log.children.length > 8) { const old = [...this.log.children].find((c) => !c.classList.contains('casualty')) || this.log.firstChild; this.log.removeChild(old); }
     }
-    for (const d of this.log.children) { const age = (performance.now() - d.dataset.t) / 1000; d.style.opacity = Math.max(0.35, 1 - age / 40); }
+    for (const d of this.log.children) { const age = (performance.now() - d.dataset.t) / 1000; d.style.opacity = Math.max(d.classList.contains('casualty') ? 0.85 : 0.35, 1 - age / 40); }
     // chips
     for (const e of w.elements) {
       let c = this.chips[e.id];
       if (!c) {
         c = this.chips[e.id] = { root: el('div', 'chip'), name: el('div', 'nm'), cnt: el('div', 'ct'), st: el('div', 'st') };
         c.root.style.setProperty('--c', EL_COLORS[e.id]);
-        c.root.append(c.name, c.cnt, c.st); c.root.onclick = () => { this.select(e); const L = leaderOf(e); if (L) { this.follow = false; this.refreshTop(); this.cam.x = L.x; this.cam.y = L.y; } };
+        c.root.append(c.name, c.cnt, c.st); c.root.onclick = (ev) => { this.select(e, ev.shiftKey); const L = leaderOf(e); if (L) { this.follow = false; this.refreshTop(); this.cam.x = L.x; this.cam.y = L.y; } };
         this.oob.appendChild(c.root);
       }
       const act = e.units.filter(isActive).length, tot = e.units.length, down = e.units.filter((u) => u.status === 'down').length, ev = e.units.filter((u) => u.evac).length, dead = e.units.filter((u) => u.status === 'dead').length;
@@ -315,8 +400,8 @@ export class UI {
       c.cnt.innerHTML = `${act}/${tot}${down ? ` <i class="dn">${down}↓</i>` : ''}${dead ? ` <i class="kd">${dead}✝</i>` : ''}${ev ? ` <i class="ev">${ev}✚</i>` : ''}`;
       const inC = w.time - e.contactT < 12;
       const o = e.order ? e.order.type : 'halt';
-      c.st.textContent = (e.pending ? '⋯ ' : '') + (!act ? 'out' : inC ? 'IN CONTACT' : o);
-      c.root.classList.toggle('contact', inC && act > 0); c.root.classList.toggle('sel', e === this.sel); c.root.classList.toggle('out', !act);
+      { const nxt = e.pending ? w.pendingOrders.filter((q) => q.el === e).reduce((m, q) => Math.min(m, q.t - w.time), 99) : 0; c.st.textContent = (e.pending ? `order in ${Math.max(0, Math.ceil(nxt))}s · ` : '') + (!act ? 'out' : inC ? 'IN CONTACT' : o); }
+      c.root.classList.toggle('contact', inC && act > 0); c.root.classList.toggle('sel', this.isSel(e)); c.root.classList.toggle('out', !act);
     }
     this.cmdBtns.forEach((b) => b.disabled = !this.sel || !!w.result);
     this.tick = (this.tick || 0) + 1;
@@ -340,7 +425,25 @@ export class UI {
     this.modal.innerHTML = `<div class="card">${html}<div class="btns"></div></div>`;
     const bx = this.modal.querySelector('.btns');
     for (const [label, fn] of buttons) { const b = el('button', 'btn big', label); b.onclick = () => { this.modal.classList.add('hidden'); fn(); }; bx.appendChild(b); }
+    this.glossify(this.modal);
     this.modal.classList.remove('hidden');
+  }
+  // plain-English hover notes on the game's own jargon, so a number never appears without a way to find out what it means
+  glossify(root) {
+    const G = [[/battalion standing/g, 'How much battalion trusts and favours you. Higher means better supply and easier tasks. It moves with paperwork, results and how you treat the staff.'],
+      [/the men's trust/g, 'How far the men will follow you without question. It grows when you look after them and falls when you waste them.'],
+      [/your stress/g, 'Your own strain. High stress makes you slower to decide and harder on the men.'],
+      [/platoon morale|morale of \d+ men|Morale/g, 'How the men feel: fed, dry, rested and alive. Low morale means slow orders and men who break under fire.'],
+      [/\([A-F], information \d\)/g, 'Source and detail rating. The letter is how reliable the source is (A best, F worst); the number is how believable the detail is (1 best, 6 worst).'],
+      [/short-timers?/g, 'A man with few days left on his tour. He is more careful, and losing him hurts the platoon more.'],
+      [/DEROS/g, 'Date of return from overseas: the day your tour ends.']];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      if (!n.parentNode || /^(SCRIPT|STYLE|BUTTON|INPUT|TEXTAREA|OPTION|ABBR)$/.test(n.parentNode.nodeName)) continue;
+      let html = null, txt = n.nodeValue;
+      for (const [re, tip] of G) { re.lastIndex = 0; if (re.test(txt)) { re.lastIndex = 0; html = (html == null ? txt.replace(/&/g, '&amp;').replace(/</g, '&lt;') : html).replace(re, (m) => `<abbr title="${tip}" style="text-decoration:underline dotted;cursor:help">${m}</abbr>`); txt = html; } }
+      if (html != null) { const sp = document.createElement('span'); sp.innerHTML = html; n.parentNode.replaceChild(sp, n); }
+    }
   }
   // F8: mission id, seed, time and the last ~30 log lines, on the clipboard (and in the console) so a bug can be pasted to Claude
   debugInfo() {
@@ -419,25 +522,30 @@ export class UI {
       [...ids.map((id) => [pack.missions[id].title, () => actions.single(id)]), ['Back', () => actions.menu()]]);
   }
   showBriefing(pack, mission, campaign) {
+    this.briefing = true; this.contactPaused = false;
     const s = pack.meta.setting, m = mission || pack.missions.patrol_contact;
     const camp = campaign ? `<p class="sub">Campaign mission ${campaign.d.done + 1}. ${Object.values(campaign.people).filter((p) => p.status === 'kia').length} killed so far, ${Object.values(campaign.people).filter((p) => p.status === 'recovering').length} recovering.</p>` : '';
     this.showModal(`<h2>${m.title}</h2>
       <p class="sub">${s.operation} · ${s.startDate} · ${s.areaName}</p>${camp}
       <p>You are the Lieutenant, 2nd Platoon. ${m.brief}</p><p><b>Objective:</b> ${m.goal}</p>${this.w.issue && shortages(pack, this.w.issue).length ? `<p class="sub" style="color:#e8a070">Supply: ${shortages(pack, this.w.issue).join('; ')}.</p>` : ''}
-      <ul>
-        <li>Pick a squad (click it or its card), choose an order, then click the map. <b>Shift</b>-click queues orders. Keys: M H X A S W C O Q E.</li>
-        <li>Orders reach squads after a delay: voice if you are close, radio if not.</li>
-        <li><b>Space</b> pauses; orders can be given while paused. Click a man to inspect his wounds.</li>
+      <p class="sub">The platoon moves on its own along its route. <b>Space</b> pauses, and the game pauses itself at the first contact. To give an order: click a squad card, choose an order, click the map. Or use the <b>Platoon</b> buttons to give one order to everybody.</p>
+      <details><summary style="cursor:pointer;color:#e6b93f">All the controls</summary><ul>
+        <li>Pick a squad (click it or its card), choose an order, then click the map. <b>Shift</b>-click a card adds a squad to the selection; <b>Shift</b>-click the map queues orders. Keys: M H X A S W C O Q E.</li>
+        <li>Platoon buttons (keys Z V B N): fix them, flank, break contact, hold. The platoon sergeant may suggest one; Enter takes it.</li>
+        <li>Orders reach squads after a delay: voice if you are close, radio if not. The dotted ring on the map counts it down.</li>
+        <li>Rings with a ? are where the platoon thinks the enemy is (the bigger the ring, the less sure). Click one with a squad selected to put fire on it.</li>
+        <li><b>Space</b> pauses; orders can be given while paused. Click a man to inspect his wounds. 1, 2, 3 set the speed.</li>
         <li><b>R</b> opens the radio: mortars, artillery, gunship, air strike, medevac, resupply, smoke. The RTO must be within 30 m of you.</li>
         <li>Brown dots are trunks, grey are rocks: hard cover. Light green blobs are foliage: hides you but bullets pass through.</li>
-        <li>Route (quick / trail / direct), pace, formation, fire discipline and point man are set per squad in the bar at the bottom.</li>
-      </ul>`, [['Begin', () => { this.setSpeed(2); }], ['Menu', () => this.actions.menu()]]);
+        <li>Route, pace, formation, fire discipline and point man are set per squad in the bar at the bottom. Squad names on the map show their formation.</li>
+      </ul>`, [['Begin', () => { this.briefing = false; this.missionLive = true; this.setSpeed(2); this.coach(1); }], ['Menu', () => this.actions.menu()]]);
   }
   showResult() {
     const r = this.w.result, w = this.w;
-    const title = { held: this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', observed: 'Recon complete', compromised: 'Recon compromised', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time', withdrawn: 'Back at the base' }[r.outcome] || 'After action';
+    const away = r.enemyEscaped > (r.enemyKIA || 0) && r.enemyEscaped >= 3, title = { held: away ? 'Enemy driven off' : this.w.mission.title ? 'Fight won' : 'Ambush beaten', no_contact: 'Patrol complete', missed: 'Column slipped past', observed: 'Recon complete', compromised: 'Recon compromised', lt_down: 'Platoon leader down', ineffective: 'Platoon broken', timeout: 'Time', withdrawn: 'Back at the base' }[r.outcome] || 'After action';
     this.setSpeed(0); this.inspect = null; this.renderCard();
     const camp = this.actions.inCampaign && this.actions.inCampaign(), notes = camp ? this.actions.finish(r) : null;
+    this.coach(3);
     const men = r.men;
     const lab = (m) => `${m.rank} ${m.name}`;
     const last = (m) => (m.wounds.length ? m.wounds[m.wounds.length - 1] : null);
@@ -459,6 +567,7 @@ export class UI {
       <tr><td>Enemy dead or down</td><td>${r.enemyKIA} of ${r.enemyTotal}</td></tr>
       <tr><td>Enemy slipped away</td><td>${r.enemyEscaped}</td></tr>
       <tr><td>Rounds fired (you / them)</td><td>${r.usRounds} / ${r.enemyRounds}</td></tr></table>
+      <h3>What your orders did</h3><ul class="rl">${orderReview(w).map((l) => `<li>${l}</li>`).join('')}</ul>
       <h3>Killed in action</h3>${list(kia, (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}${m.dow ? ', died of wounds' : ''}</span><br><i>${last(m) ? last(m).sev + ' ' + last(m).what + ', ' + last(m).loc : 'cause unknown'}</i></li>`)}
       <h3>Wounded</h3>${list(wia, (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}, ${m.status === 'down' ? (m.stabilized ? 'down, stabilized' : 'down, still bleeding') : 'still fighting'}</span><br><i>${wtxt(m)}</i></li>`)}
       ${evac.length ? `<h3>Evacuated by medevac</h3>${list(evac, (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}</span><br><i>${wtxt(m)}</i></li>`)}` : ''}
@@ -466,5 +575,7 @@ export class UI {
       <h3>By squad</h3><table class="aar">${Object.entries(sq).map(([n, s]) => `<tr><td>${n}</td><td>${s.n} men · ${s.kia} KIA · ${s.wia} WIA · ${s.kills} kills</td></tr>`).join('')}</table>
       <h3>Kills</h3>${list(killers.slice(0, 6), (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}</span> ${m.kills} kill${m.kills > 1 ? 's' : ''} <i>(${m.shots} rounds, ${m.hits} hits)</i></li>`)}`,
       camp ? [['Back to the firebase', () => this.actions.next()], ['Menu', () => this.actions.menu()]] : [['New patrol', () => this.actions.restart(false)], ['Same ground again', () => this.actions.restart(true)], ['Menu', () => this.actions.menu()]]);
+    // leaving the result screen ends the mission view: menus and base screens get a plain background
+    for (const b of this.modal.querySelectorAll('.btns button')) { const f = b.onclick; b.onclick = (e) => { this.missionLive = false; return f && f.call(b, e); }; }
   }
 }

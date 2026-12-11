@@ -1,6 +1,7 @@
 // Canvas drawing. Reads world state, never changes it.
 import { isActive } from '../sim/units.js';
 import { visionRanges, RAYS } from '../sim/visibility.js';
+import { contactMarks } from '../sim/marks.js';
 
 export const EL_COLORS = { hq: '#f2efe0', sq1: '#e6b93f', sq2: '#6fb5e8', sq3: '#b58ae0', wpn: '#e98a3c' };
 const PX_PER_M = 4;
@@ -64,6 +65,12 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
   ctx.imageSmoothingEnabled = zoom < 6;
   ctx.drawImage(mapCv, cam.sx(0), cam.sy(0), mapCv.width * s, mapCv.height * s);
   if (w.night) drawNight(ctx, cam, w);
+  { // the edge of the playable area: a pale line and a label, so the dark strip outside the map does not look like a drawing fault
+    const x0 = cam.sx(0), y0 = cam.sy(0), x1 = x0 + mapCv.width * s, y1 = y0 + mapCv.height * s;
+    ctx.strokeStyle = 'rgba(230,185,63,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([10, 6]); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(230,185,63,0.75)'; ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'left';
+    if (x0 > 4 && x0 < cam.w - 150) ctx.fillText('EDGE OF THE AREA', x0 + 6, Math.min(Math.max(y0 + 16, 70), cam.h - 160));
+  }
   if (ui.fog) drawFog(ctx, cam, w);
 
   // ordered destinations
@@ -71,22 +78,38 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
   for (const el of w.elements) {
     const o = el.order; if (!o || !('x' in o) || !el.act) continue;
     const L = el.units.find(isActive); if (!L) continue;
-    ctx.strokeStyle = EL_COLORS[el.id]; ctx.globalAlpha = el === ui.sel ? 0.95 : 0.45;
+    ctx.strokeStyle = EL_COLORS[el.id]; ctx.globalAlpha = ui.isSel(el) ? 0.95 : 0.45;
     ctx.beginPath(); ctx.moveTo(cam.sx(L.x), cam.sy(L.y)); ctx.lineTo(cam.sx(o.x), cam.sy(o.y)); ctx.stroke();
     ctx.setLineDash([]); ctx.beginPath(); ctx.arc(cam.sx(o.x), cam.sy(o.y), 5, 0, 7); ctx.stroke();
     if (o.type === 'suppress' || o.type === 'assault') { ctx.beginPath(); ctx.moveTo(cam.sx(o.x) - 8, cam.sy(o.y)); ctx.lineTo(cam.sx(o.x) + 8, cam.sy(o.y)); ctx.moveTo(cam.sx(o.x), cam.sy(o.y) - 8); ctx.lineTo(cam.sx(o.x), cam.sy(o.y) + 8); ctx.stroke(); }
     if (o.type === 'overwatch') { // field of fire wedge
       const a0 = Math.atan2(o.y - L.y, o.x - L.x), R = Math.min(90, Math.hypot(o.x - L.x, o.y - L.y) + 25) * zoom;
-      ctx.fillStyle = EL_COLORS[el.id]; ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.moveTo(cam.sx(L.x), cam.sy(L.y)); ctx.arc(cam.sx(L.x), cam.sy(L.y), R, a0 - 0.6, a0 + 0.6); ctx.closePath(); ctx.fill(); ctx.globalAlpha = el === ui.sel ? 0.95 : 0.45;
+      ctx.fillStyle = EL_COLORS[el.id]; ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.moveTo(cam.sx(L.x), cam.sy(L.y)); ctx.arc(cam.sx(L.x), cam.sy(L.y), R, a0 - 0.6, a0 + 0.6); ctx.closePath(); ctx.fill(); ctx.globalAlpha = ui.isSel(el) ? 0.95 : 0.45;
     }
     ctx.setLineDash([6, 5]);
   }
   ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // where the platoon thinks the enemy is: a ring for an estimate (its size is the error), a diamond where a man was actually seen
+  for (const c of contactMarks(w)) {
+    const pulse = 0.5 + 0.5 * Math.sin(w.time * 5), fade = Math.max(0.3, 1 - c.age / 22), x = cam.sx(c.x), y = cam.sy(c.y), r = c.r * zoom;
+    ctx.strokeStyle = `rgba(255,110,80,${fade * (0.55 + 0.4 * pulse)})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    if (c.vis) { ctx.fillStyle = `rgba(255,90,70,${fade})`; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.fill(); }
+    else { ctx.fillStyle = `rgba(255,140,100,${fade})`; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', x, y + 4); }
+  }
+  // orders still on their way: a ghost marker with the seconds left, so the player sees at once that the order was taken
+  for (const po of w.pendingOrders) {
+    const sp = po.spec; if (!sp || !('x' in sp) || !po.el.act) continue;
+    const col = EL_COLORS[po.el.id], secs = Math.max(0, po.t - w.time);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = 0.8; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.arc(cam.sx(sp.x), cam.sy(sp.y), 7, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '700 10px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText(secs.toFixed(0) + 's', cam.sx(sp.x), cam.sy(sp.y) - 11);
+    ctx.globalAlpha = 1;
+  }
   // queued waypoints: numbered chain after the current order
   for (const el of w.elements) {
     if (!el.queue || !el.queue.length || !el.act) continue;
     let px = el.order && 'x' in el.order ? el.order.x : null, py = el.order && 'x' in el.order ? el.order.y : null;
-    ctx.strokeStyle = EL_COLORS[el.id]; ctx.fillStyle = EL_COLORS[el.id]; ctx.lineWidth = 1.5; ctx.globalAlpha = el === ui.sel ? 0.95 : 0.5;
+    ctx.strokeStyle = EL_COLORS[el.id]; ctx.fillStyle = EL_COLORS[el.id]; ctx.lineWidth = 1.5; ctx.globalAlpha = ui.isSel(el) ? 0.95 : 0.5;
     el.queue.forEach((q, i) => {
       if (!('x' in q)) return;
       if (px != null) { ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(cam.sx(px), cam.sy(py)); ctx.lineTo(cam.sx(q.x), cam.sy(q.y)); ctx.stroke(); ctx.setLineDash([]); }
@@ -160,7 +183,7 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
   const r = Math.max(3.2, 0.85 * zoom);
   for (const u of w.usUnits) if (!isActive(u) && u.status !== 'gone') drawCasualty(ctx, cam, u, r);
   for (const el of w.elements) {
-    const col = EL_COLORS[el.id], selected = el === ui.sel;
+    const col = EL_COLORS[el.id], selected = ui.isSel(el);
     for (const u of el.units) {
       if (!isActive(u)) continue;
       const x = cam.sx(u.x), y = cam.sy(u.y);
@@ -205,7 +228,7 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
     }
     if (zoom > 2.2) {
       const L = el.units.find(isActive);
-      if (L) { ctx.fillStyle = col; ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText((el.fmtShown && w.pack.doctrine.formations ? w.pack.doctrine.formations.types[el.fmtShown].icon + ' ' : '') + el.name.replace(' Squad', '').replace('Platoon ', ''), cam.sx(L.x), cam.sy(L.y) - r - 6); }
+      if (L) { ctx.fillStyle = col; ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillText(el.name.replace(' Squad', '').replace('Platoon ', '') + (el.fmtShown && w.pack.doctrine.formations ? ' · ' + w.pack.doctrine.formations.types[el.fmtShown].name.toLowerCase() : ''), cam.sx(L.x), cam.sy(L.y) - r - 6); }
     }
   }
 

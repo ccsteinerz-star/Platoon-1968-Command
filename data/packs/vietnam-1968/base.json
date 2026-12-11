@@ -625,7 +625,7 @@
    },
    {
     "title": "The company",
-    "text": "You are assigned to Company, 2nd Platoon. The company commander, {co_rank} {co_name}, gives you ten minutes: the platoon is short of men, the area is quiet one week and not the next, and he expects you to learn fast.",
+    "text": "You are assigned to Bravo Company, 2nd Platoon. The company commander, {co_rank} {co_name}, gives you ten minutes: the platoon is short of men, the area is quiet one week and not the next, and he expects you to learn fast.",
     "choices": [
      {
       "label": "Say little and listen",

@@ -6,6 +6,7 @@ const want = Number(process.argv[2] || 4);
   const b = await chromium.launch(); const errs = []; let fails = 0, missions = 0, ended = false;
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.on('pageerror', (e) => errs.push(e.message));
+  await p.addInitScript(() => { try { localStorage.setItem('pc_autopause', 'off'); } catch (e) { /* none */ } }); // the game would pause and move the camera at the first contact, under the test's clicks
   await p.goto('file:///home/user/Platoon-1968-Command/index.html'); await p.waitForTimeout(400);
   await p.getByText('New campaign').click(); await p.waitForTimeout(300);
   await p.fill('#lt-name', 'James Whitaker'); await p.fill('#lt-town', 'Dayton, Ohio');

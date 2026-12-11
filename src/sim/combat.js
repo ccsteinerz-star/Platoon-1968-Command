@@ -8,7 +8,7 @@ const OUT = { t: 0 };
 
 export function damage(w, u, amount, from, kind, wound) {
   if (!isLive(u) || u.status === 'dead') return;
-  if (u.side === 'us' && !u.hurtKind) { u.hurtKind = kind; w.hurtBy[kind] = (w.hurtBy[kind] || 0) + 1; } // what first hurt each of our men: the share of casualties by cause
+  if (u.side === 'us' && !u.hurtKind) { u.hurtKind = kind; u.hurtT = w.time; w.hurtBy[kind] = (w.hurtBy[kind] || 0) + 1; } // what first hurt each of our men: the share of casualties by cause
   if (u.shieldUntil > w.time) return; // the rounds pass him (see ambush.column.slip)
   const wd = w.pack.doctrine.wounds;
   if (u.isLt) amount *= (wd.ltFactor || 1) * (wd.ltEarly && w.time < wd.ltEarly.seconds ? wd.ltEarly.factor : 1); // the first minute: the men around him take the fire first

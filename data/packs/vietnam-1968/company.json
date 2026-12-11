@@ -1,7 +1,7 @@
 {
  "_note": "The firebase and the company commander. Each campaign day the CO hands the platoon a task. A task = a mission (map and enemy from missions.json) plus the words around it. `pref` is the area intensity (0 quiet .. 1 hot) where the task is most likely. `light` tasks are the only ones given when the platoon is understrength. A task with `quiet` (a chance, 0 to 1) can turn into a quiet day with no enemy at all; the chance falls as the area gets hotter (`quiet.pivot`, `quiet.slope`).",
  "firebase": {
-  "name": "Firebase Ripcord Two",
+  "name": "Firebase Cutlass",
   "note": "fictional"
  },
  "commander": {

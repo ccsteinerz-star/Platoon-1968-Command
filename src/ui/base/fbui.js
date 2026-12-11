@@ -26,7 +26,7 @@ export function strip(pack, campaign) {
   const mor = platoonMorale(pack, d), orders = (d.orders || []).length, late = (d.orders || []).filter((o) => o.late).length, un = unreadCount(d);
   const bits = [
     `<b>${dateOf(pack, d.cal)}</b> · day ${d.cal + 1}`, dy ? `${dy.left ? D.blockNames[Math.min(D.blockNames.length - 1, D.blocks - dy.left)] : 'night'}` : '',
-    `Platoon <b>${fit}</b> fit${hurt ? `, ${hurt} hurt` : ''}${vac ? `, ${vac} short` : ''}`,
+    `Platoon <b>${fit}</b> fit${hurt ? `, ${hurt} hurt` : ''}${vac ? `, ${vac} slot${vac === 1 ? '' : 's'} empty` : ''}`,
     `Morale <b style="color:${moraleColor(mor)}">${moraleWord(mor)}</b>`,
     f ? `${f.site} <b>${Math.round(defenseOf(pack, f) * 100)}%</b> built` : (campaign.loc(pack) === 'rear' ? 'Rear base' : ''),
     dy && dy.open ? '<b style="color:#e0b43c">Tasking open</b>' : '',
