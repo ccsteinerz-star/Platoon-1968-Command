@@ -166,3 +166,6 @@ Planned (not done yet), grouped:
 - **Field camps (multiday patrols) need a larger, possibly persistent map.** That is Dylan's vision for the Alpha. Until then field camps stay deferred.
 - **Missing from the plan:** the VC/NVA as an organization (their own logistics, strength, alertness and plans), and the rest of the company and battalion having their own logistical situation, including vehicles.
 - Before choosing a direction, the open questions are collected in `docs/QUESTIONS.md` for Dylan to fill in.
+
+## ASSUMPTION: body recovery policy (decided 2026-12-11, no source found)
+No manual in docs/references covers recovering dead. The game will model a plausible policy: the platoon always tries to bring its dead out; sometimes it is impossible (under fire, no time, no lift); and the Lieutenant's choice (carry, wait for a helicopter, leave and mark) has real morale and trust effects. This is flagged as an assumption until a source (memoir, manual) is found.

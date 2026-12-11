@@ -103,9 +103,14 @@ Plain English. Each item has a tag: **[Beta]** for the 60-day beta, **[Alpha]** 
 79. **Packaging [later]:** browser now; Windows exe wrapper later (docs/PACKAGING.md). Godot is not planned.
 80. **Reports in plain English, longer, ask first when a change moves balance a lot** (Dylan's rules).
 
-## 5. Questions I need answered before the risky items (balance changes)
-- **Q1 Ambush target:** the Marine manual says an ambush on a jungle trail never gets everyone. Do you want "most die, some always escape" or "all die if you do it perfectly"?
-- **Q2 Mines:** the real figure was 38 percent (1968) of casualties. Do you want that, or lower for fun?
-- **Q3 LT death rate:** your target is 65 percent LT dead over a 60-day beta. Right now it is about 1 in 8 on a patrol. Confirm this is a campaign rate, not per patrol.
-- **Q4 Region:** Quang Tri / I Corps (best documented, Marine and Army, DMZ, A Shau nearby) is my suggestion; confirm.
-- **Q5 Body recovery:** I could not find a source. Do you know of a memoir or manual, or should I model a plausible policy and flag it?
+## 5. Decisions already made (answers to the five balance questions, Dylan 2026-12-11)
+- **Q1 Ambush yield: DECIDED.** Most die, some always escape. A perfect setup kills 60 to 80 percent of the kill-zone casualties; a poor setup 20 to 40 percent. Anyone outside the kill zone can escape. (Phase 2 tunes to this; scorecards track it.)
+- **Q2 Mines: DECIDED.** Use the real share of casualties: about a third overall, up to 37.7 percent for Marines in I Corps in 1968, lower in heavy fighting. Mines mostly wound and rarely kill. The player can reduce risk through point man skill, spacing, route choice and engineers.
+- **Q3 LT casualties: DECIDED.** The 65 percent target means "the LT is downed (wounded or killed) at least once in the 60-day campaign". Count missions per campaign and tune the per-patrol rate (about 1 in 12 if 12 patrols, 1 in 20 if 20). Wounded and killed are separated in the stats.
+- **Q4 Region: DECIDED.** Quang Tri and Thua Thien, I Corps.
+- **Q5 Body recovery: DECIDED.** No source exists, so model a plausible policy (always try, sometimes impossible, a real decision with morale effects) and flag it as an ASSUMPTION in docs/ROADMAP.md.
+
+## 6. Progress log (live checklist; update after each item)
+- Phase 0 audit: in progress (dead exports removed, `.claude/settings.json` deny rules, four skills, CLAUDE.md trimmed; waiting on full suite before commit).
+- Phase 1 to 3: not started.
+- Working rules from Dylan's safeguards: build thin first, commit after every item, after every batch run all tests + git tag (e.g. beta-batch-2) + short report in docs/BATCH_REPORTS.md; stop and write down what broke if tests fail after a few attempts; never leave the game unplayable between commits; do not delete anything outside the Phase 0 audit commit; do not edit docs/VISION.md; after a clear or compaction re-read this file, CLAUDE.md and docs/VISION_V2.md.
