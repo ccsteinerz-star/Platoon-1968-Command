@@ -9,6 +9,22 @@ Plain English. Each item has a tag: **[Beta]** for the 60-day beta, **[Alpha]** 
 - Missions: patrol contact, ambush (own and enemy), bunker complex, hot LZ, sniper, mine trail, cache, road, bridge, cordon (retelling), LZ hold, recon, dustoff PZ.
 - Tools: full test suite plus fuzz, autonomous playtest harness, new content review tool.
 
+## 0b. NEW-PLAYER TOP FIXES (do these first; full reasoning in docs/NEW_PLAYER_AUDIT.md)
+From the first-15-minutes audit (about 25 clicks and 6 to 7 idle in-game days before the first shot; 12 clicks to react to one contact; the same patrol loses 2.9 men with no orders and 2.8 with sensible orders, so skill is invisible). Order is by impact. Items marked ASK change balance, so ask Dylan first.
+- [ ] N1. Auto-pause on the first contact of a mission (setting, default on), camera snaps to the contact, any key resumes; Begin starts paused or at 1x, not 2x. [S]
+- [ ] N2. Contact marker: when a squad takes fire, a pulsing ring on the map at the estimated enemy position (size = uncertainty) for about 30 s; click it to suppress. Block Assault with no known target ("No target known"). [M]
+- [ ] N3. Platoon intent orders, one click each: Fix them, Flank, Break contact, Hold what you have (the platoon sergeant and squad leaders do the detail, with normal command delay). [M]
+- [ ] N4. Multi-select squads (shift-click, drag, number keys 1 to 5, select all rifle squads); one order goes to all selected. [S to M]
+- [ ] N5. Orders show on the map at once (dashed until they arrive, solid after) and a countdown on the card; stop banners drawing over the log; merge repeated "Taking fire" lines into one updating line; casualty lines always kept. [S]
+- [ ] N6. The platoon sergeant proposes one plan at contact with a single Do it button (Enter), using the N3 orders. [M]
+- [ ] N7. Result screen: "What your orders did" lines; say "driven off" when most of the enemy escaped instead of "won". [M]
+- [ ] N8. First mission on day 1 or 2; merge the four arrival scenes into one; no end-of-day confirmation when nothing is pending; "Advance to next tasking" skips idle days. [M]
+- [ ] N9. ASK: make good orders pay and bad ones cost (fix plus flank on a known position should clearly beat doing nothing; assaulting an unseen position should cost men). [M, balance]
+- [ ] N10. First-mission guidance (three short prompts) and a shorter briefing with a Controls button. [M]
+- [ ] N11. Standing orders panel (when we make contact: return fire and hold, fix and flank, break contact; fire discipline; spacing) with a one-word summary on each squad card; route, pace, formation, technique under "More". [M]
+- [ ] N12. Explain the numbers: tooltips for battalion standing, trust, stress, intelligence rating, map letters (I, Z, V, DOC), the yellow dashed line; replace the word "blocks" with periods of the day. [S]
+- [ ] N13. Small fixes: two people named Captain Hollis; "assigned to Company" has no company letter; "Firebase Ripcord Two" is a 1970 name; hide the debug mission id outside ?dev=1; menus on a plain background; the black strip on the left of the map; the "Take command" button shows what is missing and a Surprise me button; the rear-base hub shows only places with something pending and pins End the day. [S each]
+
 ## 1. Fix first: things broken or wrong now
 1. **Ambush yield [Beta, M, ASK]:** a prepared ambush kills about 2 of 24. Dylan wants the machine gun near 1,000 rounds and most of the column dead. The Marine manual says part of the enemy always escapes a jungle ambush because of limited fields of fire. Needs agreement on the target (see question Q1).
 2. **Weapons squad and rifle squads engaging [Beta, M]:** rifle squads fired 0 to 10 rounds in test ambushes because enemies were beyond their sight. Fix sight and engagement at kill-zone range, then retest.
@@ -114,5 +130,6 @@ Plain English. Each item has a tag: **[Beta]** for the 60-day beta, **[Alpha]** 
 - [x] Phase 0 audit: done (commits 2a9316c, 8adb57c). Dead exports removed, read-exclusion settings, four skills, CLAUDE.md trimmed. Kept: dist/game.js, browser tests, loadpack test (Dylan's answers).
 - [x] Phase 1 measurement: ambush scorecard tool `tools/ambush_card.mjs` (bots: perfect, good, poor, early, late, loud, lazy; baselines in `tests/baseline/`), self-review tool now has a Judge section against the targets (`node tools/review.mjs 2 60 --ambush`), ambush test bot fixed.
 - [x] Phase 2 balance fixes: done (commits 090392b, 5540a82; report in docs/BATCH_REPORTS.md). Ambush yield 71%/31% (perfect/poor), rifle squads fire 1,500 rounds not 90, night attack lower (dug-in baseline 50%, first attack 3+ days after mortars), mines 19-23% of serious casualties and mostly wound, LT down-or-killed about 50-67% of campaigns. OPEN for Dylan: overall losses for a careful player are 17-24 per campaign vs target 10-15; bunker single-mission empty chance; LT 'any wound' vs 'down or killed'.
+- [x] New-player audit written (docs/NEW_PLAYER_AUDIT.md); top fixes N1 to N13 added as section 0b at the front of this plan. None built yet.
 - [ ] Phase 3 remaining fix-first items: not started.
 - Working rules from Dylan's safeguards: build thin first, commit after every item, after every batch run all tests + git tag (e.g. beta-batch-2) + short report in docs/BATCH_REPORTS.md; stop and write down what broke if tests fail after a few attempts; never leave the game unplayable between commits; do not delete anything outside the Phase 0 audit commit; do not edit docs/VISION.md; after a clear or compaction re-read this file, CLAUDE.md and docs/VISION_V2.md.
