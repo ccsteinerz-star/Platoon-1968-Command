@@ -1629,7 +1629,9 @@ function driveElement(w, el, dt) {
     return;
   }
   // halt / hold: close up in place
-  const inContact = inContactFor(w, el);
+  // men told to hold fire or wait for the signal lie still while nobody has fired or been hit: they do not wander off to better cover just because the enemy came into view (an ambush line waiting for the column)
+  const stillQuiet = (el.fireMode === 'hold' || el.fireMode === 'signal') && type === 'hold' && w.time - w.usFiredT > 25 && !act.some((u) => u.supp > 5 || w.time - u.hitT < 10);
+  const inContact = !stillQuiet && inContactFor(w, el);
   const post = type === 'hold' || inContact ? 'prone' : 'crouch';
   const hctx = formCtx(w, el, L, o && o.formation ? o : null);
   if (hctx) { el.spNow = meanSpacing(act); keepOrder(w, el, act, L); }

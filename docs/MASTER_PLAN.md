@@ -111,6 +111,8 @@ Plain English. Each item has a tag: **[Beta]** for the 60-day beta, **[Alpha]** 
 - **Q5 Body recovery: DECIDED.** No source exists, so model a plausible policy (always try, sometimes impossible, a real decision with morale effects) and flag it as an ASSUMPTION in docs/ROADMAP.md.
 
 ## 6. Progress log (live checklist; update after each item)
-- Phase 0 audit: in progress (dead exports removed, `.claude/settings.json` deny rules, four skills, CLAUDE.md trimmed; waiting on full suite before commit).
-- Phase 1 to 3: not started.
+- [x] Phase 0 audit: done (commits 2a9316c, 8adb57c). Dead exports removed, read-exclusion settings, four skills, CLAUDE.md trimmed. Kept: dist/game.js, browser tests, loadpack test (Dylan's answers).
+- [x] Phase 1 measurement: ambush scorecard tool `tools/ambush_card.mjs` (bots: perfect, good, poor, early, late, loud, lazy; baselines in `tests/baseline/`), self-review tool now has a Judge section against the targets (`node tools/review.mjs 2 60 --ambush`), ambush test bot fixed.
+- [ ] Phase 2 balance fixes: not started.
+- [ ] Phase 3 remaining fix-first items: not started.
 - Working rules from Dylan's safeguards: build thin first, commit after every item, after every batch run all tests + git tag (e.g. beta-batch-2) + short report in docs/BATCH_REPORTS.md; stop and write down what broke if tests fail after a few attempts; never leave the game unplayable between commits; do not delete anything outside the Phase 0 audit commit; do not edit docs/VISION.md; after a clear or compaction re-read this file, CLAUDE.md and docs/VISION_V2.md.
