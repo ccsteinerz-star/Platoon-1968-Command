@@ -159,3 +159,10 @@ Planned (not done yet), grouped:
 - **Interactions that make sense:** check every rear and camp choice for timing sense (nothing "before going forward" unless a tasking is near); replace placeholder choices with ones that have real stakes; more things to do with the men.
 - Squad work details feel forced: rethink as requests from the NCOs the LT approves or overrides.
 - Bunker fights in single missions "do not make sense": need a concrete repro from Dylan's friend; until then, bunker fights are being watched by `tools/review.mjs`.
+
+
+## Dylan's notes, 2026-12-11 (direction, not yet scheduled)
+- **Emergent story, not a set story.** Traits, scars, medals, rivalries and anything else that could become a story must be dynamic: by the end of a tour there is no authored plot, only the emergent story of a platoon lieutenant deep in Vietnam, built from what actually happened. Design every system (traits, events, relationships, awards) so it can both react to and generate story.
+- **Field camps (multiday patrols) need a larger, possibly persistent map.** That is Dylan's vision for the Alpha. Until then field camps stay deferred.
+- **Missing from the plan:** the VC/NVA as an organization (their own logistics, strength, alertness and plans), and the rest of the company and battalion having their own logistical situation, including vehicles.
+- Before choosing a direction, the open questions are collected in `docs/QUESTIONS.md` for Dylan to fill in.
