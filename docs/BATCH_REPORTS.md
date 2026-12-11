@@ -26,3 +26,42 @@
 Against your decision (perfect 60 to 80 percent of kill-zone casualties, poor 20 to 40): perfect is 100 percent and poor is 100 percent of one man, so the yield needs work in Phase 2, mostly "some always escape" and the rifle squads barely firing.
 
 **Test first:** open the ambush mission (`index.html?mission=ambush_set`), put the squads in a line beside the trail, hold fire, and watch whether the point man walks into your men.
+
+## Phase 2: balance fixes (before and after)
+
+All numbers come from the new measuring tools: `node tools/ambush_card.mjs 12 perfect|good|poor`, `node tools/night_card.mjs 12`, `node tools/campaign_card.mjs 6 60 4` (plays 18 whole 60-day campaigns on four cores), and `node tools/review.mjs 4 60 --ambush` (the Judge section). You can try any single number without editing data: `PACK_TWEAK='{"doctrine.wounds.ltFactor":0.5}' node tools/campaign_card.mjs 6 60 4`.
+
+### 1. Ambush yield (your decision: most die, some always escape; perfect 60 to 80 percent of the kill zone, poor 20 to 40)
+- **Before:** a perfect setup killed 100 percent of the men in its kill zone (12 of 24 overall) and a poor one about 3 men.
+- **What changed:** when the ambush opens, a fraction of the column (25 percent when we spring it, 55 percent when they spot us first) are men who were never really in the kill zone: behind a bend, a deadfall, or a man who took the burst. The rounds pass them, they are not pinned, and they go to ground and crawl off into the jungle at right angles to the trail until they are out of sight. Everyone else behaves as before. Settings are in `missions.json`, under `enemy.ambush.column` (`slip`, `disperse`, `dive`).
+- **After (12 runs each):** perfect setup 71 percent of the kill zone (9.6 of 24 down, 14.4 escaped), poor setup 31 percent, real-orders "good" setup 35 percent. Our losses fell slightly.
+- Machine guns still fire only about 370 rounds in the ambush, not your target of about 1,000: the fight is over in about ten seconds. Getting to 1,000 needs sustained covering fire, which is part of Batch 4 (fire distribution by doctrine).
+
+### 2. Rifle squads firing 0 to 10 rounds
+- **Cause:** squads set to "wait for the signal" only fired at enemies they could see themselves. In jungle at that range they usually could not, so they never shot at all.
+- **Fix:** once the machine guns open, men on signal now also fire at the places where enemy fire and movement are known, the way men in a real ambush fire into the kill zone.
+- **Before and after:** rifle squads in the perfect ambush went from 90 to about 1,500 rounds.
+
+### 3. Night attack too deadly
+- **Cause:** on a bare hill only 15 percent of the men were dug in. Every man scrapes himself a hole at a night position, whether or not the firebase has been built.
+- **Changes:** a baseline of 50 percent of men dug in (`slice.json`, `nights.baseCover`), and the first night attack now comes at least three days after the mortaring (was one), so the hill has some digging in.
+- **Before and after (passive platoon, free fire, 12 runs):** bare hill 0.8 killed + 1.5 down became about 0.2 killed + 1.1 down; hill with some pits 0.3 + 1.3 became about 0.0 + 0.7; fully built hill about 0.2 + 0.3 (unchanged: it was already fine).
+- **Still true:** night attacks are about a quarter of all losses in a campaign (about 5 attacks in 60 days). See the open question below on the overall budget.
+
+### 4. Mines
+- **Before:** mines caused about 3 percent of serious casualties. Only the mine mission and the cache and road tasks had any.
+- **Changes:** every walking patrol now has mines on the trail (patrol, sniper, bunkers approach, escort, cordon, plus road and cache as before). The man on a mine used to die in 28 percent of blasts; now 14 percent (28 of 200 in the test), the rest are wounded, most badly enough to need evacuation. The point man's skill now counts: a veteran finds mines about twice as often as a seasoned man and a green man about half as often (test: 59 against 49 mines found of 60). The Lieutenant follows in the footsteps of the men ahead of him more reliably.
+- **Ways the player reduces risk:** the point man, spacing between men (the blast falls off over a few metres), going off the trail (mines are only on the trail), engineers, and probing or blowing a mine in place.
+- **After:** mines are 19 to 23 percent of killed-or-down casualties in whole-campaign runs (target: about a third overall, less in heavy fighting).
+
+### 5. Lieutenant casualties
+- **Your definition:** the LT is downed at least once in the 60-day campaign, tuned to about 65 percent.
+- **Result with no change needed:** with "downed" meaning down or killed (not a light wound), the LT is downed in about 50 to 67 percent of campaigns (8 of 12 in one set, 9 of 18 in another), about 1 mission in 20 to 25. Any wound at all happens in about 90 percent of campaigns.
+- **Reported separately now:** wounded and fighting on, down (needs evacuation), and killed. Killed alone is about 17 to 33 percent of campaigns.
+- **Question for you:** does "downed (wounded or killed)" mean any wound, or only a wound serious enough to take him out of the fight? If any wound counts, we are at about 90 percent and the LT's damage would need to come down. I left it as "down or killed".
+
+### 6. Bunker fights in single missions
+- I could not find a bunker fight showing up in any other mission: bunkers exist only in the bunker complex. What I did find: as a single mission the bunker complex is always fully occupied, and a plain assault bot loses about 7 men for about 3 enemy. In the campaign about half the bunker tasks are empty. **Question for you:** should the single-mission bunker complex sometimes be empty too (like the campaign)? I did not change it.
+
+### Open balance question (needs your decision)
+Whole-campaign runs of a careful player lose about 17 to 24 men killed or seriously wounded in 60 days; your target is 10 to 15. Reckless and neglectful play loses 25 to 35, which is right. About 30 percent of the careful total is night attacks, 15 percent is mines on the road task, and about 20 percent is the hot-LZ and medevac missions. A further cut means making enemy forces smaller or fights rarer across the board, which moves balance a lot, so I stopped here. My recommendation: cut the strength of hot LZ and medevac fights by a quarter and reduce night attacks to two per firebase. Say yes and I will do it and re-measure.

@@ -35,7 +35,7 @@ const clearGround = (w, dens) => { const g = w.map.grid; g.density.fill(dens); g
   clearGround(w, 0.12); e.techShown = 'traveling'; const dense = spacingFor(w, e, 'wedge', L);
   clearGround(w, 0); const open = spacingFor(w, e, 'wedge', L);
   ok(open > dense * 1.5, `open ground spreads the men, dense jungle closes them up (${open.toFixed(1)} m vs ${dense.toFixed(1)} m)`);
-  const w2 = mk(6); clearGround(w2, 0.02); const e2 = w2.elById.sq1; e2.techShown = 'traveling'; const base = spacingFor(w2, e2, 'stagger', e2.units[0]);
+  const w2 = mk(6); w2.mission.hazards = null; clearGround(w2, 0.02); const e2 = w2.elById.sq1; e2.techShown = 'traveling'; const base = spacingFor(w2, e2, 'stagger', e2.units[0]);
   w2.mission.hazards = { ...(w2.mission.hazards || {}), mines: 3 }; const mined = spacingFor(w2, e2, 'stagger', e2.units[0]);
   ok(mined > base * 1.2, `a mine threat widens the interval (${base.toFixed(1)} to ${mined.toFixed(1)} m)`);
   e2.techShown = 'bounding'; w2.mission.hazards.mines = 0; ok(spacingFor(w2, e2, 'stagger', e2.units[0]) < base, 'expected contact tightens it a little');

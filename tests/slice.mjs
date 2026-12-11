@@ -26,6 +26,7 @@ ok(quiet > 0 && quiet < 40, `sometimes nobody is hurt (${quiet} of 40)`);
   for (let i = 0; i < 25; i++) { c.endDay(pack); if (c.d.task && c.d.task.night && c.d.pending) { sawNight = true; if (c.d.task !== last) { nights++; last = c.d.task; } const w = new World({ pack, seed: 3, missionId: c.missionId(pack), roster: c.rosterView(), task: c.task(pack) }); ok(w.night === true, 'the night attack is played at night'); c.d.pending = false; c.d.task = null; if (nights >= 1) break; } }
   ok(sawNight, 'a night attack is handed out after the mortaring'); }
 { const c = mk(6); let n = 0; for (let i = 0; i < 40; i++) { c.endDay(pack); if (c.d.task && c.d.task.night && c.d.pending && c.d.task !== c._lastN) { n++; c._lastN = c.d.task; } c.d.pending = false; c.d.task = null; } ok(n === pack.slice.nights.count, `${pack.slice.nights.count} night attacks come and then stop (${n})`); }
+ok(pack.slice.nights.gap[0] >= 3, `the first night attack comes at least three days after the mortaring, time to dig in (gap ${pack.slice.nights.gap.join(' to ')})`);
 // 3. night sight and flares
 { const w = new World({ pack, seed: 9, missionId: 'firebase_attack', task: { override: { night: true } } }); const w0 = new World({ pack, seed: 9, missionId: 'firebase_attack' });
   const u = w.usUnits.find((x) => !x.isLt), u0 = w0.usUnits.find((x) => !x.isLt);

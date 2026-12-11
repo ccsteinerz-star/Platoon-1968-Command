@@ -82,19 +82,19 @@
     {
      "to": 1.6,
      "w": {
-      "killed": 0.28,
-      "critical": 0.42,
-      "serious": 0.25,
-      "light": 0.05
+      "killed": 0.14,
+      "critical": 0.4,
+      "serious": 0.31,
+      "light": 0.15
      }
     },
     {
      "to": 4,
      "w": {
-      "killed": 0.06,
-      "critical": 0.2,
+      "killed": 0.03,
+      "critical": 0.15,
       "serious": 0.4,
-      "light": 0.34
+      "light": 0.42
      }
     },
     {
@@ -179,7 +179,7 @@
   }
  },
  "mineHandling": {
-  "ltAvoid": 0.75,
+  "ltAvoid": 0.9,
   "_note": "What happens when a man spots a mine. He halts the squad and reports; the player chooses (the game pauses). `expMult` scales the chance that an ordinary man (not the point man) spots one by experience. `probeTime` seconds, `probeRisk` the chance the probe sets it off (the prober takes the blast). `blowTime` seconds to place a charge and clear back. `engineerDelay` seconds until engineers arrive and lift every spotted mine. `avoidR` the distance men keep from a marked mine. `auto` is the decision when nobody is there to ask (tests and simulations).",
   "expMult": {
    "green": 0.7,

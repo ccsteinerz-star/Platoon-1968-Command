@@ -52,7 +52,17 @@
   "title": "Patrol into contact",
   "brief": "Battalion has sign of enemy movement along this trail. Walk the platoon to the checkpoint and stay alive. Your men follow the trail in a column; nothing says the trail is empty.",
   "startMessage": "2nd Platoon is moving out along the trail. Stay alert.",
-  "goal": "Reach the checkpoint, or beat whatever is waiting on the way."
+  "goal": "Reach the checkpoint, or beat whatever is waiting on the way.",
+  "hazards": {
+   "mines": 3,
+   "dmg": [
+    70,
+    170
+   ],
+   "findPoint": 0.3,
+   "findOthers": 0.03,
+   "_note": "Background mines and booby traps on every walking patrol: the enemy mined the trails the platoon walks (about a third of casualties in 1968, FMFRP 12-43 and Marine manual). gen.json varies the count."
+  }
  },
  "sniper_patrol": {
   "name": "Patrol into contact",
@@ -107,7 +117,16 @@
   "title": "Sniper on the trail",
   "brief": "A scout dog handler was killed on this trail yesterday by a single shooter. Walk the platoon through to the checkpoint. One or two men with scoped rifles are watching the trail from a long way off. You will not see them; find where the shots come from, and decide whether to push on, flank or call in fire.",
   "startMessage": "2nd Platoon is moving out. Battalion warns of a sniper on this trail.",
-  "goal": "Reach the checkpoint, or find and kill the snipers."
+  "goal": "Reach the checkpoint, or find and kill the snipers.",
+  "hazards": {
+   "mines": 3,
+   "dmg": [
+    70,
+    170
+   ],
+   "findPoint": 0.3,
+   "findOthers": 0.03
+  }
  },
  "mine_trail": {
   "name": "Patrol into contact",
@@ -228,7 +247,16 @@
   "title": "Bunker complex",
   "brief": "Aerial recon spotted a dug-in position off this trail: bunkers, spider holes, probably an NVA company element. Battalion wants it found and cleared. The occupants hold fire until you are close. Bunkers cut damage and hide them from view; mortars, artillery and the gunship work well here.",
   "startMessage": "2nd Platoon is moving out. Recon marks a bunker complex somewhere off this trail.",
-  "goal": "Clear the bunker complex."
+  "goal": "Clear the bunker complex.",
+  "hazards": {
+   "mines": 3,
+   "dmg": [
+    70,
+    170
+   ],
+   "findPoint": 0.3,
+   "findOthers": 0.03
+  }
  },
  "hot_lz": {
   "name": "Patrol into contact",

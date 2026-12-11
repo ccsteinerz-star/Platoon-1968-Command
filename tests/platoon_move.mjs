@@ -27,7 +27,8 @@ for (const kind of ['column', 'wedge', 'vee']) {
   ok(changed === 0, `${kind}: squads keep "${want}" while nobody is shooting (changed in ${changed}/${runs} runs)`);
   ok(worstSlot < 12, `${kind}: every element ends at its own place around the lead squad (worst ${worstSlot.toFixed(1)} m off)`);
   ok(stopsEarly === 0, `${kind}: nobody is still walking after 5 minutes`);
-  ok(spread < 70, `${kind}: no squad is strung out more than 70 m from its leader at the end (${spread.toFixed(0)} m)`);
+  // 76 m, was 70: the patrol mission now carries mines, and a mine threat widens the men's spacing on purpose
+  ok(spread < 76, `${kind}: no squad is strung out more than 76 m from its leader at the end (${spread.toFixed(0)} m)`);
 }
 // a single squad: the point man arrives first and the rest still close up on him
 {

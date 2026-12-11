@@ -26,7 +26,7 @@ export class World {
     this.queue = []; this.pendingOrders = [];
     this.smokes = []; this.flares = []; this.fires = []; this.craters = []; this.sfx = []; this.sfxId = 0;
     this.contacts = new Map(); this.threat = null; this.platContactT = -99; this.lastContactMsg = -99; this.lastFireMsg = -99;
-    this.escaped = 0; this.usFiredT = -99; this.result = null; this.clearT = null; this.startUs = 0;
+    this.escaped = 0; this.hurtBy = {}; this.usFiredT = -99; this.result = null; this.clearT = null; this.startUs = 0;
     this.map = generateMap({ terrain: pack.terrain, mission: this.mission, rng: this.rng });
     buildFriendly(this, this.mission);
     buildEnemy(this, this.mission);
@@ -75,7 +75,7 @@ export class World {
       if (this.mission.night) {
         // night attack: the platoon stands to on the perimeter, squads in sectors facing out, dug in as far as the base was built
         const PR = this.pack.fbuild, built = (this.roster && this.roster.fbBuilt) || {}, pr = (id) => { const s = PR && PR.structures.find((x) => x.id === id); return s ? Math.min(1, (built[id] || 0) / s.labor) : 0; };
-        const cover = Math.min(0.95, 0.15 + 0.5 * pr('fighting') + 0.4 * pr('bunkers')), RING = 30;
+        const cover = Math.min(0.95, ((this.pack.slice && this.pack.slice.nights.baseCover) ?? 0.15) + 0.5 * pr('fighting') + 0.4 * pr('bunkers')), RING = 30; // every man scrapes himself a hole at a night position, even on a bare hill (slice.json nights.baseCover)
         const sec = { sq1: 0, sq2: 2.1, sq3: 4.2, wpn: 1.05, hq: 0 };
         for (const e of col) e.units.forEach((u, i) => {
           if (e.id === 'hq') { const a = i * 1.3; u.x = lz.x + Math.cos(a) * (3 + i); u.y = lz.y + Math.sin(a) * (3 + i); u.heading = a; }
@@ -340,7 +340,7 @@ export class World {
         const pm = this.elOf(u) && this.elOf(u).pointMan === u;
         if (d < R && u.isLt && MH.ltAvoid && this.rng.chance(MH.ltAvoid)) { this.spotMine(m, u); break; } // the Lieutenant walks in the footsteps of the men ahead of him
         if (d < R) { m.state = 'blown'; this.say(`MINE! ${this.label(u)} has stepped on a mine.`, 'alert'); mineBlast(this, m.x, m.y); break; }
-        const chance = pm ? H.findPoint : H.findOthers * (MH.expMult[u.exp] || 1);
+        const chance = pm ? Math.min(0.95, H.findPoint * (MH.expMult[u.exp] || 1) / MH.expMult.seasoned) : H.findOthers * (MH.expMult[u.exp] || 1); // the point man's eye is what he has learned: a veteran finds twice what a seasoned man does, a green man less than half
         if (this.tick % 10 === 0 && d < (pm ? 8 : 3) && this.rng.chance(chance)) { this.spotMine(m, u); break; }
       }
     }
@@ -672,7 +672,7 @@ export class World {
       time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,
       observed: this.seenIds ? this.seenIds.size : 0, enemyKIA: en.filter((u) => u.status === 'dead' || u.status === 'down').length, enemyEscaped: this.escaped, enemyTotal: en.length,
       supplyUse: this.supplyUse(), supportCalls: this.supportCalls || 0,
-      usEvac: us.filter((u) => u.evac).length, usStabilized: us.filter((u) => u.status === 'down' && u.stabilized).length, usRounds: us.reduce((a, u) => a + u.shots, 0), enemyRounds: en.reduce((a, u) => a + u.shots, 0),
+      usHurtBy: { ...this.hurtBy }, usCasBy: us.filter((u) => u.status === 'down' || u.status === 'dead').reduce((a, u) => { const k = u.hurtKind || 'other'; a[k] = (a[k] || 0) + 1; return a; }, {}), usEvac: us.filter((u) => u.evac).length, usStabilized: us.filter((u) => u.status === 'down' && u.stabilized).length, usRounds: us.reduce((a, u) => a + u.shots, 0), enemyRounds: en.reduce((a, u) => a + u.shots, 0),
     };
   }
 }

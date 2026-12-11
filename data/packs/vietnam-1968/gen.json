@@ -114,6 +114,10 @@
    "wobble": [
     22,
     34
+   ],
+   "mines": [
+    2,
+    5
    ]
   },
   "cache": {
@@ -143,6 +147,10 @@
    "wobble": [
     22,
     34
+   ],
+   "mines": [
+    1,
+    3
    ]
   },
   "bunkers": {
@@ -153,6 +161,10 @@
    "distToKillZone": [
     115,
     185
+   ],
+   "mines": [
+    1,
+    4
    ]
   },
   "lzsecure": {
@@ -195,6 +207,10 @@
    "wobble": [
     22,
     34
+   ],
+   "mines": [
+    2,
+    5
    ]
   },
   "cordon": {
@@ -205,6 +221,10 @@
    "distToKillZone": [
     115,
     185
+   ],
+   "mines": [
+    1,
+    3
    ]
   },
   "carry": {},

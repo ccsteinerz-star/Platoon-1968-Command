@@ -1,6 +1,7 @@
 // Mines: a man who steps on one (even running) always sets it off, and the blast is graded and sometimes permanent.
 import { loadPack } from './loadpack.mjs';
 import { World } from '../src/sim/world.js';
+import { mineBlast } from '../src/sim/combat.js';
 import { Campaign } from '../src/sim/campaign.js';
 const pack = loadPack(); let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -58,4 +59,11 @@ function spotted(seed) {
 { const w = new World({ pack, seed: 2, missionId: 'mine_trail' }); ok(w.autoMine === true, 'simulations decide mines automatically'); }
 // 8. marked mines keep men away
 { const w = new World({ pack, seed: 6, missionId: 'mine_trail' }); const m = w.mines[0], u = w.usUnits.find((x) => x.role === 'rifleman'); m.state = 'marked'; u.x = m.x + 0.5; u.y = m.y; u.mpx = u.x; u.mpy = u.y; w.updateMines(); ok(Math.hypot(u.x - m.x, u.y - m.y) >= pack.doctrine.mineHandling.avoidR - 0.01, 'men are pushed away from a marked mine'); }
+// 9. mines are part of every walking patrol (about a third of real casualties), and they mostly wound
+{ for (const id of ['patrol_contact', 'sniper_patrol', 'bunker_complex', 'mine_trail', 'cache_check']) { const w = new World({ pack, seed: 3, missionId: id }); ok(w.mines.length >= 1, `${id} has mines on the trail (${w.mines.length})`); }
+  let killed = 0, hurt = 0; for (let sd = 1; sd <= 200; sd++) { const w = new World({ pack, seed: sd, missionId: 'mine_trail' }); const u = w.usUnits.find((x) => x.role === 'rifleman'); const hit = mineBlast(w, u.x, u.y); const me = hit.find((h) => h.u === u); if (me) { hurt++; if (me.g === 'killed') killed++; } }
+  ok(hurt > 120 && killed / hurt < 0.25, `a man on a mine is usually wounded, rarely killed outright (${killed} killed of ${hurt} hurt)`); }
+// 10. the point man's skill matters: a veteran finds a mine more often than a green man
+{ const find = (exp) => { let n = 0; for (let sd = 1; sd <= 60; sd++) { const w = new World({ pack, seed: sd, missionId: 'mine_trail' }); const el = w.elById.sq1, pmn = el.units[0]; el.pointMan = pmn; pmn.exp = exp; const m = w.mines[0]; pmn.x = m.x - 6; pmn.y = m.y; pmn.mpx = pmn.x; pmn.mpy = pmn.y; for (const mm of w.mines) if (mm !== m) mm.state = 'cleared'; for (let i = 0; i < 12; i++) { w.tick = i * 10; w.updateMines(); } if (['spotted', 'working', 'marked', 'cleared'].includes(m.state)) n++; } return n; };
+  const g = find('green'), v = find('veteran'); ok(v > g + 8, `a veteran point man finds more mines than a green one (${v} against ${g} of 60)`); }
 console.log(fails ? `${fails} FAILED` : 'all mine tests passed'); process.exit(fails ? 1 : 0);
