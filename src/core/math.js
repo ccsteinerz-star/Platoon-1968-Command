@@ -1,8 +1,6 @@
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
-export const dist2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
-export const normAngle = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 // distance along a ray (origin x0,y0, unit direction ux,uy) to the first hit on a circle, or -1
 export function rayCircle(x0, y0, ux, uy, cx, cy, r) {
   const px = cx - x0, py = cy - y0;

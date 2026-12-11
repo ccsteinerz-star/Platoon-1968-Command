@@ -120,7 +120,6 @@ export function maybeRelocate(pack, d, notes) {
 }
 // days a wounded man sits out less because the aid post is built
 export const recoverBonus = (pack, d) => { const f = d.fb; return f ? pack.fbuild.structures.reduce((a, s) => a + (s.recover || 0) * (done(pack, f, s.id) ? 1 : 0), 0) : 0; };
-export const lzDone = (pack, d) => !!(d.fb && done(pack, d.fb, 'lz'));
 
 // labor put in by something other than the daily work parties (a company detail): fills the queue the same way
 export function queueLabor(pack, d, pool) { const f = d.fb; return f ? allocate(pack, f, pool, f.built) : []; }

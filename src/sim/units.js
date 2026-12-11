@@ -1,6 +1,5 @@
 // Unit model and builders. Pure data + tiny helpers; behaviour lives in ai.js / combat.js.
 export const isActive = (u) => u.status === 'ok' || u.status === 'wounded';
-export const isCasualty = (u) => u.status === 'down' || u.status === 'dead';
 export const isLive = (u) => u.status !== 'dead' && u.status !== 'gone';
 
 export function makeUnit(w, o) {
@@ -26,4 +25,3 @@ export function makeUnit(w, o) {
   return u;
 }
 
-export function unitLabel(u) { return `${u.rank ? u.rank + ' ' : ''}${u.name}`; }

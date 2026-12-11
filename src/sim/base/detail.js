@@ -6,7 +6,6 @@ import { addMorale } from '../rear.js';
 import { returnDays } from './personnel.js';
 import { fb, queueLabor } from './fbuild.js';
 
-export const hasDetails = (pack) => !!pack.details;
 export const isDetail = (task) => !!(task && task.kind === 'detail');
 export const detailDef = (pack, id) => pack.details.details[id];
 

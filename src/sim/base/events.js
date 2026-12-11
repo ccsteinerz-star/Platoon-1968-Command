@@ -87,7 +87,6 @@ export function drawCard(pack, d) {
 export const cardDef = (pack, id) => pack.cards.cards.find((c) => c.id === id);
 export const openCards = (pack, d) => ((d.cards && d.cards.open) || []).map((o) => ({ ...o, def: cardDef(pack, o.id), man: o.slot ? d.people[o.slot] : null })).filter((o) => o.def);
 export const cardText = (pack, o) => fill(o.def.text, o.man);
-export const choiceText = (c, man) => fill(c.label, man);
 
 // The player answers a card. Returns { text, notes }.
 export function answerCard(pack, d, index, choiceIdx) {

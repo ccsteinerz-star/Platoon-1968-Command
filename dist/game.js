@@ -332,7 +332,6 @@ function generateMap({ terrain, mission, rng }) {
 __defs['src/sim/units.js'] = function () {
 // Unit model and builders. Pure data + tiny helpers; behaviour lives in ai.js / combat.js.
 const isActive = (u) => u.status === 'ok' || u.status === 'wounded';
-const isCasualty = (u) => u.status === 'down' || u.status === 'dead';
 const isLive = (u) => u.status !== 'dead' && u.status !== 'gone';
 
 function makeUnit(w, o) {
@@ -358,9 +357,8 @@ function makeUnit(w, o) {
   return u;
 }
 
-function unitLabel(u) { return `${u.rank ? u.rank + ' ' : ''}${u.name}`; }
 
-;return { isActive, isCasualty, isLive, makeUnit, unitLabel };
+;return { isActive, isLive, makeUnit };
 };
 __defs['src/sim/personality.js'] = function () {
 // Soldier personalities. No DOM. A man's traits are a pure function of (campaign seed, name, slot): no rng stream is consumed,
@@ -392,7 +390,6 @@ const traitTexts = (pack, traits) => (traits || []).map((id) => pack.personality
 __defs['src/sim/base/lt.js'] = function () {
 // Creating the Lieutenant. No DOM. The player builds him from scratch every campaign (data: lt.json).
 // A trait's numeric keys are read by `fx` (sum) and `mul` (product); the likes/dislikes lists steer how individual men take to him.
-const hasLt = (pack) => !!pack.lt;
 
 const find = (list, id) => list.find((x) => x.id === id);
 
@@ -431,14 +428,13 @@ function makeLt(pack, seed, spec) {
 }
 const clamp = (x) => Math.max(0, Math.min(100, Math.round(x)));
 
-;return { hasLt, validate, ltTraits, fx, mul, makeLt };
+;return { validate, ltTraits, fx, mul, makeLt };
 };
 __defs['src/sim/base/meters.js'] = function () {
 // The meters: the men's trust in the Lieutenant, battalion's standing for him (both 0-100, kept apart on purpose),
 // and each man's hidden combat stress. No DOM. Data: base.json (words, ranges) and lt.json (what the Lieutenant's traits do).
 const { mul, ltTraits } = __req('src/sim/base/lt.js');
 
-const hasBase = (pack) => !!pack.base;
 const clamp = (x) => Math.max(0, Math.min(100, x));
 const wordFor = (table, v) => (table.find(([max]) => v < max) || table[table.length - 1])[1];
 
@@ -479,7 +475,7 @@ function stressRecover(pack, people, days, rest) {
   for (const p of Object.values(people)) if (p.status === 'active' || p.status === 'recovering') addStress(pack, p, -r);
 }
 
-;return { hasBase, wordFor, addTrust, addStanding, trustOf, trustNerve, ltNerve, stressOf, addStress, symptomOf, stressAfterMission, stressRecover };
+;return { wordFor, addTrust, addStanding, trustOf, trustNerve, ltNerve, stressOf, addStress, symptomOf, stressAfterMission, stressRecover };
 };
 __defs['src/sim/oob.js'] = function () {
 // Build order-of-battle from the data pack. Friendly platoon from oob.json; enemy from enemy.json.
@@ -1263,8 +1259,6 @@ __defs['src/core/math.js'] = function () {
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
-const dist2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
-const normAngle = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 // distance along a ray (origin x0,y0, unit direction ux,uy) to the first hit on a circle, or -1
 function rayCircle(x0, y0, ux, uy, cx, cy, r) {
   const px = cx - x0, py = cy - y0;
@@ -1283,7 +1277,7 @@ function pointRayDist(x0, y0, ux, uy, len, px, py, out) {
   return Math.hypot(px - qx, py - qy);
 }
 
-;return { clamp, lerp, dist, dist2, normAngle, rayCircle, pointRayDist };
+;return { clamp, lerp, dist, rayCircle, pointRayDist };
 };
 __defs['src/sim/mind.js'] = function () {
 // How a man is holding up under fire, as a state you can see: calm, shaken, rattled, panicked, shut down.
@@ -3755,7 +3749,6 @@ function maybeRelocate(pack, d, notes) {
 }
 // days a wounded man sits out less because the aid post is built
 const recoverBonus = (pack, d) => { const f = d.fb; return f ? pack.fbuild.structures.reduce((a, s) => a + (s.recover || 0) * (done(pack, f, s.id) ? 1 : 0), 0) : 0; };
-const lzDone = (pack, d) => !!(d.fb && done(pack, d.fb, 'lz'));
 
 // labor put in by something other than the daily work parties (a company detail): fills the queue the same way
 function queueLabor(pack, d, pool) { const f = d.fb; return f ? allocate(pack, f, pool, f.built) : []; }
@@ -3769,7 +3762,7 @@ function perimeterReport(pack, d) {
   return [`The perimeter is ${word} (${Math.round(def * 100)} percent of what it could be).`, rows.join('; ') + '.', `The squads on the line are about ${rs} percent ready (rifles, ammunition, drill).`];
 }
 
-;return { hasFb, sqName, detailDef, structDef, startSite, fb, detailsFor, progress, done, stateWord, defenseOf, readyOf, defenseMult, allocate, laborToday, etaDays, setDetail, moveInQueue, toTop, menBySquad, squadsHere, activityText, dayFb, maybeRelocate, recoverBonus, lzDone, queueLabor, perimeterReport };
+;return { hasFb, sqName, detailDef, structDef, startSite, fb, detailsFor, progress, done, stateWord, defenseOf, readyOf, defenseMult, allocate, laborToday, etaDays, setDetail, moveInQueue, toTop, menBySquad, squadsHere, activityText, dayFb, maybeRelocate, recoverBonus, queueLabor, perimeterReport };
 };
 __defs['src/sim/base/cast.js'] = function () {
 // The recurring named people at the rear base (cast.json) and the paperwork (paperwork.json). Pure functions over the campaign state `d`; no DOM.
@@ -3962,7 +3955,6 @@ const squadChoices = (pack, d) => {
 const placeById = (pack, id) => pack.base.places.find((p) => p.id === id);
 // a place's choices: its own, plus the people who are there and any letters waiting to be written
 const choicesOf = (pack, d, pl) => [...pl.choices, ...castChoices(pack, d, pl), ...(locOf(pack, d) === 'rear' ? waitingChoices(pack, d, pl) : []), ...dueChoices(pack, d, pl), ...(pl.id === 'orderly' ? a15Due(d).map(({ key, p }) => ({ id: 'a15_' + key, label: `Article 15 for ${p.rank ? p.rank + ' ' : ''}${p.name}`, cost: 1, form: 'article15', arg: key })) : []), ...(pl.id === 'orderly' || pl.id === 'cp' ? lettersDue(d).map(({ key, p }) => ({ id: 'letter_' + key, label: `Write to the family of ${p.rank ? p.rank + ' ' : ''}${p.name}`, cost: 1, form: 'letter', arg: key })) : [])];
-const choiceCost = (pack, d, ch) => ch.cost;
 const choiceState = (pack, d, ch, placeId) => {
   const s = ensureDay(pack, d);
   if (s.did[placeId + ':' + ch.id]) return 'done';
@@ -4049,7 +4041,7 @@ function infoLines(pack, d, kind, task) {
   return [];
 }
 
-;return { hasDays, locOf, placesFor, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, squadChoices, placeById, choicesOf, choiceCost, choiceState, kitWord, visitPlace, infoLines };
+;return { hasDays, locOf, placesFor, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, squadChoices, placeById, choicesOf, choiceState, kitWord, visitPlace, infoLines };
 };
 __defs['src/sim/tour.js'] = function () {
 // The tour clock: calendar days, each man's DEROS (rotation date), short-timers, holdovers. No DOM.
@@ -4242,7 +4234,6 @@ function drawCard(pack, d) {
 const cardDef = (pack, id) => pack.cards.cards.find((c) => c.id === id);
 const openCards = (pack, d) => ((d.cards && d.cards.open) || []).map((o) => ({ ...o, def: cardDef(pack, o.id), man: o.slot ? d.people[o.slot] : null })).filter((o) => o.def);
 const cardText = (pack, o) => fill(o.def.text, o.man);
-const choiceText = (c, man) => fill(c.label, man);
 
 // The player answers a card. Returns { text, notes }.
 function answerCard(pack, d, index, choiceIdx) {
@@ -4265,7 +4256,7 @@ function expireCards(pack, d) {
   d.cards.open = keep; return notes;
 }
 
-;return { hasCards, eventState, applyEffects, drawCard, cardDef, openCards, cardText, choiceText, answerCard, expireCards };
+;return { hasCards, eventState, applyEffects, drawCard, cardDef, openCards, cardText, answerCard, expireCards };
 };
 __defs['src/ui/base/fbui.js'] = function () {
 // Base screens that show what is going on: the status strip, the roster, the Lieutenant's own view, the firebase work details,
@@ -5242,7 +5233,6 @@ const { addMorale } = __req('src/sim/rear.js');
 const { returnDays } = __req('src/sim/base/personnel.js');
 const { fb, queueLabor } = __req('src/sim/base/fbuild.js');
 
-const hasDetails = (pack) => !!pack.details;
 const isDetail = (task) => !!(task && task.kind === 'detail');
 const detailDef = (pack, id) => pack.details.details[id];
 
@@ -5270,7 +5260,7 @@ function resolveDetail(pack, d, taskId, choiceId, squads) {
   return { text: ch.text + (incident ? ' ' + incident : ' ' + pack.details.outcome.quiet), notes, incident: !!incident };
 }
 
-;return { hasDetails, isDetail, detailDef, resolveDetail };
+;return { isDetail, detailDef, resolveDetail };
 };
 __defs['src/sim/campaign.js'] = function () {
 const { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf } = __req('src/sim/company.js');

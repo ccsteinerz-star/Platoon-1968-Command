@@ -2,7 +2,6 @@
 // and each man's hidden combat stress. No DOM. Data: base.json (words, ranges) and lt.json (what the Lieutenant's traits do).
 import { mul, ltTraits } from './lt.js';
 
-export const hasBase = (pack) => !!pack.base;
 const clamp = (x) => Math.max(0, Math.min(100, x));
 export const wordFor = (table, v) => (table.find(([max]) => v < max) || table[table.length - 1])[1];
 

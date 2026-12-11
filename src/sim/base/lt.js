@@ -1,6 +1,5 @@
 // Creating the Lieutenant. No DOM. The player builds him from scratch every campaign (data: lt.json).
 // A trait's numeric keys are read by `fx` (sum) and `mul` (product); the likes/dislikes lists steer how individual men take to him.
-export const hasLt = (pack) => !!pack.lt;
 
 const find = (list, id) => list.find((x) => x.id === id);
 
