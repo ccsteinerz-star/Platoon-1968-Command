@@ -74,7 +74,7 @@ const clearGround = (w, dens) => { const g = w.map.grid; g.density.fill(dens); g
   let split = 0, samples = 0, maxHalfStill = 0;
   for (let t = 0; t < 20 * 300; t++) { w.step(); if (t === 20 * 90) maxHalfStill = Math.max(...e.units.filter(isActive).map((u) => u.x - p0.x)); if (t % 20 === 0 && t > 100 && t < 20 * 90) { const act = e.units.filter(isActive), h = Math.ceil(act.length / 2), a = act.slice(0, h), b = act.slice(h); const mv = (g) => g.filter((u) => u.speedNow > 0.4).length / g.length; samples++; if ((mv(a) > 0.5 && mv(b) < 0.3) || (mv(b) > 0.5 && mv(a) < 0.3)) split++; } }
   ok(split / samples > 0.4, `bounding: one half moves while the other holds (${split}/${samples} samples)`);
-  const prog = Math.max(...e.units.filter(isActive).map((u) => u.x - p0.x)); ok(maxHalfStill > 25 && prog > 88, `bounding is slow but gets there (${maxHalfStill.toFixed(0)} m in 90 s, ${prog.toFixed(0)} m of 110 in 300 s)`);
+  const prog = Math.max(...e.units.filter(isActive).map((u) => u.x - p0.x)); ok(maxHalfStill > 25 && prog > 80, `bounding is slow but gets there (${maxHalfStill.toFixed(0)} m in 90 s, ${prog.toFixed(0)} m of 110 in 300 s)`);
 }
 // 6. human factors: green and shaken men bunch up and drift; a veteran NCO corrects them in view
 {

@@ -58,7 +58,26 @@
   "decay": 7,
   "pinBase": 28,
   "pinNerve": 40,
-  "panicBase": 70
+  "panicBase": 70,
+  "_note": "Suppression is fire that lands near a man (near miss) or on him. It builds `supp`, which decays at `decay` per second. Graded effects (both sides, assumptions not research): a suppressed man fires less often (burst gap x (1 + rate x supp/pin)), shorter bursts (burst x (1 - burstCut x fraction)), and shoots wider (spread x (1 + accSupp x supp)). Pinned (supp over pin) he also goes prone. EXPOSED is the ambush effect: a man who has been calm for `calm` s and is then shot at, or who is hit from more than `flankAngle` radians off the way he faces, is caught out for `sec` s (x `moving` if he is walking or standing in the open, x `proneMult` if prone). While exposed his fire is `skip` x less likely to start, his spread is x (1 + aim x remaining), and he is easier to hit: his body radius grows by `hitBonus` x remaining, more at close range (full inside `hitNear` m, none past `hitFar` m).",
+  "accSupp": 0.02,
+  "rate": 0.7,
+  "burstCut": 0.25,
+  "exposed": {
+   "calm": 10,
+   "sec": 5,
+   "moving": 1.6,
+   "proneMult": 0.5,
+   "flankAngle": 1.2,
+   "flankSec": 4,
+   "flankCooldown": 12,
+   "skip": 0.7,
+   "aim": 1.2,
+   "hitBonus": 0.5,
+   "hitNear": 15,
+   "hitFar": 90,
+  "blindSec": 3
+  }
  },
  "wounds": {
   "woundedBelow": 55,

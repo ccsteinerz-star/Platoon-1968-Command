@@ -2,7 +2,7 @@
 // element-level drivers that turn orders into per-unit intents.
 import { isActive } from './units.js';
 import { scan } from './perception.js';
-import { fireRound, fireGrenade, damage } from './combat.js';
+import { fireRound, fireGrenade, damage, exposure } from './combat.js';
 import { goTo, paceSpeed, dropCrumb, pointBehind } from './movement.js';
 import { ncoInitiative, vcFlank, sniperMove } from './tactics.js';
 import { hasFormations, resolve, spacingFor, slotFor, sectorFor, keepOrder, meanSpacing, offsetPoint, platoonOffsets } from './formation.js';
@@ -408,6 +408,9 @@ export function updateUnit(w, u, dt) {
   if (it && it.pace && !pinned) {
     const wantPost = it.post || (it.pace === 'cautious' ? 'crouch' : underFire && it.pace !== 'assault' && it.pace !== 'fast' ? 'crouch' : 'stand');
     u.posture = wantPost;
+    if ((it.pace === 'assault' || it.pace === 'fast') && underFire && !(u.target && u.target.vis) && w.pack.doctrine.suppression.exposed) { // rushing across open ground with no enemy in sight: caught out for as long as it lasts
+      const X = w.pack.doctrine.suppression.exposed; if (!(u.exposedT > w.time + 1)) { u.exposedT = w.time + X.blindSec; u.exposedDur = X.blindSec; }
+    }
     goTo(w, u, it.gx, it.gy, paceSpeed(w, u, it.pace) * (it.slow || 1), dt, it.tol || 0.6, it.route || 'direct');
     if (it.noFire) u.fireHold = 0.3;
     dropCrumb(u);
@@ -420,6 +423,7 @@ export function updateUnit(w, u, dt) {
   }
 }
 
+const D0 = (w) => w.pack.doctrine.suppression;
 function fireControl(w, u, dt, el, pinned) {
   if (u.dry && !u.mag) return;
   if (u.holdFire) return;
@@ -468,14 +472,16 @@ function fireControl(w, u, dt, el, pinned) {
     if (u.shotT <= 0) {
       if (wd.kind === 'launcher') fireGrenade(w, u, aimX, aimY); else fireRound(w, u, aimX, aimY, mult * (pinned ? 1.5 : 1));
       u.burstLeft--; u.shotT = wd.shotInterval;
-      if (u.burstLeft <= 0 || u.mag <= 0) { u.burstLeft = 0; u.fireT = w.rng.range(wd.burstGap[0], wd.burstGap[1]) * (pinned ? 1.6 : 1) * (tgt && tgt.vis ? 1 : 1.6); }
+      if (u.burstLeft <= 0 || u.mag <= 0) { u.burstLeft = 0; u.fireT = w.rng.range(wd.burstGap[0], wd.burstGap[1]) * (1 + (D0(w).rate ?? 0.6) * Math.min(1.5, u.supp / w.pinOf(u))) * (1 + exposure(w, u)) * (tgt && tgt.vis ? 1 : 1.6); }
     }
     return;
   }
   u.fireT -= dt;
   if (u.fireT <= 0) {
     if (!(tgt && tgt.vis) && !ambient && !w.rng.chance(0.45)) { u.fireT = 1.2; return; } // ammo discipline on blind fire
-    u.burstLeft = Math.min(u.mag, w.rng.int(wd.burst[0], wd.burst[1])); u.shotT = 0;
+    const SD = D0(w), ex = exposure(w, u);
+    if (ex > 0 && w.rng.chance(SD.exposed.skip * ex)) { u.fireT = 0.7; return; } // caught out: heads down, no return fire yet
+    u.burstLeft = Math.max(1, Math.min(u.mag, Math.round(w.rng.int(wd.burst[0], wd.burst[1]) * (1 - (SD.burstCut ?? 0) * Math.min(1, u.supp / w.pinOf(u)))))); u.shotT = 0;
   }
 }
 

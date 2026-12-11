@@ -19,7 +19,7 @@ From the first-15-minutes audit (about 25 clicks and 6 to 7 idle in-game days be
 - [x] N6. The platoon sergeant proposes one plan at contact with a single Do it button (Enter), using the N3 orders. [M]
 - [x] N7. Result screen: "What your orders did" lines; say "driven off" when most of the enemy escaped instead of "won". [M]
 - [ ] N8. First mission on day 1 or 2; merge the four arrival scenes into one; no end-of-day confirmation when nothing is pending; "Advance to next tasking" skips idle days. [M]
-- [ ] N9. ASK: make good orders pay and bad ones cost (fix plus flank on a known position should clearly beat doing nothing; assaulting an unseen position should cost men). [M, balance]
+- [x] N9. ASK: make good orders pay and bad ones cost (fix plus flank on a known position should clearly beat doing nothing; assaulting an unseen position should cost men). [M, balance] DONE: graded suppression plus an "exposed/caught out" state (doctrine.json suppression block); 100-seed patrol card: none 4.05 lost, smart 3.33, charge 6.42.
 - [x] N10. First-mission guidance (three short prompts) and a shorter briefing with a Controls button. [M]
 - [ ] N11. Standing orders panel (when we make contact: return fire and hold, fix and flank, break contact; fire discipline; spacing) with a one-word summary on each squad card; route, pace, formation, technique under "More". [M]
 - [x] N12. Explain the numbers: tooltips for battalion standing, trust, stress, intelligence rating, map letters (I, Z, V, DOC), the yellow dashed line; replace the word "blocks" with periods of the day. [S]

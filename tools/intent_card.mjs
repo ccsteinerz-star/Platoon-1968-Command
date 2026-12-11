@@ -1,14 +1,14 @@
 // How much do the player's orders matter? Runs one mission over many seeds with different scripted players and compares the losses.
 // Usage: node tools/intent_card.mjs [seeds=100] [mission=patrol_contact] [procs=4] [--modes none,smart,...]
 // Players: none (no orders), hold (everyone holds), break (everyone breaks contact), fix (pin the marker), smart (fix + flank a known position),
-//          blind (assault a spot where nothing is known), assault (the old test bot: hold, suppress, one assault at the contact centre).
+//          charge (every rifle squad rushes the marked position at once, no covering fire), blind (assault a spot where nothing is known), assault (the old test bot: hold, suppress, one assault at the contact centre).
 import { spawn } from 'node:child_process';
 import { loadPack } from '../tests/loadpack.mjs';
 import { World } from '../src/sim/world.js';
 import { intentOrder, intentTarget } from '../src/sim/intent.js';
 import { leaderOf } from '../src/sim/ai.js';
 
-export const MODES = ['none', 'hold', 'break', 'fix', 'smart', 'blind', 'assault'];
+export const MODES = ['none', 'hold', 'break', 'fix', 'smart', 'blind', 'assault', 'charge'];
 
 export function runOne(pack, mission, seed, mode) {
   const w = new World({ pack, seed, missionId: mission }), st = {};
@@ -28,6 +28,10 @@ export function runOne(pack, mission, seed, mode) {
       // an assault on a spot where nothing is known: straight ahead of the lead squad, 90 m
       st.a = 1; const el = w.elById.sq2, L = leaderOf(el), a = Math.atan2(L.y - w.lt.y, L.x - w.lt.x);
       w.order('sq1', { type: 'hold' }); w.order('sq2', { type: 'assault', x: L.x + Math.cos(a + 1.2) * 90, y: L.y + Math.sin(a + 1.2) * 90 });
+    } else if (mode === 'charge' && !st.a && dt > 2) {
+      let cx = 0, cy = 0, n = 0; for (const c of w.contacts.values()) if (w.time - c.t < 15) { cx += c.x; cy += c.y; n++; }
+      if (!n) continue; st.a = 1; cx /= n; cy /= n;
+      for (const id of ['sq1', 'sq2', 'sq3']) w.order(id, { type: 'assault', x: cx, y: cy });
     } else if (mode === 'assault') {
       let cx = 0, cy = 0, n = 0; for (const c of w.contacts.values()) if (w.time - c.t < 15) { cx += c.x; cy += c.y; n++; }
       if (!n) continue; cx /= n; cy /= n;

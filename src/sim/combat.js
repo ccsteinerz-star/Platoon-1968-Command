@@ -14,6 +14,7 @@ export function damage(w, u, amount, from, kind, wound) {
   if (u.isLt) amount *= (wd.ltFactor || 1) * (wd.ltEarly && w.time < wd.ltEarly.seconds ? wd.ltEarly.factor : 1); // the first minute: the men around him take the fire first
   if (u.dugIn) amount *= kind === 'grenade' ? 0.8 : 0.45;
   u.hp -= amount;
+  if (from && from.side !== u.side && w.pack.doctrine.suppression.exposed) catchOut(w, u, from);
   u.hitT = w.time;
   u.supp = Math.min(100, u.supp + 25);
   if (from) from.hits++;
@@ -53,12 +54,37 @@ export function kill(w, u, from) {
   }
 }
 
+// How caught-out a man is right now, 0 (not) to 1 (just surprised). Fades over the exposure time.
+export function exposure(w, u) {
+  if (!(u.exposedT > w.time)) return 0;
+  return Math.min(1, (u.exposedT - w.time) / (u.exposedDur || 1));
+}
+
+// Shot at after a calm spell, or hit from the side: the man is caught out for a few seconds (see doctrine.suppression.exposed).
+export function catchOut(w, v, shooter) {
+  const X = w.pack.doctrine.suppression.exposed;
+  if (!X || v.status === 'dead' || v.status === 'down') return;
+  const calm = w.time - (v.underFireT ?? -99);
+  v.underFireT = w.time;
+  let sec = 0;
+  if (calm >= X.calm) {
+    sec = X.sec * (v.posture === 'prone' ? X.proneMult : v.speedNow > 0.4 || v.posture === 'stand' ? X.moving : 1);
+  } else if (shooter && w.time - (v.flankedT ?? -99) >= X.flankCooldown && v.target && v.target.vis) {
+    let da = Math.atan2(shooter.y - v.y, shooter.x - v.x) - v.heading;
+    da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+    if (da > X.flankAngle) { sec = X.flankSec; v.flankedT = w.time; }
+  }
+  if (sec > 0 && w.time + sec > (v.exposedT || 0)) { v.exposedT = w.time + sec; v.exposedDur = sec; if (v.side === 'enemy') w.exposedFoes = (w.exposedFoes || 0) + 1; else w.exposedUs = (w.exposedUs || 0) + 1; }
+}
+
 function sigmaFor(w, u, tgtDist, mult) {
   const P = w.pack.doctrine.posture[u.posture];
   let s = u.wdef.sigma * u.aim * P.aim;
   if (u.speedNow > 0.4) s *= 1.8;
   if (u.status === 'wounded') s *= 1.5;
-  s *= 1 + u.supp * 0.015;
+  const S = w.pack.doctrine.suppression;
+  s *= 1 + u.supp * (S.accSupp ?? 0.015);
+  if (S.exposed) s *= 1 + S.exposed.aim * exposure(w, u);
   return s * mult;
 }
 
@@ -96,10 +122,12 @@ export function fireRound(w, u, ax, ay, mult = 1) {
     if (dd < w.pack.doctrine.suppression.nearMissRadius && OUT.t < best + 0.1) {
       const f = 1 - dd / w.pack.doctrine.suppression.nearMissRadius;
       v.supp = Math.min(100, v.supp + wd.suppress * f / Math.max(0.6, v.nerve * 0.8 + 0.2));
-      if (v.side !== u.side) v.lastThreat = { x: u.x, y: u.y, t: w.time };
+      if (v.side !== u.side) { v.lastThreat = { x: u.x, y: u.y, t: w.time }; if (w.pack.doctrine.suppression.exposed) catchOut(w, v, u); }
     }
     if (v.shieldUntil > w.time) continue;
-    if (dd < P.radius && OUT.t < best && (v.side !== u.side || w.rng.chance(w.pack.doctrine.friendlyFire || 1))) { // men do not fire through their own people: only a fraction of such rounds ever reach a friend
+    const X = w.pack.doctrine.suppression.exposed;
+    const rad = X ? P.radius * (1 + X.hitBonus * exposure(w, v) * Math.max(0, Math.min(1, (X.hitFar - vd) / (X.hitFar - X.hitNear)))) : P.radius;
+    if (dd < rad && OUT.t < best && (v.side !== u.side || w.rng.chance(w.pack.doctrine.friendlyFire || 1))) { // men do not fire through their own people: only a fraction of such rounds ever reach a friend
       // vertical check: standing ~1.7m tall, crouch ~1.1, prone ~0.4
       const hh = v.posture === 'stand' ? 0.85 : v.posture === 'crouch' ? 0.55 : 0.2;
       const eff = Math.abs(vert) < hh + 0.35 * (1 - v.supp * 0.002);
