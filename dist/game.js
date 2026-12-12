@@ -743,6 +743,7 @@ const hasTactics = (w) => !!(w.pack.doctrine && w.pack.doctrine.tactics);
 function ncoInitiative(w, el, act) {
   if (!hasTactics(w) || el.kind !== 'squad' || el.side !== 'us') return false;
   const S = el.settings || {}; if (S.initiative === 'off') return false;
+  const oc = S.onContact || 'auto'; if (oc === 'hold') return false; // standing order: stay put and return fire
   const o = el.order; if (o && !(o.auto || o.arrived)) return false; // only a squad that has no standing order of the player's
   if (!(el.contactT > w.time - 20)) return false;
   const L = act[0], cfg = T(w).us;
@@ -755,8 +756,8 @@ function ncoInitiative(w, el, act) {
   let th = el.threat && w.time - el.threat.t < 30 ? el.threat : w.threat && w.time - w.threat.t < 40 ? w.threat : null;
   const say = (k, vars = {}) => w.say(`${w.label(L)}: "${cfg.shouts[k].replace(/\{(\w+)\}/g, (_, n) => vars[n] || '')}" (squad leader's initiative)`, 'radio');
   el.initiatives = el.initiatives || {};
-  // 1. too hurt or too pinned to fight on: break contact by bounds
-  if (down / all >= cfg.breakCasualty || pinned >= cfg.breakPinned) {
+  // 1. too hurt or too pinned to fight on (or told to break contact the moment we are hit): break contact by bounds
+  if (oc === 'break' || down / all >= cfg.breakCasualty || pinned >= cfg.breakPinned) {
     if (!th) return false;
     const dx = L.x - th.x, dy = L.y - th.y, l = Math.hypot(dx, dy) || 1;
     const spec = { type: 'withdraw', x: L.x + dx / l * cfg.breakBack, y: L.y + dy / l * cfg.breakBack, pace: 'fast', formation: 'auto', auto: true, ignoreContact: true };
@@ -768,6 +769,11 @@ function ncoInitiative(w, el, act) {
   const dist = Math.hypot(th.x - L.x, th.y - L.y);
   // 2. a sniper or something unseen shooting at us: put heavy fire on the likely spot, then watch for movement
   if (!vis.size && !(el.fightInit >= 1 && dist <= cfg.maneuverRange[1])) {
+    el.autoT = w.time; el.fightInit++; el.initiatives.suppress = (el.initiatives.suppress || 0) + 1; say('suppress');
+    w.applyOrder(el, { type: 'suppress', x: th.x, y: th.y, dur: cfg.suppressSec, auto: true, ignoreContact: true }); el.order.auto = true; return true;
+  }
+  if (oc === 'fix') { // standing order: pin them with fire and stay put; no assault, no flank
+    if (el.fightInit >= 1) return false;
     el.autoT = w.time; el.fightInit++; el.initiatives.suppress = (el.initiatives.suppress || 0) + 1; say('suppress');
     w.applyOrder(el, { type: 'suppress', x: th.x, y: th.y, dur: cfg.suppressSec, auto: true, ignoreContact: true }); el.order.auto = true; return true;
   }
@@ -5038,12 +5044,15 @@ class UI {
     this.routeBtns = ['quick', 'trail', 'direct'].map((p) => { const b = el('button', 'btn sm', p); b.onclick = () => { this.setOpt('route', p); }; return b; });
     this.btnQueue = el('button', 'btn sm', 'Queue: off'); this.btnQueue.title = 'Add orders to a squad plan (or hold Shift)'; this.btnQueue.onclick = () => { this.queueMode = !this.queueMode; this.refreshOpts(); this.updateHint(); };
     this.fireBtns = [['free', 'Weapons free'], ['return', 'Return fire'], ['hold', 'Hold fire'], ['signal', 'On signal']].map(([m, t]) => { const b = el('button', 'btn sm', t); b.dataset.m = m; b.onclick = () => { if (!this.sel) return; const d = this.w.order(this.sel.id, { type: 'firemode', mode: m }); if (d !== false) this.w.say(`Order to ${this.sel.name}: ${t}. (reaches them in ~${d.toFixed(0)}s)`, 'order'); this.sel.fireModeUI = m; this.refreshOpts(); }; return b; });
-    this.btnInit = el('button', 'btn sm', 'Leader initiative: on'); this.btnInit.title = 'The squad leader acts on his own after contact: assault, flank, break contact, answer snipers. Turn off to keep full control.'; this.btnInit.onclick = () => { if (!this.sel) return; const off = (this.sel.settings && this.sel.settings.initiative) === 'off'; this.sel.settings = { ...this.sel.settings, initiative: off ? 'on' : 'off' }; this.refreshOpts(); };
+    this.standRow = el('div', 'row stand');
+    this.onContactBtns = [['auto', 'Leader decides', 'The squad leader reacts on his own: answers snipers, assaults a near ambush, flanks a fight he can win, breaks contact when hurt.'], ['hold', 'Hold and return fire', 'Stay where you are and return fire. The leader does nothing clever until you order it.'], ['fix', 'Fix them', 'Put fire on the enemy and hold. No assault, no flanking unless you order it.'], ['break', 'Break contact', 'Fall back by bounds the moment the squad is hit.']].map(([k, t, tip]) => { const b = el('button', 'btn sm', t); b.dataset.k = k; b.title = tip; b.onclick = () => { if (!this.sel) return; for (const e of this.targets()) e.settings = { ...(e.settings || {}), onContact: k, initiative: undefined }; this.w.say(`Standing order for ${this.targets().map((e) => e.name).join(', ')}: on contact, ${t.toLowerCase()}.`, 'order'); this.refreshOpts(); }; return b; });
+    this.btnMore = el('button', 'btn sm', 'More: route, pace, formation'); this.btnMore.title = 'Route, pace, formation, movement technique and the point man. The squad picks sensible ones if you leave them alone.'; this.btnMore.onclick = () => { this.moreOpen = !this.moreOpen; this.refreshOpts(); };
     this.btnPoint = el('button', 'btn sm', 'Point man: off'); this.btnPoint.onclick = () => { if (!this.sel) return; this.point = !this.point; this.sel.settings = { ...this.sel.settings, point: this.point }; this.refreshOpts(); };
-    this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Technique'), ...this.techBtns, ...this.platBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint, this.btnInit);
+    this.optRow.append(this.btnQueue, el('span', 'lbl', 'Route'), ...this.routeBtns, el('span', 'lbl', 'Pace'), ...this.paceBtns, el('span', 'lbl', 'Formation'), ...this.fmtBtns, el('span', 'lbl', 'Technique'), ...this.techBtns, ...this.platBtns, el('span', 'lbl', 'Fire'), ...this.fireBtns, this.btnPoint);
+    this.standRow.append(el('span', 'lbl', 'When we make contact'), ...this.onContactBtns, this.btnMore);
     this.oob = el('div', 'oob');
     this.hintRow = el('div', 'hintrow'); this.hintRow.append(this.hint, this.intentRow); this.oob.prepend(this.selRow);
-    bottom.append(this.sgtBar, this.hintRow, this.cmdRow, this.optRow, this.oob);
+    bottom.append(this.sgtBar, this.hintRow, this.cmdRow, this.standRow, this.optRow, this.oob);
     this.roster = el('div', 'roster hidden'); this.card = el('div', 'card2 hidden'); this.radio = el('div', 'radio hidden');
     this.modal = el('div', 'modal hidden');
     r.append(top, this.log, this.status, bottom, this.roster, this.card, this.radio, this.modal);
@@ -5091,7 +5100,7 @@ class UI {
     if (F) { this.fmtBtns.forEach((b) => { b.title = b.dataset.k === 'auto' ? 'The squad picks a formation from the ground and the threat. Click another to override.' : F.types[b.dataset.k].text; }); this.techBtns.forEach((b) => { b.title = b.dataset.k === 'auto' ? 'The squad picks a movement technique from how likely contact is. Click another to override.' : F.technique.names[b.dataset.k]; }); }
     const fm = this.sel ? this.sel.fireModeUI || this.sel.fireMode || 'free' : 'free';
     this.fireBtns.forEach((b) => b.classList.toggle('on', b.dataset.m === fm));
-    { const off = this.sel && this.sel.settings && this.sel.settings.initiative === 'off'; this.btnInit.textContent = 'Leader initiative: ' + (off ? 'off' : 'on'); this.btnInit.classList.toggle('on', !off); }
+    { const st = this.sel && this.sel.settings, cur = !st ? 'auto' : st.initiative === 'off' ? 'hold' : st.onContact || 'auto'; this.onContactBtns.forEach((b) => b.classList.toggle('on', b.dataset.k === cur)); this.optRow.classList.toggle('hide', !this.moreOpen); this.btnMore.classList.toggle('on', !!this.moreOpen); }
     this.btnPoint.textContent = 'Point man: ' + (this.point ? 'on' : 'off'); this.btnPoint.classList.toggle('on', !!this.point);
   }
 
@@ -5356,7 +5365,7 @@ class UI {
         this.oob.appendChild(c.root);
       }
       const act = e.units.filter(isActive).length, tot = e.units.length, down = e.units.filter((u) => u.status === 'down').length, ev = e.units.filter((u) => u.evac).length, dead = e.units.filter((u) => u.status === 'dead').length;
-      c.name.textContent = e.name;
+      c.name.textContent = e.name; { const st = e.settings, oc = !st ? 'auto' : st.initiative === 'off' ? 'hold' : st.onContact || 'auto'; c.name.title = 'On contact: ' + (oc === 'auto' ? 'the leader decides' : oc === 'hold' ? 'hold and return fire' : oc === 'fix' ? 'fix them' : 'break contact'); if (oc !== 'auto') c.name.textContent = e.name + ' · ' + (oc === 'hold' ? 'hold' : oc === 'fix' ? 'fix' : 'break'); }
       c.cnt.innerHTML = `${act}/${tot}${down ? ` <i class="dn">${down}↓</i>` : ''}${dead ? ` <i class="kd">${dead}✝</i>` : ''}${ev ? ` <i class="ev">${ev}✚</i>` : ''}`;
       const inC = w.time - e.contactT < 12;
       const o = e.order ? e.order.type : 'halt';
@@ -5498,7 +5507,7 @@ class UI {
         <li><b>R</b> opens the radio: mortars, artillery, gunship, air strike, medevac, resupply, smoke. The RTO must be within 30 m of you.</li>
         <li>Brown dots are trunks, grey are rocks: hard cover. Light green blobs are foliage: hides you but bullets pass through.</li>
         <li>Route, pace, formation, fire discipline and point man are set per squad in the bar at the bottom. Squad names on the map show their formation.</li>
-      </ul>`, [['Begin', () => { this.briefing = false; this.missionLive = true; this.setSpeed(2); this.coach(1); }], ['Menu', () => this.actions.menu()]]);
+      </ul></details>`, [['Begin', () => { this.briefing = false; this.missionLive = true; this.setSpeed(2); this.coach(1); }], ['Menu', () => this.actions.menu()]]);
   }
   showResult() {
     const r = this.w.result, w = this.w;

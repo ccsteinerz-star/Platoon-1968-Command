@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   ok(await p.evaluate(() => window.__game.world.sgtAdvice.done === 'taken' && window.__game.world.orderLog.length >= 2), 'Do it takes the advice and logs the order');
   // intent buttons
   const n1 = await p.evaluate(() => window.__game.world.pendingOrders.length);
-  await p.getByRole('button', { name: /Break contact/ }).click();
+  await p.locator('.row.intents .btn', { hasText: 'Break contact' }).click();
   ok(await p.evaluate((n) => window.__game.world.pendingOrders.length > n, n1), 'Break contact sends orders to the platoon');
   // click an enemy marker with one squad selected = suppress
   await p.evaluate(() => { const g = window.__game, u = g.ui; u.select(g.world.elements.find((e) => e.id === 'sq2')); const m = [...g.world.contacts.values()][0]; g.world.time += 0; window.__mk = m; g.cam.x = m.x; g.cam.y = m.y; });

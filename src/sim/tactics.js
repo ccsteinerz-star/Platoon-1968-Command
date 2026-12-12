@@ -9,6 +9,7 @@ export const hasTactics = (w) => !!(w.pack.doctrine && w.pack.doctrine.tactics);
 export function ncoInitiative(w, el, act) {
   if (!hasTactics(w) || el.kind !== 'squad' || el.side !== 'us') return false;
   const S = el.settings || {}; if (S.initiative === 'off') return false;
+  const oc = S.onContact || 'auto'; if (oc === 'hold') return false; // standing order: stay put and return fire
   const o = el.order; if (o && !(o.auto || o.arrived)) return false; // only a squad that has no standing order of the player's
   if (!(el.contactT > w.time - 20)) return false;
   const L = act[0], cfg = T(w).us;
@@ -21,8 +22,8 @@ export function ncoInitiative(w, el, act) {
   let th = el.threat && w.time - el.threat.t < 30 ? el.threat : w.threat && w.time - w.threat.t < 40 ? w.threat : null;
   const say = (k, vars = {}) => w.say(`${w.label(L)}: "${cfg.shouts[k].replace(/\{(\w+)\}/g, (_, n) => vars[n] || '')}" (squad leader's initiative)`, 'radio');
   el.initiatives = el.initiatives || {};
-  // 1. too hurt or too pinned to fight on: break contact by bounds
-  if (down / all >= cfg.breakCasualty || pinned >= cfg.breakPinned) {
+  // 1. too hurt or too pinned to fight on (or told to break contact the moment we are hit): break contact by bounds
+  if (oc === 'break' || down / all >= cfg.breakCasualty || pinned >= cfg.breakPinned) {
     if (!th) return false;
     const dx = L.x - th.x, dy = L.y - th.y, l = Math.hypot(dx, dy) || 1;
     const spec = { type: 'withdraw', x: L.x + dx / l * cfg.breakBack, y: L.y + dy / l * cfg.breakBack, pace: 'fast', formation: 'auto', auto: true, ignoreContact: true };
@@ -34,6 +35,11 @@ export function ncoInitiative(w, el, act) {
   const dist = Math.hypot(th.x - L.x, th.y - L.y);
   // 2. a sniper or something unseen shooting at us: put heavy fire on the likely spot, then watch for movement
   if (!vis.size && !(el.fightInit >= 1 && dist <= cfg.maneuverRange[1])) {
+    el.autoT = w.time; el.fightInit++; el.initiatives.suppress = (el.initiatives.suppress || 0) + 1; say('suppress');
+    w.applyOrder(el, { type: 'suppress', x: th.x, y: th.y, dur: cfg.suppressSec, auto: true, ignoreContact: true }); el.order.auto = true; return true;
+  }
+  if (oc === 'fix') { // standing order: pin them with fire and stay put; no assault, no flank
+    if (el.fightInit >= 1) return false;
     el.autoT = w.time; el.fightInit++; el.initiatives.suppress = (el.initiatives.suppress || 0) + 1; say('suppress');
     w.applyOrder(el, { type: 'suppress', x: th.x, y: th.y, dur: cfg.suppressSec, auto: true, ignoreContact: true }); el.order.auto = true; return true;
   }
