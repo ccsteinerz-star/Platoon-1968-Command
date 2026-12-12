@@ -2,11 +2,22 @@
 // Pure; no DOM. Reads w.orderLog (world.logOrder), w.firstContactT, w.sgtAdvice and the men's first-hurt times.
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const WINDOW = 70;
+// how the fight began, in plain words (world.js sets ambush.why when the enemy's ambush is sprung or compromised)
+const WHY = {
+  sprung: 'The enemy sprang an ambush: the platoon walked into range before it was seen.',
+  'fired on': 'The platoon fired first and the enemy answered.',
+  compromised: 'The platoon saw the enemy before the enemy fired: the ambush was compromised.',
+  ambushed: 'Our ambush was sprung on the column.',
+  spotted: 'The column spotted our ambush before it was sprung.',
+  'hot LZ': 'The landing zone was hot as the platoon came in.',
+};
+export const howItStarted = (w) => (w.ambush && w.ambush.why && WHY[w.ambush.why]) || '';
 
 export function orderReview(w) {
   const out = [], log = w.orderLog || [], t0 = w.firstContactT;
   if (t0 === undefined) return ['There was no contact, so there was nothing to decide.'];
   out.push(`First contact at ${mmss(t0)}, with ${w.firstContactEl}.`);
+  { const h = howItStarted(w); if (h) out.push(h); }
   const mine = log.filter((o) => o.t >= t0 - 5);
   if (!mine.length) out.push('You gave no orders in the fight. The squad leaders and the platoon sergeant handled it on their own.');
   else out.push(`Your first order came ${Math.max(0, Math.round(mine[0].t - t0))} s after contact (${mine[0].label}).`);

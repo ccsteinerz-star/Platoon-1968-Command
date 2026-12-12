@@ -127,7 +127,8 @@ export function waitingDay(pack, d, notes) {
     if (L.standing) addStanding(pack, d, L.standing);
     if (L.stress) { const lt = Object.values(d.people).find((p) => p.lt); if (lt) addStress(pack, lt, L.stress); }
     if (L.morale) for (const p of Object.values(d.people)) if (p.status === 'active' && !p.lt) addMorale(pack, p, L.morale);
-    notes.push(`${t.lateText} [${[L.stress && `your stress +${L.stress}`, L.standing && `battalion standing ${L.standing}`, L.morale && `platoon morale ${L.morale}`].filter(Boolean).join('; ')}]`);
+    const lt = Array.isArray(t.lateText) ? t.lateText[makeRng(((d.seed * 53 + d.cal * 17 + t.id.length * 7) >>> 0) || 1).int(0, t.lateText.length - 1)] : t.lateText; // several variants, so the same line does not repeat day after day
+    notes.push(`${lt} [${[L.stress && `your stress +${L.stress}`, L.standing && `battalion standing ${L.standing}`, L.morale && `platoon morale ${L.morale}`].filter(Boolean).join('; ')}]`);
   }
 }
 

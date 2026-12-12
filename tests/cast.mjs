@@ -34,7 +34,7 @@ const tr = c.d.meters.trust, L = c.file(pack, 'orderly', 'letter_' + k, [0, 0, 0
   ok(choicesOf(pack, q.d, pr).some((x) => x.id === 'wait_quarters'), 'the cot is offered at the supply room');
   const lt = Object.values(q.d.people).find((p) => p.lt), s0 = q.d.meters.standing; let stress0 = lt.stress ?? 0;
   const notes = []; for (let i = 0; i < 4; i++) notes.push(...q.endDay(pack));
-  ok(notes.some((n) => /slept on the floor/.test(n) && /your stress \+3/.test(n)), 'ignoring the cot costs the Lieutenant stress, in plain words');
+  ok(notes.some((n) => /your stress \+3/.test(n)), 'ignoring the cot costs the Lieutenant stress, in plain words');
   ok(notes.some((n) => /platoon is still sleeping under ponchos/.test(n)), 'and the unassigned bunks cost the platoon morale');
   const r = q.visit(pack, 'supply_rear', 'wait_quarters'); ok(r.ok && /stress -3/.test(r.text) && q.d.waitDone.quarters, 'doing it gives its effect and ends it: ' + r.text.slice(0, 80));
   ok(!choicesOf(pack, q.d, pr).some((x) => x.id === 'wait_quarters'), 'it is not offered again');

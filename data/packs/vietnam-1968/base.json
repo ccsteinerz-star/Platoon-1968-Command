@@ -729,7 +729,12 @@
     "late": {
      "stress": 3
     },
-    "lateText": "You slept on the floor of the orderly room again. You are tired and it shows.",
+    "lateText": [
+     "You slept on the floor of the orderly room again. You are tired and it shows.",
+     "Another night on a borrowed poncho liner under the orderly room table. Your back hurts and your eyes are red.",
+     "Nobody has given you a cot yet. You doze through the briefing and the first sergeant notices.",
+     "You lie awake listening to the generators again, with no tent of your own. You are slow this morning."
+    ],
     "orient": {
      "stress": 4,
      "to": "lt",
@@ -752,7 +757,12 @@
      "morale": -1.5,
      "to": "platoon"
     },
-    "lateText": "The platoon is still sleeping under ponchos in the rain. The men blame the lieutenant.",
+    "lateText": [
+     "The platoon is still sleeping under ponchos in the rain. The men blame the lieutenant.",
+     "The men woke in puddles again. Somebody says loudly that the lieutenant could find them a tent.",
+     "Half the platoon slept sitting up against their packs. The sergeants look at you and say nothing.",
+     "The squads are still bunked wherever they could find a dry spot. The grumbling gets back to you."
+    ],
     "orient": {
      "morale": -2,
      "to": "platoon",
@@ -772,7 +782,12 @@
     "late": {
      "standing": -0.5
     },
-    "lateText": "The supply sergeant tells battalion you still have not signed for your gear.",
+    "lateText": [
+     "The supply sergeant tells battalion you still have not signed for your gear.",
+     "Pruitt mentions to the S-4 that the new lieutenant still has not come to sign for his weapon.",
+     "Your gear is still sitting on the supply room shelf with your name on a tag. Battalion has noticed.",
+     "The supply sergeant has put your name on the list of officers with unsigned equipment."
+    ],
     "orient": {
      "standing": -0.5,
      "stress": 2,
@@ -793,7 +808,12 @@
     "late": {
      "standing": -0.8
     },
-    "lateText": "The S-1 notes that the new lieutenant is not on the rolls. He is not pleased.",
+    "lateText": [
+     "The S-1 notes that the new lieutenant is not on the rolls. He is not pleased.",
+     "The clerk reports that your records have not been handed in. The S-1 writes it on his list.",
+     "You are still not on the unit rolls. Pay and mail are going nowhere and the S-1 knows why.",
+     "The S-1 mentions your missing orders to somebody at battalion in a tone that is not friendly."
+    ],
     "orient": {
      "standing": -0.8,
      "text": "S-1 notes that the new lieutenant took a platoon out while still off the morning report."
@@ -815,7 +835,12 @@
      "morale": -1,
      "to": "platoon"
     },
-    "lateText": "The platoon is eating cold rations. Nobody put them on the mess roster.",
+    "lateText": [
+     "The platoon is eating cold rations. Nobody put them on the mess roster.",
+     "The mess sergeant has no record of the platoon, so the men eat cold C-rations again.",
+     "The men stand in the wrong mess line again and are turned away. Their opinion of the lieutenant drops.",
+     "Another meal of cold rations eaten sitting on ammo crates. The platoon has not been put on the roster."
+    ],
     "orient": {
      "morale": -1,
      "to": "platoon",
