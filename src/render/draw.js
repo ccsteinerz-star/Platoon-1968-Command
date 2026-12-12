@@ -96,6 +96,12 @@ export function drawWorld(ctx, cam, w, ui, mapCv) {
     if (c.vis) { ctx.fillStyle = `rgba(255,90,70,${fade})`; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.fill(); }
     else { ctx.fillStyle = `rgba(255,140,100,${fade})`; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', x, y + 4); }
   }
+  // a mark from the S-2 or S-3: a guess at where the enemy is, gone once the platoon has made contact
+  if (w.intelMarks && w.platContactT < 0) for (const m of w.intelMarks) {
+    const x = cam.sx(m.x), y = cam.sy(m.y), r = m.r * zoom;
+    ctx.strokeStyle = 'rgba(240,200,80,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(240,200,80,0.95)'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(m.label, x, y + 4);
+  }
   // orders still on their way: a ghost marker with the seconds left, so the player sees at once that the order was taken
   for (const po of w.pendingOrders) {
     const sp = po.spec; if (!sp || !('x' in sp) || !po.el.act) continue;

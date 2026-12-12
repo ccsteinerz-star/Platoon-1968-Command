@@ -249,7 +249,7 @@ export class Campaign {
     this.d.dayState = null; if (!this.d.over) ensureDay(pack, this.d);
     this.d.dayNotes = notes; this.d.notesSeen = false; return notes;
   }
-  rosterView() { return { fbBuilt: this.d.fb && this.d.loc !== 'rear' ? this.d.fb.built : null, people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt, vacant: this.d.vacant }; }
+  rosterView() { return { fbBuilt: this.d.fb && this.d.loc !== 'rear' ? this.d.fb.built : null, people: this.d.people, seed: this.d.seed, cal: this.d.cal, meters: this.d.meters, lt: this.d.lt, vacant: this.d.vacant, intelMark: this.d.intelMark || null, liftEarly: this.d.liftEarly || 0 }; }
 
   // Fold a finished mission into the roster. summary = World.summary() / result.
   apply(pack, summary, missionTitle) {
@@ -290,6 +290,7 @@ export class Campaign {
     if (hasPersonnel(pack)) initVacancies(pack, this.d);
     const seq = pack.campaign.sequence, cur = this.missionId(pack), tk = hasCompany(pack) ? this.task(pack) : null;
     if (tk && summary.contact) this.d.lastContact = { task: tk.id, cal: this.d.cal };
+    if (tk && !tk.orientation) { this.d.intelMark = null; this.d.liftEarly = 0; }
     if (tk) { notes.unshift(debrief(pack, summary)); this.d.lastTask = tk.id; if (!tk.orientation) this.d.intensity = nextIntensity(pack, this.d.intensity, summary); this.d.task = null; }
     const orient = !!(tk && tk.orientation); if (orient) { this.d.orient = 'done'; notes.push(...orientDeparture(pack, this.d), pack.base.orientation.doneNote); }
     if (hasRear(pack) && tk && !orient) {

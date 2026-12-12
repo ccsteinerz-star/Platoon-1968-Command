@@ -25,8 +25,9 @@
      "standing": 0.5,
      "trust": 0.5
     },
-    "text": "He tells you which sergeants are solid and which supply clerk sells things. You write none of it down.",
-    "refuse": "\"Sir, I have a morning report to finish.\" He does not look up."
+    "text": "He tells you which sergeants are solid and which supply clerk sells things. Then he lowers his voice about your own platoon.",
+    "refuse": "\"Sir, I have a morning report to finish.\" He does not look up.",
+    "watch": true
    }
   },
   {
@@ -49,8 +50,9 @@
      "standing": -0.5,
      "trust": 1
     },
-    "text": "He sighs, flips through the returns and puts your platoon near the top of the list. \"Do not make a habit of this.\"",
-    "refuse": "\"Replacements go by the list, Lieutenant. You are where you are on it.\""
+    "text": "He sighs, flips through the returns and puts your platoon near the top of the list. \"Do not make a habit of this.\" Replacements should report in over the next few days.",
+    "refuse": "\"Replacements go by the list, Lieutenant. You are where you are on it.\"",
+    "replacements": 3
    }
   },
   {
@@ -101,8 +103,12 @@
      "standing": 0.5
     },
     "intel": true,
-    "text": "He shows you the grid squares the colonel is watching. He does not promise anything.",
-    "refuse": "\"Ops is not briefed to platoon level, Lieutenant.\""
+    "text": "He shows you the grid squares the colonel is watching and marks one on your map case. It is a guess, not a fix.",
+    "refuse": "\"Ops is not briefed to platoon level, Lieutenant.\"",
+    "intelMark": {
+     "unc": 75,
+     "label": "S-3 guess"
+    }
    }
   },
   {
@@ -125,8 +131,12 @@
      "standing": 0.5
     },
     "intel": true,
-    "text": "He taps three places on the map. \"Here, here, and here. Take that how you will.\"",
-    "refuse": "\"Nothing I can give you today.\""
+    "text": "He pulls an overlay from the drawer: movement seen near your sector. He copies the position onto your map case.",
+    "refuse": "\"Nothing I can give you today.\"",
+    "intelMark": {
+     "unc": 40,
+     "label": "S-2 sighting"
+    }
    }
   },
   {
@@ -225,8 +235,9 @@
      "standing": -0.5,
      "trust": 0.5
     },
-    "text": "He writes it on his hand. \"If the weather holds. Do not count on it.\"",
-    "refuse": "\"Lift is on the board. I cannot move it.\""
+    "text": "He writes it on his hand. \"If the weather holds. Do not count on it.\" Your next lift will be called in early if there is one.",
+    "refuse": "\"Lift is on the board. I cannot move it.\"",
+    "lift": 0.5
    }
   },
   {

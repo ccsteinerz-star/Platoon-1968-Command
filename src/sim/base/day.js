@@ -110,6 +110,10 @@ export function visitPlace(pack, d, placeId, choiceId, arg) {
   if (who.length && E.morale) { const dm = who.reduce((a, p, i) => a + ((p.morale ?? 0) - mor0[i]), 0) / who.length; if (Math.abs(dm) >= 0.05) fx.push(`morale of ${who.length === 1 ? 'the man' : who.length + ' men'} ${sg(dm)}`); }
   if (who.length && E.stress) { const ds = who.reduce((a, p, i) => a + (stressOf(pack, p) - str0[i]), 0) / who.length; if (Math.abs(ds) >= 0.05) fx.push(`${who[0].lt ? 'your stress' : 'stress'} ${sg(ds)}`); }
   if (ch.report === 'wire') extra += ' ' + perimeterReport(pack, d).join(' ');
+  if (ch.lift) { d.liftEarly = ch.lift; extra += ' [your next helicopter pickup comes in earlier]'; }
+  if (ch.intelMark) { d.intelMark = { ...ch.intelMark, cal: d.cal }; extra += ' [a mark will be on your map at the start of your next patrol]'; }
+  if (ch.replacements) { d.replPush = d.cal + ch.replacements; extra += ` [a replacement is likely within ${ch.replacements} days if there is an empty slot]`; }
+  if (ch.watch) { const w = targets(pack, d, 'worst')[0]; if (w) extra += ` "Keep an eye on ${w.rank ? w.rank + ' ' : ''}${w.name}," he says. "${stressOf(pack, w) >= 50 ? 'He is close to the edge.' : 'He is carrying more than he shows.'}"`; }
   if (ch.intel) { const mood = areaMood(d.intensity ?? 0.4), lc = d.lastContact ? d.cal - d.lastContact.cal : null; extra += ` The area is ${mood}${lc !== null ? `; the last contact was ${lc === 0 ? 'today' : lc + ' day' + (lc === 1 ? '' : 's') + ' ago'}` : '; nothing has been reported lately'}.`; }
   return { ok: true, fx, text: (ch.text || '').replace('{who}', who[0] ? `${who[0].rank ? who[0].rank + ' ' : ''}${who[0].name}` : '').replace('{squad}', squad) + laborNote + extra + (fx.length ? ` [${fx.join('; ')}]` : '') };
 }

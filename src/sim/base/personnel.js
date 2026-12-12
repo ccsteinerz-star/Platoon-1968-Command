@@ -42,7 +42,7 @@ export function dayStep(pack, d) {
   const P = pack.base.personnel, notes = [];
   for (const p of Object.values(d.people)) if (p.status === 'recovering' && p.returnCal !== undefined && d.cal >= p.returnCal - recoverBonus(pack, d)) { p.status = 'active'; delete p.returnCal; notes.push(P.backNote.replace('{who}', `${p.rank ? p.rank + ' ' : ''}${p.name}`)); }
   const rng = makeRng(((d.seed * 53 + d.cal * 1009) >>> 0) || 1);
-  let n = rng.chance(P.arrivalChance) ? 1 : 0; if (n && rng.chance(P.batchChance)) n += rng.int(P.batchExtra[0], P.batchExtra[1]);
+  let n = (d.replPush !== undefined && d.cal <= d.replPush && vacancies(d.people, d.vacant).length) || rng.chance(P.arrivalChance) ? 1 : 0; if (n && rng.chance(P.batchChance)) n += rng.int(P.batchExtra[0], P.batchExtra[1]);
   const used = new Set(Object.values(d.people).filter((p) => !GONE.includes(p.status)).map((p) => p.name));
   for (let k = 0; k < n; k++) {
     const v = vacancies(d.people, d.vacant).find((x) => d.cal - x[2] >= (P.minWait || 0)); if (!v) break;

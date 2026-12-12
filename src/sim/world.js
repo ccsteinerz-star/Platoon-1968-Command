@@ -174,6 +174,14 @@ export class World {
       // they watched the helicopters come in: the gunner, the leader and a few others know roughly where the platoon is standing in the open, so the fire starts at once (blind and wild until they see men clearly)
       for (const e of this.enemyUnits) if (e.role === 'nva_mg' || e.role === 'nva_ldr' || rng.chance(0.3)) for (const f of this.usUnits) if (Math.hypot(f.x - e.x, f.y - e.y) < e.wdef.range) e.known.set(f.id, { x: f.x + rng.gauss() * 7, y: f.y + rng.gauss() * 7, t: 0, seenT: -99, vis: false, unc: 9, unit: f });
     }
+    // a mark from the S-2 or S-3 (a favor asked at the rear): roughly where the enemy is, off by up to `unc` metres; it goes when the platoon makes contact
+    this.intelMarks = [];
+    const IM = this.roster && this.roster.intelMark;
+    if (IM && this.enemyUnits.length) {
+      let cx = 0, cy = 0; for (const e of this.enemyUnits) { cx += e.x; cy += e.y; } cx /= this.enemyUnits.length; cy /= this.enemyUnits.length;
+      const a = rng.range(0, 6.283), off = rng.range(0.1, 0.7) * IM.unc;
+      this.intelMarks.push({ x: cx + Math.cos(a) * off, y: cy + Math.sin(a) * off, r: IM.unc, label: IM.label });
+    }
     // mines and booby traps along the trail
     this.mines = []; this.autoMine = true; // the interactive game turns this off and asks the player
     const H = M.hazards;
@@ -590,7 +598,7 @@ export class World {
       const lz = map.lz, lead = leaderOf(this, act[0] || this.elements[0]);
       spot = lz ? { x: lz.x, y: lz.y } : { x: lead.x, y: lead.y };
       this.checkpoint = { x: spot.x, y: spot.y, r: R.extractR, label: 'PICKUP' };
-      this.ret.eta = this.time + rng.range(R.extractEta[0], R.extractEta[1]);
+      this.ret.eta = this.time + rng.range(R.extractEta[0], R.extractEta[1]) * (this.roster && this.roster.liftEarly ? this.roster.liftEarly : 1); // a favor from the lift pilot
       this.say(R.extractMsg, 'sys');
     } else {
       spot = map.trailAt(R.startAt);
