@@ -1,4 +1,4 @@
-import { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf } from './company.js';
+import { hasCompany, pickTask, nextIntensity, debrief, strengthFrac, dateOf, fill } from './company.js';
 import { hasTour, assignDeros, advance as advanceTour, daysLeft } from './tour.js';
 import { hasSupply, startStock, makeIssue, consume, routine, makeOrder, deliver, needFor, logOrder } from './supply.js';
 import { hasPersonality, profileFor } from './personality.js';
@@ -7,11 +7,11 @@ import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { sliceDay } from './base/slice.js';
-import { locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
+import { orientOpen, locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
 import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
 import { resolveDetail } from './base/detail.js';
-import { fileForm, auditLies, meetAtArrival, waitingDay, dueDay } from './base/cast.js';
+import { fileForm, auditLies, meetAtArrival, waitingDay, dueDay, orientDeparture, waitingOpen, lettersDue, a15Due } from './base/cast.js';
 import { hasFb, startSite, dayFb, maybeRelocate, defenseOf } from './base/fbuild.js';
 import { hasPersonnel, dayStep, returnDays, initVacancies } from './base/personnel.js';
 import { hasRear, afterMission, standDownDue, leaveCandidates, leaveReturn, squadMoraleDay, addMorale } from './rear.js';
@@ -55,6 +55,10 @@ export class Campaign {
   task(pack) {
     if (!hasCompany(pack)) return null;
     if (this.d.intensity === null) this.d.intensity = pack.company.intensity.start;
+    if (orientOpen(pack, this.d)) { // the first outing: a quiet walk around the wire, before the company moves forward
+      if (!this.d.task || this.d.task.id !== 'orient') { const O = pack.base.orientation; this.d.task = { quiet: true, kind: 'mission', id: 'orient', orientation: true, fullPlatoon: true, mission: O.mission, title: O.title, order: fill(O.order, pack), override: { title: O.title, brief: O.brief, goal: O.goal }, weak: false, day: this.d.day }; }
+      return this.d.task;
+    }
     if (!this.d.task || this.d.task.day !== this.d.day || !pack.missions[this.d.task.mission]) {
       let t = pickTask(pack, { seed: this.d.seed, day: this.d.day, intensity: this.d.intensity, people: this.d.people, lastTask: this.d.lastTask, greens: Object.values(this.d.people).filter((p) => p.status === 'active' && p.exp === 'green' && !p.lt).length, defense: this.d.fb ? defenseOf(pack, this.d.fb) : 0 });
       if (hasGen(pack)) t = generate(pack, { seed: this.d.seed, day: this.d.day, cal: this.d.cal, intensity: this.d.intensity, lastContact: this.d.lastContact }, t);
@@ -165,6 +169,27 @@ export class Campaign {
     if (hasFb(pack)) notes.push(startSite(pack, this.d));
     notes.push(`The company is ordered to ${L.firebase.name}. The platoon lifts forward by helicopter. ${this.d.coForward ? 'The captain comes with the company and sets up the CP.' : 'The captain stays at battalion: tasking will come to you by radio.'}`);
   }
+  orientOpen(pack) { return orientOpen(pack, this.d); }
+  // Something that needs the Lieutenant: an open tasking, a decision, paperwork, a letter, an errand at the rear. While none of these, days can be skipped.
+  pendingThings(pack) {
+    const d = this.d, out = [];
+    if (!this.dayOn(pack)) return out;
+    if (d.arrival) out.push('you are still in-processing');
+    if (taskOpen(pack, d)) out.push(this.orientOpen(pack) ? 'the orientation patrol is waiting' : 'company has a tasking for you');
+    if (this.cards(pack).length) out.push('a decision is waiting');
+    if (lettersDue(d).length || a15Due(d).length) out.push('a letter or Article 15 is waiting');
+    if (pack.paperwork && (d.aarDue || d.casDue || d.awardDue)) out.push('paperwork is due');
+    if (this.loc(pack) === 'rear' && waitingOpen(pack, d).length) out.push('errands at the base are not done');
+    return out;
+  }
+  // Let quiet days pass until something needs you (at most `limit` days). Returns { days, notes }.
+  skipIdle(pack, limit = 14) {
+    if (!this.dayOn(pack) || this.pendingThings(pack).length) return { days: 0, notes: [] };
+    const notes = [], loc0 = this.loc(pack); let n = 0;
+    while (n < limit && !this.d.over && !this.pendingThings(pack).length && this.loc(pack) === loc0) { notes.push(...this.endDay(pack)); n++; }
+    this.d.dayNotes = notes; this.d.notesSeen = false;
+    return { days: n, notes };
+  }
   canRR(pack) { const R = pack.base && pack.base.rr; return !!R && this.loc(pack) === 'firebase' && !this.d.rrTaken && this.d.cal >= R.from && !this.d.over; }
   // R&R: the Lieutenant goes back through the rear base and away for a few days. The platoon sergeant runs the platoon.
   takeRR(pack) {
@@ -265,8 +290,9 @@ export class Campaign {
     if (hasPersonnel(pack)) initVacancies(pack, this.d);
     const seq = pack.campaign.sequence, cur = this.missionId(pack), tk = hasCompany(pack) ? this.task(pack) : null;
     if (tk && summary.contact) this.d.lastContact = { task: tk.id, cal: this.d.cal };
-    if (tk) { notes.unshift(debrief(pack, summary)); this.d.lastTask = tk.id; this.d.intensity = nextIntensity(pack, this.d.intensity, summary); this.d.task = null; }
-    if (hasRear(pack) && tk) {
+    if (tk) { notes.unshift(debrief(pack, summary)); this.d.lastTask = tk.id; if (!tk.orientation) this.d.intensity = nextIntensity(pack, this.d.intensity, summary); this.d.task = null; }
+    const orient = !!(tk && tk.orientation); if (orient) { this.d.orient = 'done'; notes.push(...orientDeparture(pack, this.d), pack.base.orientation.doneNote); }
+    if (hasRear(pack) && tk && !orient) {
       afterMission(pack, this.d.people, summary);
       this.d.fieldDays = (this.d.fieldDays || 0) + 1;
       if (standDownDue(pack, this.d.fieldDays, strengthFrac(this.d.people)) && pack.locations && this.dayOn(pack)) { this.d.fieldDays = 0; this.moveToRear(pack, notes); }
@@ -283,15 +309,15 @@ export class Campaign {
     if (pack.base && summary.outcome === 'compromised') addStanding(pack, this.d, pack.base.meters.afterMission.standingCompromised || 0);
     if (pack.base && summary.outcome === 'withdrawn') { addStanding(pack, this.d, pack.base.meters.afterMission.standingWithdrawn || 0); notes.push('The tasking was broken off. Company is not pleased.'); }
     if (hasSupply(pack) && tk) consume(pack, this.stock(pack), summary.supplyUse);
-    if (hasTour(pack)) this.advanceCalendar(pack, tk ? pack.tour.daysPerMission : 0, notes);
-    if (hasSupply(pack) && tk) this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerMission : 1, notes);
+    if (hasTour(pack)) this.advanceCalendar(pack, tk && !orient ? pack.tour.daysPerMission : 0, notes);
+    if (hasSupply(pack) && tk && !orient) this.supplyStep(pack, hasTour(pack) ? pack.tour.daysPerMission : 1, notes);
     if (tk) spendMission(pack, this.d);
     if (tk && this.d.squads && hasGarrison(pack)) { // the men left behind held the firebase while the patrol was out
       const stay = garrisonRule(pack, this.d.people, this.d.squads).stay; const gn = garrisonCheck(pack, this.d, stay.slice(), 1, !!(this.d.flags && this.d.flags.perimeter && this.d.flags.perimeter.v === 'tight' && this.d.cal - this.d.flags.perimeter.cal <= 2)); notes.push(...gn);
     }
     if (tk) { this.d.outCal = { cal: this.d.cal, squads: this.d.squads ? this.d.squads.slice() : ['sq1', 'sq2', 'sq3', 'wpn'] }; this.d.squads = null; }
     if (tk) this.d.lastMission = { contact: summary.contact ? 1 : 0, kia: summary.usKIA || 0, down: summary.usDown || 0, enemyKIA: summary.enemyKIA || 0, supportCalls: summary.supportCalls || 0 };
-    if (tk && pack.paperwork) { this.d.aarDue = this.d.cal + 1; if ((summary.usKIA || 0) + (summary.usDown || 0) > 0) this.d.casDue = (this.d.casDue || 0) + (summary.usKIA || 0) + (summary.usDown || 0); if (summary.contact && (summary.usKIA || 0) <= 3) this.d.awardDue = this.d.cal + 1; }
+    if (tk && !orient && pack.paperwork) { this.d.aarDue = this.d.cal + 1; if ((summary.usKIA || 0) + (summary.usDown || 0) > 0) this.d.casDue = (this.d.casDue || 0) + (summary.usKIA || 0) + (summary.usDown || 0); if (summary.contact && (summary.usKIA || 0) <= 3) this.d.awardDue = this.d.cal + 1; }
     this.d.done++; this.d.index++; this.d.day++; this.d.next = seq[(Math.max(0, seq.indexOf(cur)) + 1) % seq.length];
     this.d.log.push({ n: this.d.done, mission: missionTitle, kia: summary.usKIA, down: summary.usDown, enemyKIA: summary.enemyKIA, notes });
     return notes;

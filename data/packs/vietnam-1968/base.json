@@ -729,7 +729,12 @@
     "late": {
      "stress": 3
     },
-    "lateText": "You slept on the floor of the orderly room again. You are tired and it shows."
+    "lateText": "You slept on the floor of the orderly room again. You are tired and it shows.",
+    "orient": {
+     "stress": 4,
+     "to": "lt",
+     "text": "You walk the wire on a night of no real sleep, and it shows on you."
+    }
    },
    {
     "id": "bunks",
@@ -747,7 +752,12 @@
      "morale": -1.5,
      "to": "platoon"
     },
-    "lateText": "The platoon is still sleeping under ponchos in the rain. The men blame the lieutenant."
+    "lateText": "The platoon is still sleeping under ponchos in the rain. The men blame the lieutenant.",
+    "orient": {
+     "morale": -2,
+     "to": "platoon",
+     "text": "The men start the walk cold and sour after another night under ponchos."
+    }
    },
    {
     "id": "gear",
@@ -762,7 +772,13 @@
     "late": {
      "standing": -0.5
     },
-    "lateText": "The supply sergeant tells battalion you still have not signed for your gear."
+    "lateText": "The supply sergeant tells battalion you still have not signed for your gear.",
+    "orient": {
+     "standing": -0.5,
+     "stress": 2,
+     "to": "lt",
+     "text": "You carry a borrowed map case and a weapon you have not signed for. The first sergeant writes it down."
+    }
    },
    {
     "id": "records",
@@ -777,7 +793,11 @@
     "late": {
      "standing": -0.8
     },
-    "lateText": "The S-1 notes that the new lieutenant is not on the rolls. He is not pleased."
+    "lateText": "The S-1 notes that the new lieutenant is not on the rolls. He is not pleased.",
+    "orient": {
+     "standing": -0.8,
+     "text": "S-1 notes that the new lieutenant took a platoon out while still off the morning report."
+    }
    },
    {
     "id": "mess",
@@ -795,7 +815,12 @@
      "morale": -1,
      "to": "platoon"
     },
-    "lateText": "The platoon is eating cold rations. Nobody put them on the mess roster."
+    "lateText": "The platoon is eating cold rations. Nobody put them on the mess roster.",
+    "orient": {
+     "morale": -1,
+     "to": "platoon",
+     "text": "Nobody sorted out the platoon's mess arrangements and the men walk hungry."
+    }
    }
   ]
  },
@@ -809,9 +834,48 @@
  ],
  "welfare": {
   "_note": "Comfort has limits. `cap` is the most morale one man takes from favors and treats in `window` days; after a death in the last `griefDays` days a gift is worth `griefMult` of its usual. A favor can be asked of one person once per `favorCooldown` days and costs `favorStanding`. `kit` is the platoon's dry socks, ponchos and boots (0 to 100): it falls in the field and on patrol, recovers in the rear, and a low kit hurts morale each day.",
-  "cap": 6, "window": 4, "griefDays": 3, "griefMult": 0.3, "favorCooldown": 6, "favorStanding": 1,
-  "kitStart": 70, "kitFieldLoss": 4, "kitMission": 10, "kitRearGain": 8, "kitLow": 35, "kitMoralePenalty": 0.8,
+  "cap": 6,
+  "window": 4,
+  "griefDays": 3,
+  "griefMult": 0.3,
+  "favorCooldown": 6,
+  "favorStanding": 1,
+  "kitStart": 70,
+  "kitFieldLoss": 4,
+  "kitMission": 10,
+  "kitRearGain": 8,
+  "kitLow": 35,
+  "kitMoralePenalty": 0.8,
   "kitText": "Feet are rotting. Nobody has dry socks and the ponchos are in rags. The men are miserable about it.",
-  "words": [[80, "dry and serviceable"], [55, "damp but all right"], [35, "wet and worn"], [0, "rotting: no dry socks, rags for ponchos"]]
+  "words": [
+   [
+    80,
+    "dry and serviceable"
+   ],
+   [
+    55,
+    "damp but all right"
+   ],
+   [
+    35,
+    "wet and worn"
+   ],
+   [
+    0,
+    "rotting: no dry socks, rags for ponchos"
+   ]
+  ]
+ },
+ "orientation": {
+  "_note": "The first outing: a short, quiet walk around the camp's outer wire, offered at the company orderly room from day `fromDay` (counting from 0) while the platoon is still at the rear. Nobody is out there (a quiet day). It uses `missionBlocks` blocks, takes no calendar days, and counts as the first mission for the men. Errands from `waiting` that are still undone when you go out cost something on the way (each task's `orient` entry), shown on the result screen. Assumption: the real orientation was the first sergeant walking the new lieutenant around the wire.",
+  "fromDay": 2,
+  "mission": "patrol_contact",
+  "title": "Orientation patrol",
+  "order": "{callsign}, this is the first sergeant. The captain wants you to walk the platoon along the camp's outer wire and back so the men see how you move and you see the ground. Nothing is expected out there. Over.",
+  "brief": "A short walk along the outer wire of the base camp, to the checkpoint and back. Nobody is expected out there. It is your chance to learn how the platoon moves and how to give orders before the real work starts.",
+  "goal": "Walk the platoon to the checkpoint and bring everyone back.",
+  "offer": "The first sergeant says the captain wants you to walk the platoon around the wire before the company moves. Ask at the orderly room.",
+  "labelUndone": "{n} errand{s} still undone: the men and the staff will notice on the way.",
+  "doneNote": "The orientation patrol is over. The men have seen how you move, and you have walked the ground."
  }
 }

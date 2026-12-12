@@ -29,8 +29,10 @@ export function showBase(ui, pack, campaign, actions) {
     ${short.length ? `<p class="sub">${short.length} short-timer${short.length === 1 ? '' : 's'}: ${short.map((p) => p.name).join(', ')}.</p>` : ''}
     ${notes.length ? `<p class="sub">Since yesterday:</p>${li(notes)}` : ''}
     ${rear && waitingOpen(pack, d).length ? `<p><b>Still to sort out before the company moves:</b></p>${li(waitingOpen(pack, d).map((t) => `${t.label} <span class="sub">(${pack.base.places.find((x) => x.id === t.place).name}${d.cal - (d.arrivalCal || 0) >= t.grace ? ', overdue' : ''})</span>`))}` : ''}
+    ${rear && campaign.orientOpen(pack) ? `<p><b>${pack.base.orientation.offer}</b></p>` : ''}
     ${rear ? '<p class="sub">The company has not been tasked yet. Word is that it will be sent forward to a firebase soon.</p>' : t ? `<p class="sub">${C.commander.rank} ${C.commander.name} has a tasking for you. ${d.coForward ? 'Read it at the company CP.' : 'It came over the radio from battalion.'}</p>` : `<p class="sub">${D.quietDay}</p>`}`,
   [...extra, ...campaign.places(pack).map((pl) => [pl.name, () => showPlace(ui, pack, campaign, actions, pl.id)]),
+    ...(campaign.pendingThings(pack).length ? [] : [['Advance to the next thing that needs you', () => { const r = campaign.skipIdle(pack); actions.save(); actions.next(); }]]),
     [dy.left || dy.open ? 'End the day' : 'Turn in for the night', () => showDayEnd(ui, pack, campaign, actions)], ['Menu', () => actions.menu()]]);
 }
 
@@ -50,6 +52,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   if (pl.special === 'supply' && !choicesOf(pack, campaign.d, pl).length) return ui.showSupply(pack, campaign, actions); // a supply room with errands or people goes through the normal place screen and offers the stock as a button
   const back = ['Back to the base', () => showBase(ui, pack, campaign, actions)];
   const head = `${strip(pack, campaign)}<h2>${pl.name}</h2><p class="sub">${pl.blurb} ${dy.left} part${dy.left === 1 ? '' : 's'} of the day left.</p>`;
+  let body2 = '';
   const body = msg ? (Array.isArray(msg) ? li(msg) : `<p>${msg}</p>`) : '';
   if (pl.special === 'rr') return ui.showModal(`${head}<p>${pack.base.rr.text}</p><p class="sub">You are eligible from day ${pack.base.rr.from + 1}. You put in for it at the company CP when you are at the firebase.</p>`, [back]);
   if (pickFor) { // which squad?
@@ -59,6 +62,11 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   if (pl.id === 'cp' && dy.open) {
     const t = campaign.task(pack), go = () => (t.kind === 'detail' ? showDetailTask(ui, pack, campaign, actions, t) : showSquadPicker(ui, pack, campaign, actions));
     btns.push([dy.canGoOut ? `Go out: ${t.title} (takes ${D.missionBlocks} parts of the day)` : `Go out: ${t.title} (needs ${D.missionBlocks} parts of the day, ${dy.left} left)`, dy.canGoOut ? go : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left to go out. Company will expect you tomorrow.')]);
+  }
+  if (pl.id === 'orderly' && campaign.orientOpen(pack)) {
+    const O = pack.base.orientation, t = campaign.task(pack), un = waitingOpen(pack, campaign.d).filter((x) => x.orient).length;
+    btns.push([dy.canGoOut ? `Go out: ${O.title} (takes ${D.missionBlocks} parts of the day)` : `Go out: ${O.title} (needs ${D.missionBlocks} parts of the day, ${dy.left} left)`, dy.canGoOut ? () => showSquadPicker(ui, pack, campaign, actions) : () => showPlace(ui, pack, campaign, actions, placeId, 'There is not enough of the day left. The first sergeant says tomorrow will do.')]);
+    if (un) body2 = O.labelUndone.replace('{n}', un).replace('{s}', un === 1 ? '' : 's');
   }
   if (pl.id === 'cp' && campaign.canRR(pack)) btns.push([`Put in for R&R (${pack.base.rr.days} days away)`, () => { const l = campaign.takeRR(pack); actions.save(); showBase(ui, pack, campaign, actions); }]);
   if (pl.id === 'personnel' && campaign.canLeave && campaign.canLeave(pack)) btns.push([`Put men in for leave (up to ${pack.rear.leave.quota})`, () => showLeave(ui, pack, campaign, actions)]);
@@ -76,7 +84,8 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
   if (pl.special === 'supply') btns.push(['Stock, loadout and requisitions', () => ui.showSupply(pack, campaign, actions)]);
   btns.push(back);
   const cpText = pl.id === 'cp' && dy.open && !msg ? `<p><i>&ldquo;${campaign.task(pack).order}&rdquo;</i></p>${campaign.task(pack).intel ? `<p class="sub">${campaign.task(pack).override.brief.split('Intelligence:').pop().trim() ? 'Intelligence:' + campaign.task(pack).override.brief.split('Intelligence:').pop() : ''}</p>` : ''}` : '';
-  ui.showModal(head + cpText + body, btns);
+  const orderText = pl.id === 'orderly' && campaign.orientOpen(pack) && !msg ? `<p><i>${pack.base.orientation.offer}</i></p>` : '';
+  ui.showModal(head + orderText + (body2 ? `<p class="sub"><b>${body2}</b></p>` : '') + cpText + body, btns);
 }
 
 // Which squads go out. Headquarters always goes; the squads that stay hold the firebase and can be probed or attacked while the patrol is out.
@@ -113,8 +122,8 @@ export function showArrival(ui, pack, campaign, actions, i) {
 export function showDayEnd(ui, pack, campaign, actions) {
   const dy = campaign.day(pack);
   const go = () => { campaign.endDay(pack); actions.save(); actions.next(); };
-  if (dy.open) ui.showModal(`<h2>End the day?</h2><p>Company has a tasking open and the platoon has not gone out. Ending the day now will be noticed at battalion.</p>`, [['End the day anyway', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
-  else ui.showModal(`<h2>End the day?</h2><p>${dy.left ? `You have ${dy.left} part${dy.left === 1 ? '' : 's'} of the day left.` : 'The day is used up.'} The platoon rests and the calendar moves on.</p>`, [['End the day', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
+  if (dy.open && !campaign.orientOpen(pack)) ui.showModal(`<h2>End the day?</h2><p>Company has a tasking open and the platoon has not gone out. Ending the day now will be noticed at battalion.</p>`, [['End the day anyway', go], ['Not yet', () => showBase(ui, pack, campaign, actions)]]);
+  else go(); // nothing is waiting on you: no need to ask
 }
 
 // A non-combat detail: pick the squads, make the decision, read what happened. No map fight.

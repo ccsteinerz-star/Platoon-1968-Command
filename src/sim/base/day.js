@@ -28,8 +28,10 @@ export function ensureDay(pack, d) {
 }
 export const blocksLeft = (pack, d) => { const s = ensureDay(pack, d); return s ? Math.max(0, pack.base.days.blocks - s.used) : 0; };
 export const blockName = (pack, d) => { const s = ensureDay(pack, d), n = pack.base.days.blockNames; return s && s.used < n.length ? n[s.used] : 'Night'; };
-export const taskOpen = (pack, d) => (hasDays(pack) ? (ensureDay(pack, d), !!d.pending && locOf(pack, d) === 'firebase') : true);
-export const canGoOut = (pack, d) => !hasDays(pack) || (taskOpen(pack, d) && blocksLeft(pack, d) >= pack.base.days.missionBlocks && locOf(pack, d) === 'firebase');
+// the orientation patrol (base.json `orientation`): offered at the rear from day `fromDay`, once, after the arrival is over
+export const orientOpen = (pack, d) => !!(hasDays(pack) && pack.base.orientation && locOf(pack, d) === 'rear' && !d.arrival && d.orient !== 'done' && d.cal >= pack.base.orientation.fromDay);
+export const taskOpen = (pack, d) => (hasDays(pack) ? (ensureDay(pack, d), (!!d.pending && locOf(pack, d) === 'firebase') || orientOpen(pack, d)) : true);
+export const canGoOut = (pack, d) => !hasDays(pack) || (taskOpen(pack, d) && blocksLeft(pack, d) >= pack.base.days.missionBlocks && (locOf(pack, d) === 'firebase' || orientOpen(pack, d)));
 // a mission was flown: it uses its blocks and closes the open tasking
 export function spendMission(pack, d) {
   if (!hasDays(pack)) return;

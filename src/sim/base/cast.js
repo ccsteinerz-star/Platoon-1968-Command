@@ -130,3 +130,16 @@ export function waitingDay(pack, d, notes) {
     notes.push(`${t.lateText} [${[L.stress && `your stress +${L.stress}`, L.standing && `battalion standing ${L.standing}`, L.morale && `platoon morale ${L.morale}`].filter(Boolean).join('; ')}]`);
   }
 }
+
+// Going out on the orientation patrol with errands undone: each undone one costs what its `orient` entry says. Returns the note lines.
+export function orientDeparture(pack, d) {
+  const out = [];
+  for (const t of waitingOpen(pack, d)) {
+    const O = t.orient; if (!O) continue;
+    if (O.standing) addStanding(pack, d, O.standing);
+    if (O.stress) { const lt = Object.values(d.people).find((p) => p.lt); if (lt) addStress(pack, lt, O.stress); }
+    if (O.morale) for (const p of Object.values(d.people)) if (p.status === 'active' && !p.lt) addMorale(pack, p, O.morale);
+    out.push(`${O.text} [${[O.stress && `your stress +${O.stress}`, O.standing && `battalion standing ${O.standing}`, O.morale && `platoon morale ${O.morale}`].filter(Boolean).join('; ')}]`);
+  }
+  return out;
+}
