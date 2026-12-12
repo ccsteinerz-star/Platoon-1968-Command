@@ -65,3 +65,16 @@ All numbers come from the new measuring tools: `node tools/ambush_card.mjs 12 pe
 
 ### Open balance question (needs your decision)
 Whole-campaign runs of a careful player lose about 17 to 24 men killed or seriously wounded in 60 days; your target is 10 to 15. Reckless and neglectful play loses 25 to 35, which is right. About 30 percent of the careful total is night attacks, 15 percent is mines on the road task, and about 20 percent is the hot-LZ and medevac missions. A further cut means making enemy forces smaller or fights rarer across the board, which moves balance a lot, so I stopped here. My recommendation: cut the strength of hot LZ and medevac fights by a quarter and reduce night attacks to two per firebase. Say yes and I will do it and re-measure.
+
+## New-player pass (N1 to N10, N12, N13, N8)
+Done after your audit decisions. All tests pass (full suite with fuzz, new tests: intent, sergeant, orderreview, orient, and browser tests for the new-player flow and the orientation patrol).
+
+**Small fixes.** Auto-pause on the first contact of a mission (a setting, remembered). Orders now say how long until they reach the squad, with a countdown ring on the map. Repeated "taking fire" lines are merged. Squads stop shouting in the first 40 seconds of a contact. Hover explanations for the jargon. Character creation shows what is still needed and has "Surprise me". Menus on a plain background. The map edge is drawn. The two Captain Hollises are now Whitlock and Hollis; the firebase is Firebase Cutlass.
+
+**Bigger changes.** Contact markers on the map are estimates with an error that grows at night, in jungle and with age. Intent orders (fix, flank, break contact, hold) and multi-select. The platoon sergeant proposes a plan once per contact; a veteran is right about 88 percent of the time, a green daydreamer about 21 percent. The result screen has "What your orders did". Shorter briefing and first-mission coaching.
+
+**Balance (you approved this).** Suppression is now graded (suppressed men fire less, in shorter bursts, and wider) and there is an "exposed" state (surprised, flanked or rushing blind): they hold fire longer, shoot wider and are easier to hit, most at close range. 100-seed patrol results: no orders 4.05 lost; fix plus flank 3.33; every squad charging with no covering fire 6.42. Doing nothing is unchanged from before.
+
+**Orientation patrol.** A quiet walk around the wire offered at the orderly room on day 3 at the rear. Undone errands cost something on the way. "Advance to the next thing that needs you" skips idle days only when nothing is pending.
+
+**Open.** Standing-orders panel (N11), slow-motion brief (B5), your three Phase 2 balance questions, Phase 3.
