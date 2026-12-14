@@ -53,10 +53,10 @@ From the first-15-minutes audit (about 25 clicks and 6 to 7 idle in-game days be
 22. **VC fighting from villages [Later, needs civilians]:** from the Khanh Hoa report; they quit when air or artillery is called.
 23. **Baiting, mines in front of ambush positions, grenades hung in trees (L ambush stem) [M].**
 24. **Friendly fire events [S]:** rare, with consequences (a man hit by his own side; an investigation card).
-25. **Refusing orders and cowardice [M]:** low morale plus poor leadership can make a man or a squad freeze, run or refuse an order; visible in the log.
+25. **Refusing orders and cowardice [M]** (DONE in first form: courage.js, hang/bold/steady/rally): low morale plus poor leadership can make a man or a squad freeze, run or refuse an order; visible in the log.
 
 ### Casualties and medical
-26. **Any man drags the wounded [M]**, not only medics; a man dragging is slow and exposed.
+26. **Any man drags the wounded [M]**, not only medics; a man dragging is slow and exposed. (DONE: buddy aid existed; bold men now go even under fire.)
 27. **Medic orders [M]:** treat anyone, in or out of the fight; priorities.
 28. **Walking wounded board the medevac [M]** when serious enough.
 29. **Medevac rework [L]:** 9-line request, pickup zone, loading time, hot LZ risk, dustoff competing with other units.
@@ -133,3 +133,5 @@ From the first-15-minutes audit (about 25 clicks and 6 to 7 idle in-game days be
 - [x] New-player audit written (docs/NEW_PLAYER_AUDIT.md); top fixes N1 to N13 added as section 0b at the front of this plan. None built yet.
 - [ ] Phase 3 remaining fix-first items: IN PROGRESS. Done: #13 (result screen says how the fight began), #8 (rear errand lines have 4 variants each), #4 (measured: only the designated rear-security men face back, nothing to fix), #11 (fuzz clean over 40 seeds three times). Done too: #9 DONE (S-2 and S-3 put a mark on the next patrol map, Kessler halves the lift wait, the S-1 brings replacements within 3 days, the first sergeant names a man to watch), #10 dead data (kept, Dylan said not to delete), #12 view cones (Dylan to check).
 - Working rules from Dylan's safeguards: build thin first, commit after every item, after every batch run all tests + git tag (e.g. beta-batch-2) + short report in docs/BATCH_REPORTS.md; stop and write down what broke if tests fail after a few attempts; never leave the game unplayable between commits; do not delete anything outside the Phase 0 audit commit; do not edit docs/VISION.md; after a clear or compaction re-read this file, CLAUDE.md and docs/VISION_V2.md.
+
+- [x] Rework batch (Dylan: "keep going, make it feel real"): event bus + systems.js + architecture test; courage and personalities in combat; rear skill checks (errands and cast favors); Lieutenant inner voice; per-man memories; bold rescues. Next ideas: more rear scenes (club fight, Article 15, haggling), squad leader autonomy so the LT rarely orders single men, letters home that quote memories.

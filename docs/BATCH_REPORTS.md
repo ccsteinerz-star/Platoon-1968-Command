@@ -78,3 +78,16 @@ Done after your audit decisions. All tests pass (full suite with fuzz, new tests
 **Orientation patrol.** A quiet walk around the wire offered at the orderly room on day 3 at the rear. Undone errands cost something on the way. "Advance to the next thing that needs you" skips idle days only when nothing is pending.
 
 **Open.** Standing-orders panel (N11), slow-motion brief (B5), your three Phase 2 balance questions, Phase 3.
+
+## Rework batch: the men, the rear, and the architecture
+All tests pass (full suite with fuzz; new tests: architecture, courage, checks, inner, memories).
+
+**Easier to change.** The parts of the game now talk through an event bus: the fight announces "a man went down", "first contact", "the patrol is over", and anything that cares (log lines, the men reacting, the inner voice, memories) listens in one file, `systems.js`. A broken listener cannot stop the fight. A new test (`architecture.mjs`) fails if someone makes the code tangled again.
+
+**Men act like men.** Each man is bold, steady, wary or scared depending on his personality and what is happening to him. Scared men lag and fire slowly; bold men go first. Squad leaders steady the men near them and drag back the ones who run, so you rarely have to order one man. New traits: brave and timid. Balance cost is small: with no orders you lose about 4.5 men on the standard patrol (was 4.05); with good orders 3.8 (was 3.3). Good orders still pay and charging blindly still costs most.
+
+**The rear is a game now.** Errands (cot, bunks, gear, records, mess) and all eleven favors from the people at the base are rolls: a twenty-sided die plus a skill that comes from the Lieutenant you built, against a difficulty. You see the odds before you choose how to ask (charm, rank, trade). A great roll gets more than you asked, a miss gets nothing, a botch costs you standing. Spend a favor and you roll twice. Special favors (an early helicopter, a mark on your map) only work on a clean success.
+
+**You feel it.** The Lieutenant has an inner voice: a short italic line at the start, at first contact, when a man goes down or dies, when you are hit, and when the platoon comes home, different for a calm, nervous or hot-tempered man. Men now have memories: froze at the ridge, went first, was talked back to his feet by Sgt Hale, dragged a friend out under fire. They show in the unit panel and on the casualty board ("He ... ."). Bold men now go for a wounded friend even while shots are coming in.
+
+**Open.** More rear scenes (club fight, Article 15 hearing, haggling), letters home that quote memories, a look at how often bold rescues happen in a real patrol (they are rare so far), and your earlier balance questions.

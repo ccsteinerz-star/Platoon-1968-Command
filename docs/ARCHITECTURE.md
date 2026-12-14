@@ -37,6 +37,12 @@
 | `sim/base/day.js` | blocks, places by location (`locations.json`), radio tasking |
 | `World` return leg | `phase` 'out' then 'return': `complete()` starts `beginReturn()` (walk or extract), `checkReturn()` ends it; a late ambush squad is added with `addEnemySquad` (oob.js). Data: `doctrine.json` `returnLeg` |
 | `World` mines | `updateMines`: armed, spotted, marked/working, blown/cleared. `mineBlast` in combat.js grades wounds. `autoMine` true in tests, false in the game |
+| `core/bus.js` | the event bus: `w.bus.on/emit`. The world announces what happened (casualty, wounded, killed, died, behavior, start, contact, end); a handler that throws is caught and kept in `bus.errors`, so one broken listener never stops the fight |
+| `sim/systems.js` | the one place that wires listeners to the bus: log lines, men reacting to a casualty, bark lines, the inner voice, memories. To add a reaction, subscribe here instead of calling from another system |
+| `sim/courage.js, voice.js` | bold, steady, wary, scared men by personality and the moment; leaders steady and rally; bark lines from data (`doctrine.json` `courage`) |
+| `sim/inner.js` | the Lieutenant's own thoughts at a few moments, keyed to his traits (`inner.json`); has its own dice so it never moves the fight |
+| `sim/memory.js, base/memories.js` | deeds in a fight (froze, went first, was steadied, rescued) become lines on a man's record (`memories.json`), shown in the unit panel and the casualty board |
+| `sim/base/checks.js` | rear skill checks, d20 plus skill against a DC (`checks.json`); errands and cast favors use it; results are deterministic from seed, day and a counter |
 | `sim/campaign.js` | persistent platoon between missions (roster by slot, KIA replaced, evacuees sit out, promotion) |
 | `render/draw.js, camera.js` | canvas drawing, camera, fog of war |
 | `ui/audio.js` | synthesized sound (Web Audio) driven by `world.sfx` events |
@@ -86,3 +92,7 @@
 **Planned:** `fbuild` (firebase construction) is to become the build layer of a general camp system with three tiers (night position, patrol base, firebase). See ROADMAP, "Future: field camps". Not built yet.
 | `src/sim/mind.js` | How a man is holding up (calm, shaken, rattled, panicked, shut down) and the "Man down!" moment; data: doctrine `mind` |
 | `src/sim/visibility.js` | What a man can see (a ring of distances; trunks stop it, foliage and smoke thin it). Drives the fog of war; no DOM |
+
+## Keeping it easy to change
+- `tests/architecture.mjs` enforces the layers: core imports only core, sim imports only sim and core, render never imports ui, no DOM in sim or core, and combat and mind stay leaves. Run it after any move of code.
+- Systems talk through `w.bus`, not by importing each other. Data (JSON in the pack) carries every wording and number.
