@@ -37,9 +37,9 @@ export function stanceOf(w, u) {
 }
 
 // Tell the bus a man did something worth a line; each man and each kind has a cooldown so the log stays readable.
-function bark(w, kind, u, other) {
+export function bark(w, kind, u, other, force) {
   const C = w.pack.doctrine.courage, key = 'bk_' + kind;
-  if (w.time - (u[key] ?? -99) < C.barkCooldown * 2 || w.time - (w.lastBarkT ?? -99) < 2.5) return;
+  if (!force && (w.time - (u[key] ?? -99) < C.barkCooldown * 2 || w.time - (w.lastBarkT ?? -99) < 2.5)) return;
   u[key] = w.time; w.lastBarkT = w.time;
   w.bus.emit('behavior', { kind, u, other: other || null });
 }

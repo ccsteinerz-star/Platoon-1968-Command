@@ -2,10 +2,35 @@
  "_note": "What the platoon remembers about a man: small things he did in the field, kept on his record (up to `cap`). Each kind has several wordings, said of him in the third person, so they fit 'He was the one who ...'. {where} is the patrol, {other} the man who steadied or rallied him. Shown in the unit panel, the casualty board and the letter home. Assumptions, not research.",
  "cap": 6,
  "kinds": {
-  "bold": ["went first through the open at {where}", "was the first man up when the line moved at {where}", "never waited to be told at {where}"],
-  "hang": ["froze for a while when it started at {where}", "stayed behind the log at {where} until somebody pulled him up", "could not make himself move at {where}"],
-  "steady": ["was talked back to his feet by {other} at {where}", "got his hands to stop shaking when {other} knelt beside him at {where}", "owes {other} for {where}"],
-  "rally": ["was dragged back into the fight by {other} at {where}", "was put back on his feet by {other} at {where}", "heard {other} shouting his name at {where}, and came"],
-  "hit": ["was hit at {where} and kept shooting", "took a round at {where} and said nothing until it was over", "bled through his sleeve at {where} and would not stop"]
+  "bold": [
+   "went first through the open at {where}",
+   "was the first man up when the line moved at {where}",
+   "never waited to be told at {where}"
+  ],
+  "hang": [
+   "froze for a while when it started at {where}",
+   "stayed behind the log at {where} until somebody pulled him up",
+   "could not make himself move at {where}"
+  ],
+  "steady": [
+   "was talked back to his feet by {other} at {where}",
+   "got his hands to stop shaking when {other} knelt beside him at {where}",
+   "owes {other} for {where}"
+  ],
+  "rally": [
+   "was dragged back into the fight by {other} at {where}",
+   "was put back on his feet by {other} at {where}",
+   "heard {other} shouting his name at {where}, and came"
+  ],
+  "hit": [
+   "was hit at {where} and kept shooting",
+   "took a round at {where} and said nothing until it was over",
+   "bled through his sleeve at {where} and would not stop"
+  ],
+  "rescue": [
+   "went out under fire for {other} at {where}",
+   "dragged {other} out of the open at {where} with the rounds still coming",
+   "would not leave {other} lying there at {where}"
+  ]
  }
 }

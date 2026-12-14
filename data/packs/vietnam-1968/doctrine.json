@@ -651,8 +651,15 @@
     "{ldr}: \"{who}! Where do you think you are going?\" He drags him back.",
     "{ldr} catches {who} by the shirt and slams him down behind a log.",
     "{ldr} gets {who} back in the line, white-faced and shaking."
+   ],
+   "rescue": [
+    "{who} goes out into the open after {ldr}, and starts dragging.",
+    "{who} runs back for {ldr} while the rounds are still coming in.",
+    "{who} grabs {ldr} by the harness and hauls him toward the log.",
+    "\"I got him! I got him!\" {who} is pulling {ldr} into cover."
    ]
   },
-  "ncoBonus": 0.12
+  "ncoBonus": 0.12,
+  "rescueRange": 9
  }
 }

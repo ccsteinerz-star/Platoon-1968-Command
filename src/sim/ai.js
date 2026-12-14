@@ -1,7 +1,7 @@
 // Unit-level behaviour (perception, targeting, firing, morale, medics, movement) and
 // element-level drivers that turn orders into per-unit intents.
 import { isActive } from './units.js';
-import { courageTick, advanceFactor } from './courage.js';
+import { courageTick, advanceFactor, stanceOf, bark } from './courage.js';
 import { scan } from './perception.js';
 import { fireRound, fireGrenade, damage, exposure } from './combat.js';
 import { goTo, paceSpeed, dropCrumb, pointBehind } from './movement.js';
@@ -510,7 +510,7 @@ function exposed(w, el, c) {
 }
 function dragTick(w, u, dt, pinned, el) {
   const d = u.drag, c = d.c, D = w.pack.doctrine.wounds;
-  if (c.status !== 'down' || (!u.medic && !d.evac && pinned) || u.status === 'down' || u.status === 'dead') { u.drag = null; u.aidTarget = null; return; }
+  if (c.status !== 'down' || (!u.medic && !d.evac && pinned && !d.bold) || u.status === 'down' || u.status === 'dead') { u.drag = null; u.aidTarget = null; return; }
   const dc = Math.hypot(c.x - u.x, c.y - u.y);
   if (!d.hold && dc > 1.8) { u.intent = { gx: c.x, gy: c.y, pace: 'fast', post: null, noFire: true, tol: 1.2, route: 'direct' }; return; }
   d.hold = true;
@@ -536,13 +536,14 @@ function aidTick(w, u, dt, pinned, el) {
     }
     return;
   }
-  if (pinned) return;
-  if (!u.medic) { // buddy aid: only when nothing is shooting at us and we are not in the middle of an assault or withdrawal
+  const bravo = !u.medic && !u.isLt && u.status === 'ok' && stanceOf(w, u) === 'bold'; // a bold man goes for a wounded friend even under fire
+  if (pinned && !bravo) return;
+  if (!u.medic && !bravo) { // buddy aid: only when nothing is shooting at us and we are not in the middle of an assault or withdrawal
     if (u.status !== 'ok' || (u.target && u.target.vis) || u.supp > 8) return;
     const ot = el && el.order ? el.order.type : 'halt';
     if (ot === 'assault' || ot === 'withdraw' || ot === 'suppress') return;
   }
-  const range = u.medic ? 45 : 10;
+  const range = u.medic ? 45 : bravo ? w.pack.doctrine.courage.rescueRange : 10;
   let best = null, bd = range;
   for (const c of w.usUnits) {
     if (c.status !== 'down' || c.stabilized || c === u) continue;
@@ -556,7 +557,7 @@ function aidTick(w, u, dt, pinned, el) {
     if (!best.dragDone && exposed(w, el, best)) {
       const th = (el && el.threat) || w.threat || { x: u.x + 30, y: u.y };
       const spot = coverSpot(w, best, th, 14);
-      if (spot && Math.hypot(spot.x - best.x, spot.y - best.y) > 2.5) { u.drag = { c: best, dest: spot, hold: true }; w.say(`${w.label(u)} is dragging ${w.label(best)} into cover.`, 'medic'); return; }
+      if (spot && Math.hypot(spot.x - best.x, spot.y - best.y) > 2.5) { u.drag = { c: best, dest: spot, hold: true, bold: bravo && (pinned || exposed(w, el, best)) }; if (bravo && (pinned || u.supp > 8)) bark(w, 'rescue', u, best, true); w.say(`${w.label(u)} is dragging ${w.label(best)} into cover.`, 'medic'); return; }
     }
     u.treating = best; u.treatT = D.treatTime * (u.medic ? 1 : 2) * (u.treatMult || 1); u.intent = null;
     w.say(u.medic ? `Doc ${u.name} is working on ${w.label(best)}.` : `${w.label(u)} is bandaging ${w.label(best)}.`, 'medic');
