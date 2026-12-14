@@ -5,7 +5,7 @@ import { makeRng } from '../../core/rng.js';
 import { stressOf } from './meters.js';
 
 export const hasChecks = (pack) => !!(pack.checks && pack.lt);
-export const sceneOf = (pack, ch) => (hasChecks(pack) && ch && ch.wait && pack.checks.scenes[ch.wait]) || null;
+export const sceneOf = (pack, ch) => (hasChecks(pack) && ch && (ch.scene || ch.wait) && pack.checks.scenes[ch.scene || ch.wait]) || null;
 const find = (list, id) => (list || []).find((x) => x.id === id);
 
 // the Lieutenant's modifier in one skill: what he was made of, a little of his standing and the men's trust, less his stress
@@ -33,6 +33,18 @@ export function approachesOf(pack, d, ch) {
   return sc.approaches.map((a) => { const mod = skillMod(pack, d, a.skill); return { id: a.id, label: a.label, text: a.text, skill: a.skill, skillName: pack.checks.skills[a.skill], mod, dc: a.dc, chance: chanceOf(pack, mod, a.dc, false), chanceAdv: chanceOf(pack, mod, a.dc, true) }; });
 }
 
+// an outcome's text may be one line or a list of variants
+const pickText = (o, r) => (Array.isArray(o.text) ? { ...o, text: r.pick(o.text) } : o);
+// the effects of a favor, scaled by how well the roll went (a great roll gets more than asked for, a miss gets nothing)
+export const FAVOR_SCALE = { crit: 1.5, success: 1, partial: 0.5, fail: 0, botch: 0 };
+export function favorOutcome(ch, res) {
+  const k = FAVOR_SCALE[res.grade], fx = {};
+  for (const [key, v] of Object.entries(ch.effects || {})) fx[key] = typeof v === 'number' ? Math.round(v * k * 100) / 100 : v;
+  if (res.grade === 'botch' || res.grade === 'fail') for (const [key, v] of Object.entries(res.outcome.effects || {})) fx[key] = v;
+  const gave = res.grade !== 'fail' && res.grade !== 'botch';
+  return { effects: fx, text: res.outcome.text + (gave && ch.text ? ' ' + ch.text : ''), special: res.grade === 'crit' || res.grade === 'success', done: gave };
+}
+
 // roll it. Returns { grade, roll, rolls, mod, total, dc, margin, outcome, approach }
 export function rollCheck(pack, d, ch, approachId, adv) {
   const sc = sceneOf(pack, ch), a = sc && sc.approaches.find((x) => x.id === approachId); if (!a) return null;
@@ -42,6 +54,6 @@ export function rollCheck(pack, d, ch, approachId, adv) {
   const rolls = [r.int(1, C.die)]; if (adv) rolls.push(r.int(1, C.die));
   const roll = Math.max(...rolls), total = roll + mod, margin = total - a.dc;
   const grade = roll === 1 || margin <= -C.botchMargin ? 'botch' : roll === C.die || margin >= C.critMargin ? 'crit' : margin >= 0 ? 'success' : margin >= -C.partialMargin ? 'partial' : 'fail';
-  return { grade, roll, rolls, mod, total, dc: a.dc, margin, skill: a.skill, skillName: C.skills[a.skill], outcome: a.outcomes[grade], approach: a };
+  return { grade, roll, rolls, mod, total, dc: a.dc, margin, skill: a.skill, skillName: C.skills[a.skill], outcome: pickText(a.outcomes[grade], r), approach: a };
 }
 export const worked = (grade) => grade === 'crit' || grade === 'success' || grade === 'partial'; // the errand is done

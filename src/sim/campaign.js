@@ -7,7 +7,7 @@ import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { sliceDay } from './base/slice.js';
-import { approachesOf, rollCheck, sceneOf, worked } from './base/checks.js';
+import { approachesOf, rollCheck, sceneOf, worked, favorOutcome } from './base/checks.js';
 import { orientOpen, locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
 import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
@@ -229,7 +229,8 @@ export class Campaign {
     const st = choiceState(pack, this.d, ch, placeId); if (st !== 'ok') return { ok: false, text: st === 'done' ? 'You have already done that today.' : 'There is not enough of the day left.' };
     if (adv) addStanding(pack, this.d, -1); // a favor is called in
     const res = rollCheck(pack, this.d, ch, approachId, adv); if (!res) return { ok: false, text: 'Nothing to roll for.' };
-    const v = visitPlace(pack, this.d, placeId, choiceId, undefined, { ...res.outcome, done: worked(res.grade) });
+    const fav = ch.castId ? favorOutcome(ch, res) : null;
+    const v = visitPlace(pack, this.d, placeId, choiceId, undefined, fav || { ...res.outcome, done: worked(res.grade) });
     return { ...v, ok: v.ok, check: { grade: res.grade, rolls: res.rolls, roll: res.roll, mod: res.mod, total: res.total, dc: res.dc, margin: res.margin, skillName: res.skillName, done: worked(res.grade), adv: !!adv } };
   }
   // fill in a form at a place (paperwork.json): spends the block and returns { ok, text, fx }

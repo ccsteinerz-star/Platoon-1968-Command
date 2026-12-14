@@ -74,7 +74,7 @@ export function showPlace(ui, pack, campaign, actions, placeId, msg, pickFor) {
     const st = ch.info ? 'ok' : choiceState(pack, campaign.d, ch, pl.id), tag = ch.cost ? ` (uses ${ch.cost} part${ch.cost === 1 ? "" : "s"} of the day)` : '';
     const label = st === 'done' ? `${ch.label} (done today)` : st === 'noblock' ? `${ch.label} (no time left)` : ch.label + tag;
     btns.push([label, () => {
-      if (ch.wait && campaign.approaches(pack, placeId, ch.id).length && st === 'ok') return showCheck(ui, pack, campaign, actions, placeId, ch);
+      if ((ch.wait || ch.scene) && campaign.approaches(pack, placeId, ch.id).length && st === 'ok') return showCheck(ui, pack, campaign, actions, placeId, ch);
       if (ch.form) return showForm(ui, pack, campaign, actions, placeId, ch);
       if (ch.info) return showPlace(ui, pack, campaign, actions, placeId, campaign.info(pack, ch.info));
       if (st !== 'ok') return showPlace(ui, pack, campaign, actions, placeId, st === 'done' ? 'You have already done that today.' : 'There is not enough of the day left.');
@@ -152,7 +152,7 @@ export function showLeave(ui, pack, campaign, actions) {
 
 // A skill check at the rear: pick an approach (the skill and the odds are shown), roll, read what happened.
 export function showCheck(ui, pack, campaign, actions, placeId, ch) {
-  const sc = pack.checks.scenes[ch.wait], ap = campaign.approaches(pack, placeId, ch.id), back = () => showPlace(ui, pack, campaign, actions, placeId);
+  const sc = pack.checks.scenes[ch.scene || ch.wait], ap = campaign.approaches(pack, placeId, ch.id), back = () => showPlace(ui, pack, campaign, actions, placeId);
   let adv = false;
   const render = () => {
     const word = (c) => c >= 75 ? 'likely' : c >= 50 ? 'even' : c >= 30 ? 'risky' : 'long shot';
@@ -169,7 +169,7 @@ export function showCheck(ui, pack, campaign, actions, placeId, ch) {
     const k = r.check, G = { crit: 'CRITICAL SUCCESS', success: 'SUCCESS', partial: 'PARTLY', fail: 'FAILED', botch: 'BOTCHED' }[k.grade], col = { crit: '#8fd36b', success: '#8fd36b', partial: '#e0b43c', fail: '#e07a5a', botch: '#e05a5a' }[k.grade];
     ui.showModal(`${strip(pack, campaign)}<h2>${ch.label}</h2><p class="sub">${a.label}</p>
       <p style="font:700 22px ui-monospace,monospace">d20: ${k.rolls.map((x) => `[${x}]`).join(' ')}${k.rolls.length > 1 ? ' (best)' : ''} ${k.mod >= 0 ? '+' : '-'} ${Math.abs(k.mod)} ${k.skillName.toLowerCase()} = ${k.total} <span class="sub">vs ${k.dc}</span></p>
-      <p style="font:700 18px sans-serif;color:${col}">${G}</p><p>${r.text}</p>${k.done ? '' : '<p class="sub">The errand is still open. You can try another way tomorrow.</p>'}`, [['Back', back]]);
+      <p style="font:700 18px sans-serif;color:${col}">${G}</p><p>${r.text}</p>${k.done ? '' : ch.castId ? '<p class="sub">He will not be asked again for a few days.</p>' : '<p class="sub">The errand is still open. You can try another way tomorrow.</p>'}`, [['Back', back]]);
   };
   render();
 }

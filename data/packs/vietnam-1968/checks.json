@@ -621,6 +621,167 @@
      }
     }
    ]
+  },
+  "favor": {
+   "intro": "You need something from a man who owes you nothing. How you ask matters as much as what you ask.",
+   "approaches": [
+    {
+     "id": "charm",
+     "label": "Ask like a friend",
+     "skill": "charm",
+     "dc": 10,
+     "text": "Remember his name, ask about home, then ask.",
+     "outcomes": {
+      "crit": {
+       "text": [
+        "He is already nodding before you finish, and he offers more than you asked for.",
+        "He grins, looks around, and says he can do better than that.",
+        "\"For you, sir? Sure.\" He is better than his word."
+       ]
+      },
+      "success": {
+       "text": [
+        "He thinks it over and agrees.",
+        "\"Don't make a habit of it, sir.\" But he does it.",
+        "He shrugs and says it can be done."
+       ]
+      },
+      "partial": {
+       "text": [
+        "He does it, but only halfway, and he mentions it was a favor.",
+        "He does some of it and says the rest will take longer than you have.",
+        "You get a piece of it, and a look that says that is all."
+       ]
+      },
+      "fail": {
+       "text": [
+        "\"Not this week, sir.\" He is polite about it, which is worse.",
+        "He says he would like to help and cannot.",
+        "He is busy and stays busy until you leave."
+       ],
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": [
+        "You push too hard and he remembers it. Word goes around that you are a man who asks too much.",
+        "He takes it as an insult and says so, loudly, in front of his clerks.",
+        "Wrong man, wrong day. He tells the next man who walks in what you wanted."
+       ],
+       "effects": {
+        "standing": -0.5,
+        "stress": 1,
+        "to": "lt"
+       }
+      }
+     }
+    },
+    {
+     "id": "rank",
+     "label": "Lean on your rank",
+     "skill": "rank",
+     "dc": 12,
+     "text": "You are the Lieutenant. Say it like an order.",
+     "outcomes": {
+      "crit": {
+       "text": [
+        "He snaps to it and does everything you asked, fast, with a salute.",
+        "\"Right away, sir.\" Rarely has anyone moved so quickly.",
+        "He gets it done, and the room goes quiet and respectful behind you."
+       ]
+      },
+      "success": {
+       "text": [
+        "\"Yes, sir.\" He does it, without enthusiasm.",
+        "He checks the rank on your collar and does it.",
+        "The order works. Nobody likes it, but it works."
+       ]
+      },
+      "partial": {
+       "text": [
+        "He does it by the book and not a minute faster.",
+        "He does part of it and writes down your name for the rest.",
+        "It gets done, slowly, with a sigh."
+       ]
+      },
+      "fail": {
+       "text": [
+        "\"With respect, sir, no.\" He has run this office for years and you are one of many Lieutenants.",
+        "He asks for it in writing, which is a no.",
+        "He points at the regulation and at the door."
+       ],
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": [
+        "He goes red, then cold, and sends a note to your captain.",
+        "You say it too hard and everyone in the tent hears the no.",
+        "He lets you finish, then asks if you are always like this. The tent laughs."
+       ],
+       "effects": {
+        "standing": -0.5,
+        "stress": 1,
+        "to": "lt"
+       }
+      }
+     }
+    },
+    {
+     "id": "trade",
+     "label": "Trade him something",
+     "skill": "scrounge",
+     "dc": 9,
+     "text": "Everybody wants something: cigarettes, a bottle, a souvenir. Find what he wants.",
+     "outcomes": {
+      "crit": {
+       "text": [
+        "You have exactly what he wanted. He does it and throws in extra.",
+        "The trade is so good he thanks you.",
+        "He sets the price low and shakes your hand."
+       ]
+      },
+      "success": {
+       "text": [
+        "A pack of cigarettes changes hands. So does the favor.",
+        "You make a fair trade and both of you leave happy.",
+        "He pockets your offer and does it."
+       ]
+      },
+      "partial": {
+       "text": [
+        "It costs more than you wanted, but it gets done.",
+        "He takes what you offer and gives you half of it back.",
+        "You pay for it twice, in time and in goods."
+       ]
+      },
+      "fail": {
+       "text": [
+        "He wants something you do not have.",
+        "\"Keep your cigarettes, sir.\" He is not for sale today.",
+        "He laughs and tells you to come back with something better."
+       ],
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": [
+        "He thinks you tried to bribe him and says so.",
+        "What you offered was stolen from his own supply. He knows.",
+        "Somebody saw. By tonight the whole company knows you offered a bribe."
+       ],
+       "effects": {
+        "standing": -0.5,
+        "stress": 1,
+        "to": "lt"
+       }
+      }
+     }
+    }
+   ]
   }
  }
 }

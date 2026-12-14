@@ -71,7 +71,7 @@ function welfareGain(pack, d, p, gain, grief) {
 // Do one place choice. Returns { ok, text } (text is the line the player reads). Nothing is spent on a refusal.
 export function visitPlace(pack, d, placeId, choiceId, arg, override) {
   const s = ensureDay(pack, d), pl = placeById(pack, placeId); let ch = pl && choicesOf(pack, d, pl).find((c) => c.id === choiceId);
-  if (ch && override) ch = { ...ch, effects: override.effects || {}, text: override.text, wait: override.done === false ? undefined : ch.wait }; // a skill-check outcome replaces the plain result
+  if (ch && override) { ch = { ...ch, effects: override.effects || {}, text: override.text, wait: override.done === false ? undefined : ch.wait }; if (ch.castId && !override.special) ch = { ...ch, lift: 0, intelMark: null, replacements: 0, watch: false, labor: null, intel: false }; } // a skill-check outcome replaces the plain result
   if (pl && !placesFor(pack, d).some((x) => x.id === placeId)) return { ok: false, text: 'You are not there.' };
   if (!ch || ch.info || ch.form) return { ok: false, text: 'Nothing to do there.' };
   const st = choiceState(pack, d, ch, placeId);

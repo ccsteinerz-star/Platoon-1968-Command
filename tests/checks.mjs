@@ -42,4 +42,17 @@ ok(chanceOf(pack, 0, 10, true) > chanceOf(pack, 0, 10, false), 'spending a favor
   const q = mk(3); q.attempt(pack, 'supply_rear', 'wait_quarters', 'pull'); const again = q.attempt(pack, 'supply_rear', 'wait_quarters', 'charm'); ok(!again.ok, 'a second try at the same errand the same day is refused');
   const q2 = mk(4), s0 = q2.d.meters.standing; q2.attempt(pack, 'supply_rear', 'wait_quarters', 'charm', true); ok(q2.d.meters.standing <= s0 - 0.5, 'calling in a favor costs standing');
 }
+// favors are rolled too: a miss gets nothing, special effects (intel mark, early lift) only on a clean success
+{
+  const f = pack.checks.scenes.favor; ok(f && f.approaches.length >= 3 && f.approaches.every((a) => Object.values(a.outcomes).every((o) => Array.isArray(o.text) && o.text.length >= 3)), 'the favor scene has three approaches with at least three text variants per outcome');
+  let hit = 0, miss = 0, bad = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const c = mk(seed); c.d.meters.standing = 90; c.d.met = { ...(c.d.met || {}), kessler: 1 };
+    const plc = pack.cast.cast.find((x) => x.id === 'kessler').place;
+    const r = c.attempt(pack, plc, 'favor_kessler', ['charm', 'rank', 'trade'][seed % 3]);
+    if (!r.ok) { bad++; continue; }
+    const got = !!c.d.liftEarly; if (r.check.grade === 'crit' || r.check.grade === 'success') { if (got) hit++; else bad++; } else { if (got) bad++; else miss++; }
+  }
+  ok(hit > 3 && miss > 3 && bad === 0, `the early-lift favor only works on a success (${hit} worked, ${miss} did not, ${bad} wrong)`);
+}
 console.log(fails ? `${fails} FAILED` : 'all check tests passed'); process.exit(fails ? 1 : 0);
