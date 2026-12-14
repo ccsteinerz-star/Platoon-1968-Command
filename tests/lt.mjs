@@ -11,7 +11,7 @@ ok(validate(pack, spec).ok, 'a complete choice validates');
 ok(!validate(pack, { ...spec, name: '' }).ok && !validate(pack, { ...spec, strengths: ['calm'] }).ok && !validate(pack, { ...spec, flaws: [] }).ok && !validate(pack, { ...spec, commission: 'x' }).ok, 'missing or wrong choices are refused with a message');
 ok(validate(pack, { ...spec, strengths: ['calm', 'calm'] }).errors.length > 0, 'the same strength twice does not count twice');
 // every trait only uses keys the engine reads
-const keys = new Set(['id', 'name', 'text', 'trust', 'standing', 'trustGain', 'standingGain', 'nerve', 'likes', 'dislikes', 'navigation', 'exp']);
+const keys = new Set(['id', 'name', 'text', 'trust', 'standing', 'trustGain', 'standingGain', 'nerve', 'likes', 'dislikes', 'navigation', 'exp', 'skills']);
 ok([...pack.lt.strengths, ...pack.lt.flaws, ...pack.lt.commissions, ...pack.lt.priors].every((t) => t.id && t.name && t.text && Object.keys(t).every((k) => keys.has(k))), 'every creation option is well formed');
 // a campaign with a created Lieutenant
 const c = Campaign.fresh(12); c.setLt(pack, spec);

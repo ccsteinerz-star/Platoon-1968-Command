@@ -1,0 +1,626 @@
+{
+ "_note": "Skill checks, like a tabletop roll: d20 + your skill + the situation against a difficulty (DC). Skills come from how the Lieutenant was made (lt.json `skills` on commission, prior, strengths, flaws), a little from battalion standing and the men's trust, minus his stress. Each errand offers several approaches; each approach names the skill it uses and its DC, so the player can see the odds before choosing. A margin decides the grade: crit (natural 20 or beat the DC by `critMargin`), success, partial (missed by up to `partialMargin`: it works, but with a cost), fail, botch (natural 1 or missed by `botchMargin`). Outcome effects use the same keys as every other choice (trust, standing, stress, morale, kit, to). Assumptions, not research.",
+ "skills": {
+  "rank": "Command presence",
+  "charm": "Persuasion",
+  "paper": "Paperwork",
+  "scrounge": "Scrounging",
+  "grit": "Grit"
+ },
+ "die": 20,
+ "critMargin": 8,
+ "partialMargin": 3,
+ "botchMargin": 8,
+ "standingPer": 0.06,
+ "trustPer": 0.04,
+ "stressPer": 0.05,
+ "effort": {
+  "label": "Spend a favor (carton of cigarettes)",
+  "note": "Roll twice and take the better; costs 1 standing."
+ },
+ "scenes": {
+  "quarters": {
+   "intro": "The quartermaster's tent is a maze of cots nobody is allowed to touch. You need one, a net and a place in the officers' tent.",
+   "approaches": [
+    {
+     "id": "pull",
+     "label": "Pull rank",
+     "skill": "rank",
+     "dc": 11,
+     "text": "Lieutenants get cots. Say it like you mean it.",
+     "outcomes": {
+      "crit": {
+       "text": "The sergeant is on his feet before you finish. You get a cot, a net and the tent by the generator, and he carries it for you.",
+       "effects": {
+        "stress": -5,
+        "standing": 0.6,
+        "to": "lt"
+       }
+      },
+      "success": {
+       "text": "You sign for a cot and a mosquito net and get a place in the platoon leaders' tent. You sleep for the first time in a day.",
+       "effects": {
+        "stress": -3,
+        "standing": 0.3,
+        "to": "lt"
+       }
+      },
+      "partial": {
+       "text": "You get the cot, but it is the one with the broken leg and the place is the end by the flap. He smiles when you thank him.",
+       "effects": {
+        "stress": -1,
+        "to": "lt"
+       }
+      },
+      "fail": {
+       "text": "\"Sir, the list says no.\" He does not look up. You leave with nothing and everyone heard.",
+       "effects": {
+        "standing": -0.3
+       }
+      },
+      "botch": {
+       "text": "You raise your voice and he raises his. The captain in the next tent hears all of it.",
+       "effects": {
+        "standing": -1,
+        "stress": 2,
+        "to": "lt"
+       }
+      }
+     }
+    },
+    {
+     "id": "charm",
+     "label": "Charm the supply sergeant",
+     "skill": "charm",
+     "dc": 10,
+     "text": "Ask about his family. Everyone in supply has somebody in the States.",
+     "outcomes": {
+      "crit": {
+       "text": "He tells you about his boy at Fort Hood, and by the end he is carrying a cot to your tent and offering you his spare net.",
+       "effects": {
+        "stress": -5,
+        "standing": 0.4,
+        "trust": 0.3,
+        "to": "lt"
+       }
+      },
+      "success": {
+       "text": "A few minutes of talk and you walk out with a cot, a net and a place in the tent.",
+       "effects": {
+        "stress": -3,
+        "standing": 0.3,
+        "to": "lt"
+       }
+      },
+      "partial": {
+       "text": "He likes you, but only has the cot. The net will have to come another day.",
+       "effects": {
+        "stress": -2,
+        "to": "lt"
+       }
+      },
+      "fail": {
+       "text": "He nods along and gives you nothing. The line behind you is getting long.",
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": "You say the wrong thing about the Army and his face closes up like a door.",
+       "effects": {
+        "standing": -0.6,
+        "stress": 1,
+        "to": "lt"
+       }
+      }
+     }
+    },
+    {
+     "id": "trade",
+     "label": "Trade something for it",
+     "skill": "scrounge",
+     "dc": 9,
+     "text": "A carton of cigarettes opens many doors. It also costs you.",
+     "outcomes": {
+      "crit": {
+       "text": "Cigarettes disappear into his pocket. He finds you a dry cot and a net, and a second blanket you did not ask for.",
+       "effects": {
+        "stress": -5,
+        "standing": 0.3,
+        "to": "lt"
+       }
+      },
+      "success": {
+       "text": "A carton changes hands and a cot appears. Nobody saw anything.",
+       "effects": {
+        "stress": -3,
+        "standing": -0.1,
+        "to": "lt"
+       }
+      },
+      "partial": {
+       "text": "He takes the cigarettes and a cot appears, but it is a poor one. You are out a carton.",
+       "effects": {
+        "stress": -1,
+        "standing": -0.2,
+        "to": "lt"
+       }
+      },
+      "fail": {
+       "text": "He looks at the carton and at you. \"Sir, I did not see that.\" You are out the carton and the cot.",
+       "effects": {
+        "standing": -0.4
+       }
+      },
+      "botch": {
+       "text": "He reports it. An officer offering bribes is a story that travels.",
+       "effects": {
+        "standing": -1.2,
+        "trust": -0.5
+       }
+      }
+     }
+    }
+   ]
+  },
+  "bunks": {
+   "intro": "The first sergeant has the tent roster on a board behind his desk. Every platoon wants dry tent space and there is not enough of it.",
+   "approaches": [
+    {
+     "id": "ask",
+     "label": "Ask the first sergeant straight",
+     "skill": "charm",
+     "dc": 10,
+     "text": "He has been doing this for twenty years. Be straight with him.",
+     "outcomes": {
+      "crit": {
+       "text": "He looks at the board, moves two names and gives you a whole tent. \"Sir, take care of your men and they will take care of you.\"",
+       "effects": {
+        "morale": 3,
+        "trust": 1.2,
+        "to": "platoon"
+       }
+      },
+      "success": {
+       "text": "The first sergeant finds tent space for the platoon. The sergeants sort the bunks. The men sleep dry.",
+       "effects": {
+        "morale": 2,
+        "trust": 0.8,
+        "to": "platoon"
+       }
+      },
+      "partial": {
+       "text": "You get a leaky tent and half the space. It is better than ponchos.",
+       "effects": {
+        "morale": 1,
+        "trust": 0.3,
+        "to": "platoon"
+       }
+      },
+      "fail": {
+       "text": "\"Everyone wants a tent, sir. Come back tomorrow.\" The platoon sleeps wet.",
+       "effects": {
+        "morale": -0.5,
+        "to": "platoon"
+       }
+      },
+      "botch": {
+       "text": "You tell him how to do his job. He says \"Yes, sir\" in a voice that will cost you later.",
+       "effects": {
+        "morale": -1,
+        "standing": -0.6,
+        "to": "platoon"
+       }
+      }
+     }
+    },
+    {
+     "id": "psgt",
+     "label": "Send the platoon sergeant to work it out",
+     "skill": "charm",
+     "dc": 8,
+     "text": "Let the sergeants talk to the first sergeant. They have been doing it longer than you.",
+     "outcomes": {
+      "crit": {
+       "text": "The platoon sergeant and the first sergeant go back years. You get the tent, and the men see you trusting your NCOs.",
+       "effects": {
+        "morale": 2,
+        "trust": 2,
+        "to": "platoon"
+       }
+      },
+      "success": {
+       "text": "Your platoon sergeant gets the tent space sorted over a coffee. The men sleep dry.",
+       "effects": {
+        "morale": 2,
+        "trust": 1,
+        "to": "platoon"
+       }
+      },
+      "partial": {
+       "text": "He gets most of it done. Two squads are still under ponchos.",
+       "effects": {
+        "morale": 1,
+        "trust": 0.5,
+        "to": "platoon"
+       }
+      },
+      "fail": {
+       "text": "They talk for an hour and nothing is settled.",
+       "effects": {
+        "morale": -0.5,
+        "to": "platoon"
+       }
+      },
+      "botch": {
+       "text": "The two of them argue and the platoon sergeant comes back angry. The men hear about it.",
+       "effects": {
+        "morale": -1,
+        "trust": -0.5,
+        "to": "platoon"
+       }
+      }
+     }
+    },
+    {
+     "id": "paper",
+     "label": "File the proper request",
+     "skill": "paper",
+     "dc": 9,
+     "text": "Form, stamp, signature. The first sergeant respects the book.",
+     "outcomes": {
+      "crit": {
+       "text": "Your request is perfect. The clerk stamps it, and the first sergeant slips you a second tent for the supply bags.",
+       "effects": {
+        "morale": 3,
+        "standing": 0.5,
+        "trust": 0.5,
+        "to": "platoon"
+       }
+      },
+      "success": {
+       "text": "The form is right, the stamp lands and the tent space is yours.",
+       "effects": {
+        "morale": 2,
+        "standing": 0.3,
+        "to": "platoon"
+       }
+      },
+      "partial": {
+       "text": "The form comes back twice for fixes. The men sleep dry on the third night.",
+       "effects": {
+        "morale": 1,
+        "to": "platoon"
+       }
+      },
+      "fail": {
+       "text": "Wrong form, wrong office. You are sent away.",
+       "effects": {
+        "morale": -0.5,
+        "to": "platoon"
+       }
+      },
+      "botch": {
+       "text": "Your paperwork has a mistake that the clerk finds funny. Word gets round.",
+       "effects": {
+        "morale": -0.5,
+        "standing": -0.5,
+        "to": "platoon"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "gear": {
+   "intro": "Pruitt sits behind the supply counter with a clipboard, an M16 on the rack and no wish to be helpful.",
+   "approaches": [
+    {
+     "id": "sign",
+     "label": "Sign for it properly",
+     "skill": "paper",
+     "dc": 9,
+     "text": "Check every line before you sign.",
+     "outcomes": {
+      "crit": {
+       "text": "Everything is on the list, down to the map case and the cleaning kit. Pruitt is impressed in spite of himself.",
+       "effects": {
+        "standing": 0.6
+       }
+      },
+      "success": {
+       "text": "Pruitt checks your name against the list and slides the gear across. You sign for all of it.",
+       "effects": {
+        "standing": 0.3
+       }
+      },
+      "partial": {
+       "text": "You sign, but the map case is missing a pocket and you did not notice until later.",
+       "effects": {
+        "standing": 0
+       }
+      },
+      "fail": {
+       "text": "The form takes three tries and a bad word from Pruitt.",
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": "You sign for the wrong rifle. It will be sorted out, and everyone will hear.",
+       "effects": {
+        "standing": -0.7
+       }
+      }
+     }
+    },
+    {
+     "id": "rank",
+     "label": "Insist",
+     "skill": "rank",
+     "dc": 10,
+     "text": "You are the officer. Get your gear.",
+     "outcomes": {
+      "crit": {
+       "text": "Pruitt springs up and brings everything at once, including a spare magazine pouch.",
+       "effects": {
+        "standing": 0.4
+       }
+      },
+      "success": {
+       "text": "Pruitt grumbles but hands it over.",
+       "effects": {
+        "standing": 0.2
+       }
+      },
+      "partial": {
+       "text": "You get the weapon but not the web gear.",
+       "effects": {
+        "standing": 0
+       }
+      },
+      "fail": {
+       "text": "Pruitt's face goes flat. \"Come back with a signed slip, sir.\"",
+       "effects": {
+        "standing": -0.3
+       }
+      },
+      "botch": {
+       "text": "You lose your temper at a clerk. Battalion hears.",
+       "effects": {
+        "standing": -0.8,
+        "stress": 2,
+        "to": "lt"
+       }
+      }
+     }
+    },
+    {
+     "id": "scr",
+     "label": "Scrounge the good stuff",
+     "skill": "scrounge",
+     "dc": 11,
+     "text": "Pruitt has better gear in the back. Find out what he wants.",
+     "outcomes": {
+      "crit": {
+       "text": "A trade of cigarettes for a newer harness, and Pruitt tells you where the spare batteries are kept.",
+       "effects": {
+        "standing": 0.4,
+        "kit": 6
+       }
+      },
+      "success": {
+       "text": "You leave with your gear and a good harness.",
+       "effects": {
+        "standing": 0.3
+       }
+      },
+      "partial": {
+       "text": "You get the gear and a bad deal.",
+       "effects": {
+        "standing": 0.1
+       }
+      },
+      "fail": {
+       "text": "He has nothing in the back for you, he says.",
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": "He thinks you are trying to cheat the army. He writes it down.",
+       "effects": {
+        "standing": -0.8
+       }
+      }
+     }
+    }
+   ]
+  },
+  "records": {
+   "intro": "The S-1 clerk looks at your orders, then at the pile on his desk, then at you.",
+   "approaches": [
+    {
+     "id": "book",
+     "label": "Hand them in properly",
+     "skill": "paper",
+     "dc": 8,
+     "text": "Orders, 201 file, pay record, in that order.",
+     "outcomes": {
+      "crit": {
+       "text": "Everything is in order. The clerk stamps it and tells you the S-1 will hear about how organised you are.",
+       "effects": {
+        "standing": 0.8
+       }
+      },
+      "success": {
+       "text": "The clerk stamps your orders and opens your file. You are on the morning report.",
+       "effects": {
+        "standing": 0.5
+       }
+      },
+      "partial": {
+       "text": "One page is missing. You are on the report, but it will take a week to fix pay.",
+       "effects": {
+        "standing": 0.2
+       }
+      },
+      "fail": {
+       "text": "The clerk sends you back for the missing page.",
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": "You hand in somebody else's file by mistake. It is a mess.",
+       "effects": {
+        "standing": -0.7
+       }
+      }
+     }
+    },
+    {
+     "id": "friend",
+     "label": "Befriend the clerk",
+     "skill": "charm",
+     "dc": 9,
+     "text": "Clerks make or break an officer's life. Be nice to him.",
+     "outcomes": {
+      "crit": {
+       "text": "He fast-tracks your file and says he will keep an ear out for you.",
+       "effects": {
+        "standing": 0.7,
+        "trust": 0.2
+       }
+      },
+      "success": {
+       "text": "He stamps it while you talk about home.",
+       "effects": {
+        "standing": 0.5
+       }
+      },
+      "partial": {
+       "text": "He likes you, but the stamp will have to wait until tomorrow.",
+       "effects": {
+        "standing": 0.2
+       }
+      },
+      "fail": {
+       "text": "He nods along and your papers stay on the pile.",
+       "effects": {
+        "standing": -0.2
+       }
+      },
+      "botch": {
+       "text": "You ask about the S-1 in a tone he takes as an insult.",
+       "effects": {
+        "standing": -0.6
+       }
+      }
+     }
+    }
+   ]
+  },
+  "mess": {
+   "intro": "The mess sergeant has a roster, three cooks and a very clear opinion of lieutenants who show up late.",
+   "approaches": [
+    {
+     "id": "roster",
+     "label": "Put the platoon on the roster",
+     "skill": "paper",
+     "dc": 8,
+     "text": "Names, strength, times. Mess sergeants love a clean roster.",
+     "outcomes": {
+      "crit": {
+       "text": "The platoon gets a good slot at the front of the line and the sergeant slips you a tray of hot cornbread.",
+       "effects": {
+        "morale": 2,
+        "trust": 0.6,
+        "to": "platoon"
+       }
+      },
+      "success": {
+       "text": "The mess sergeant puts the platoon on the mess roster. Hot food at every meal.",
+       "effects": {
+        "morale": 1,
+        "trust": 0.3,
+        "to": "platoon"
+       }
+      },
+      "partial": {
+       "text": "You get the late slot. The food is lukewarm.",
+       "effects": {
+        "morale": 0.3,
+        "to": "platoon"
+       }
+      },
+      "fail": {
+       "text": "He asks for the form again and you do not have it.",
+       "effects": {
+        "morale": -0.5,
+        "to": "platoon"
+       }
+      },
+      "botch": {
+       "text": "You are told off in front of two cooks. The platoon gets whatever is left.",
+       "effects": {
+        "morale": -1,
+        "standing": -0.3,
+        "to": "platoon"
+       }
+      }
+     }
+    },
+    {
+     "id": "pull",
+     "label": "Pull rank",
+     "skill": "rank",
+     "dc": 11,
+     "text": "The men have to eat. You are the officer.",
+     "outcomes": {
+      "crit": {
+       "text": "Nobody argues. The platoon is first in line for a week.",
+       "effects": {
+        "morale": 2,
+        "trust": 0.5,
+        "standing": 0.2,
+        "to": "platoon"
+       }
+      },
+      "success": {
+       "text": "He grumbles and writes it down.",
+       "effects": {
+        "morale": 1,
+        "trust": 0.3,
+        "to": "platoon"
+       }
+      },
+      "partial": {
+       "text": "You get fed, but the cooks resent it.",
+       "effects": {
+        "morale": 0.5,
+        "standing": -0.2,
+        "to": "platoon"
+       }
+      },
+      "fail": {
+       "text": "He points at the sign: officers do not run the mess.",
+       "effects": {
+        "morale": -0.5,
+        "to": "platoon"
+       }
+      },
+      "botch": {
+       "text": "The mess officer hears you shouting at his sergeant.",
+       "effects": {
+        "morale": -1,
+        "standing": -0.8,
+        "to": "platoon"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

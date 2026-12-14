@@ -2,7 +2,6 @@
 import { rayCircle, pointRayDist } from '../core/math.js';
 import { isActive, isLive } from './units.js';
 import { emitSound } from './perception.js';
-import { manDown } from './mind.js';
 
 const OUT = { t: 0 };
 
@@ -32,11 +31,11 @@ export function damage(w, u, amount, from, kind, wound) {
       u.bleed = w.rng.range(wd.bleedOut[0], wd.bleedOut[1]);
       u.burstLeft = 0; u.path = null;
       if (from && from !== u) { if (from.side !== u.side) from.kills++; else from.friendlyHits = (from.friendlyHits || 0) + 1; u.creditedDown = true; }
-      w.event('casualty', u, from); manDown(w, u);
+      w.bus.emit('casualty', { u, from });
     }
     return;
   }
-  if (u.hp < wd.woundedBelow && u.status === 'ok') { u.status = 'wounded'; w.event('wounded', u, from); }
+  if (u.hp < wd.woundedBelow && u.status === 'ok') { u.status = 'wounded'; w.bus.emit('wounded', { u, from }); }
 }
 
 export function kill(w, u, from) {
@@ -45,7 +44,7 @@ export function kill(w, u, from) {
   u.status = 'dead'; u.state = 'dead'; u.posture = 'prone'; u.hp = Math.min(u.hp, -50); u.burstLeft = 0;
   if (from && from !== u && !u.creditedDown) { if (from.side !== u.side) from.kills++; else from.friendlyHits = (from.friendlyHits || 0) + 1; }
   if (was === 'down') u.diedOfWounds = true;
-  w.event(was === 'down' ? 'died' : 'killed', u, from); if (was !== 'down') manDown(w, u);
+  w.bus.emit(was === 'down' ? 'died' : 'killed', { u, from });
   // nearby friends feel it
   const wd = w.pack.doctrine.morale;
   for (const v of w.units) {
@@ -199,7 +198,7 @@ export function mineBlast(w, x, y) {
     hit.push({ u: v, g, wound });
     if (g === 'killed') { v.hp = Math.min(v.hp, 0); }
     damage(w, v, amt, null, 'blast', wound);
-    if (g === 'light' && v.status === 'ok') { v.hp = Math.min(v.hp, 54); v.status = 'wounded'; w.event('wounded', v, null); }
+    if (g === 'light' && v.status === 'ok') { v.hp = Math.min(v.hp, 54); v.status = 'wounded'; w.bus.emit('wounded', { u: v, from: null }); }
   }
   return hit;
 }

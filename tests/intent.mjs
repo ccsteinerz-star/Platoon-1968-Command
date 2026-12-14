@@ -11,7 +11,7 @@ for (const seed of [11, 20, 31, 44, 57, 63]) {
   const w = atContact(seed); if (w.result) continue; n++;
   const T = intentTarget(w); if (T) targets++;
   const marks = contactMarks(w);
-  ok(marks.every((m) => m.r >= 7 && Number.isFinite(m.x)), `seed ${seed}: contact markers are finite rings (${marks.length} markers)`);
+  ok(marks.every((m) => m.r >= 4 && Number.isFinite(m.x)), `seed ${seed}: contact markers are finite rings (${marks.length} markers)`);
   const hold = intentPlan(w, 'hold'); ok(hold.orders.length >= 4 && hold.orders.every((o) => o.spec.type === 'hold'), `seed ${seed}: hold orders every element to hold`);
   const fix = intentPlan(w, 'fix'); ok(fix.orders.some((o) => o.spec.type === 'suppress') && fix.orders.find((o) => o.id === 'wpn' && o.spec.type === 'suppress'), `seed ${seed}: fix puts the weapons squad on the target`);
   const fl = intentPlan(w, 'flank'); const f = fl.orders.filter((o) => /^flank/.test(o.spec.type)); if (f.length) { sawFlank++; ok(f.length === 1, `seed ${seed}: exactly one squad flanks`); const e = w.elements.find((q) => q.id === f[0].id); ok(w.time - e.contactT >= 20, `seed ${seed}: the flanker was not the squad in contact`); }

@@ -76,7 +76,7 @@
    "hitBonus": 0.5,
    "hitNear": 15,
    "hitFar": 90,
-  "blindSec": 3
+   "blindSec": 3
   }
  },
  "wounds": {
@@ -590,5 +590,69 @@
    "Not sure, sir. Something like this: {plan} Your call.",
    "If it was me, sir, I think... {plan} Your call."
   ]
+ },
+ "courage": {
+  "_note": "What a man does when it gets bad, beyond what his orders say. courage 0..1 = (nerve - floor) / span + his traits' `courage` + what is happening right now (suppression, a casualty beside him, his leader close, his mates around him). Stances: bold, steady, wary, scared. Wary and scared men hang back when told to advance under fire; bold men get out in front; scared men keep their heads down (long gaps between bursts). A squad or team leader steadies a shaken or rattled man within `steady.range` metres, and turns a panicked one around (`rally`). Lines are logged once in a while per man (cooldowns) with several variants; they come from the bus event 'behavior'. All values are assumptions, not research.",
+  "floor": 0.55,
+  "span": 1.0,
+  "stance": {
+   "bold": 0.72,
+   "wary": 0.4,
+   "scared": 0.22
+  },
+  "live": {
+   "supp": 0.35,
+   "shaken": 0.12,
+   "wounded": 0.1,
+   "leader": 0.1,
+   "leaderRange": 18,
+   "mates": 0.05,
+   "matesRange": 12,
+   "matesMin": 3
+  },
+  "hang": {
+   "scared": 0.35,
+   "wary": 0.7,
+   "suppFrac": 0.35
+  },
+  "boldPush": 1.15,
+  "scaredGap": 1.6,
+  "steady": {
+   "range": 15,
+   "amount": 14,
+   "cooldown": 5
+  },
+  "rally": {
+   "range": 20,
+   "cut": 3
+  },
+  "barkCooldown": 9,
+  "barks": {
+   "hang": [
+    "{who} is slow getting up. He has his face in the dirt.",
+    "{who} hangs back behind a log while the squad moves on.",
+    "{who} will not go forward. He is pinned, and he knows it.",
+    "{who} lags behind the others, one eye on the treeline."
+   ],
+   "bold": [
+    "{who} is up and moving before anyone tells him.",
+    "{who} goes forward on his own, firing from the hip.",
+    "{who} is out in front of the squad, shouting.",
+    "{who} does not wait for the others and runs for the next cover."
+   ],
+   "steady": [
+    "{ldr}: \"{who}, stay with me! Put it on the treeline!\"",
+    "{ldr} grabs {who} by the harness. \"Look at me. Fire when you see something.\"",
+    "{ldr}: \"{who}, you are all right, you are all right. Shoot.\"",
+    "{ldr} crawls over to {who} and gets him firing again."
+   ],
+   "rally": [
+    "{ldr} gets hold of {who} and turns him around.",
+    "{ldr}: \"{who}! Where do you think you are going?\" He drags him back.",
+    "{ldr} catches {who} by the shirt and slams him down behind a log.",
+    "{ldr} gets {who} back in the line, white-faced and shaking."
+   ]
+  },
+  "ncoBonus": 0.12
  }
 }

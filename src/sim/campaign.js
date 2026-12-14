@@ -7,6 +7,7 @@ import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { sliceDay } from './base/slice.js';
+import { approachesOf, rollCheck, sceneOf, worked } from './base/checks.js';
 import { orientOpen, locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
 import { hasCards, drawCard, expireCards, answerCard, openCards } from './base/events.js';
@@ -220,6 +221,17 @@ export class Campaign {
   dayOn(pack) { return hasDays(pack) && hasCompany(pack); }
   day(pack) { const s = ensureDay(pack, this.d); return s ? { cal: s.cal, left: blocksLeft(pack, this.d), block: blockName(pack, this.d), open: taskOpen(pack, this.d), canGoOut: canGoOut(pack, this.d), did: s.did, flags: s.flags, went: !!s.went } : null; }
   visit(pack, placeId, choiceId, arg) { return visitPlace(pack, this.d, placeId, choiceId, arg); }
+  // skill checks at the rear (checks.json): the approaches with their odds, and the roll
+  approaches(pack, placeId, choiceId) { const pl = pack.base.places.find((p) => p.id === placeId), ch = pl && choicesOf(pack, this.d, pl).find((c) => c.id === choiceId); return ch ? approachesOf(pack, this.d, ch) : []; }
+  attempt(pack, placeId, choiceId, approachId, adv) {
+    const pl = pack.base.places.find((p) => p.id === placeId), ch = pl && choicesOf(pack, this.d, pl).find((c) => c.id === choiceId);
+    if (!ch || !sceneOf(pack, ch)) return { ok: false, text: 'Nothing to roll for.' };
+    const st = choiceState(pack, this.d, ch, placeId); if (st !== 'ok') return { ok: false, text: st === 'done' ? 'You have already done that today.' : 'There is not enough of the day left.' };
+    if (adv) addStanding(pack, this.d, -1); // a favor is called in
+    const res = rollCheck(pack, this.d, ch, approachId, adv); if (!res) return { ok: false, text: 'Nothing to roll for.' };
+    const v = visitPlace(pack, this.d, placeId, choiceId, undefined, { ...res.outcome, done: worked(res.grade) });
+    return { ...v, ok: v.ok, check: { grade: res.grade, rolls: res.rolls, roll: res.roll, mod: res.mod, total: res.total, dc: res.dc, margin: res.margin, skillName: res.skillName, done: worked(res.grade), adv: !!adv } };
+  }
   // fill in a form at a place (paperwork.json): spends the block and returns { ok, text, fx }
   file(pack, placeId, choiceId, picks) {
     const s = ensureDay(pack, this.d), pl = pack.base.places.find((p) => p.id === placeId), ch = pl && choicesOf(pack, this.d, pl).find((c) => c.id === choiceId);

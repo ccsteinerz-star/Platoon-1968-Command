@@ -1,6 +1,7 @@
 // Unit-level behaviour (perception, targeting, firing, morale, medics, movement) and
 // element-level drivers that turn orders into per-unit intents.
 import { isActive } from './units.js';
+import { courageTick, advanceFactor } from './courage.js';
 import { scan } from './perception.js';
 import { fireRound, fireGrenade, damage, exposure } from './combat.js';
 import { goTo, paceSpeed, dropCrumb, pointBehind } from './movement.js';
@@ -379,6 +380,7 @@ export function updateUnit(w, u, dt) {
       if (el) { el.contactT = w.time; el.threat = { x: lt.x, y: lt.y, t: w.time }; if (u.side === 'us') w.noticeFire(u, el); }
     }
   }
+  courageTick(w, u, el);
   // locked up: a man who froze does nothing until it passes
   if (u.freezeT > 0) { u.freezeT -= dt; u.posture = 'prone'; u.burstLeft = 0; u.path = null; if (u.freezeT <= 0) u.supp = Math.min(u.supp, 40); return; }
   // broken nerve: run from the threat
@@ -411,7 +413,7 @@ export function updateUnit(w, u, dt) {
     if ((it.pace === 'assault' || it.pace === 'fast') && underFire && !(u.target && u.target.vis) && w.pack.doctrine.suppression.exposed) { // rushing across open ground with no enemy in sight: caught out for as long as it lasts
       const X = w.pack.doctrine.suppression.exposed; if (!(u.exposedT > w.time + 1)) { u.exposedT = w.time + X.blindSec; u.exposedDur = X.blindSec; }
     }
-    goTo(w, u, it.gx, it.gy, paceSpeed(w, u, it.pace) * (it.slow || 1), dt, it.tol || 0.6, it.route || 'direct');
+    goTo(w, u, it.gx, it.gy, paceSpeed(w, u, it.pace) * (it.slow || 1) * (it.pace === 'assault' || it.pace === 'fast' ? advanceFactor(w, u, underFire) : 1), dt, it.tol || 0.6, it.route || 'direct');
     if (it.noFire) u.fireHold = 0.3;
     dropCrumb(u);
   } else {
@@ -472,7 +474,7 @@ function fireControl(w, u, dt, el, pinned) {
     if (u.shotT <= 0) {
       if (wd.kind === 'launcher') fireGrenade(w, u, aimX, aimY); else fireRound(w, u, aimX, aimY, mult * (pinned ? 1.5 : 1));
       u.burstLeft--; u.shotT = wd.shotInterval;
-      if (u.burstLeft <= 0 || u.mag <= 0) { u.burstLeft = 0; u.fireT = w.rng.range(wd.burstGap[0], wd.burstGap[1]) * (1 + (D0(w).rate ?? 0.6) * Math.min(1.5, u.supp / w.pinOf(u))) * (1 + exposure(w, u)) * (tgt && tgt.vis ? 1 : 1.6); }
+      if (u.burstLeft <= 0 || u.mag <= 0) { u.burstLeft = 0; u.fireT = w.rng.range(wd.burstGap[0], wd.burstGap[1]) * (1 + (D0(w).rate ?? 0.6) * Math.min(1.5, u.supp / w.pinOf(u))) * (1 + exposure(w, u)) * (u.stance === 'scared' ? (w.pack.doctrine.courage ? w.pack.doctrine.courage.scaredGap : 1) : 1) * (tgt && tgt.vis ? 1 : 1.6); }
     }
     return;
   }

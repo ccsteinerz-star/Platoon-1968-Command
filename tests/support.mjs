@@ -16,6 +16,8 @@ let en = w.enemyUnits.find(isActive); const ex = { x: en.x, y: en.y };
 let r = S.request('mortar_81', 'fire_he', ex); console.log(' mortar ->', JSON.stringify(r));
 ok(r.ok || r.warn, 'mortar request accepted or danger-close warning');
 if (r.warn) r = S.request('mortar_81', 'fire_he', ex, { confirm: true });
+// availability is a dice roll: an asset can be 'committed elsewhere'; ask again after its busy time
+for (let t = 0; t < 6 && r.msg === 'refused'; t++) { for (let i = 0; i < 20 * 31; i++) w.step(); r = S.request('mortar_81', 'fire_he', ex, { confirm: true }); }
 for (let i = 0; i < 20 * 45; i++) w.step();
 ok(S.get('mortar_81').rounds < 24, 'mortar rounds were expended (' + S.get('mortar_81').rounds + ' left)');
 ok(w.craters.length > 0, 'craters created');

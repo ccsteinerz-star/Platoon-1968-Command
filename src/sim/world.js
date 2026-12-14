@@ -2,6 +2,8 @@
 import { adviseSergeant } from './sergeant.js';
 import { trackOrders } from './review.js';
 import { makeRng } from '../core/rng.js';
+import { makeBus } from '../core/bus.js';
+import { installSystems } from './systems.js';
 import { generateMap } from './mapgen.js';
 import { buildFriendly, buildEnemy, addEnemySquad } from './oob.js';
 import { isActive } from './units.js';
@@ -25,6 +27,7 @@ export class World {
     this.quiet = !!(task && task.quiet); if (this.quiet) this.mission = { ...this.mission, enemy: { ...this.mission.enemy, strength: 0 } }; // a quiet day: nobody is out there
     this.time = 0; this.tick = 0; this.units = [];
     this.events = []; this.tracers = []; this.booms = [];
+    this.bus = makeBus(); installSystems(this);
     this.queue = []; this.pendingOrders = [];
     this.smokes = []; this.flares = []; this.fires = []; this.craters = []; this.sfx = []; this.sfxId = 0;
     this.contacts = new Map(); this.threat = null; this.platContactT = -99; this.lastContactMsg = -99; this.lastFireMsg = -99;
