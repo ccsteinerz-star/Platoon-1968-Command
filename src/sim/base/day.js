@@ -1,5 +1,6 @@
 // The base day (base.json `days` and `places`): three blocks, a tasking that is not offered every day, and the places the
 // Lieutenant can spend a block at. Pure functions over the campaign state `d`; no DOM. Free choices (cost 0) use no block.
+import { topMemory } from './memories.js';
 import { makeRng } from '../../core/rng.js';
 import { addTrust, addStanding, addStress, stressOf, symptomOf } from './meters.js';
 import { addMorale } from '../rear.js';
@@ -137,7 +138,7 @@ export function infoLines(pack, d, kind, task) {
     const P = Object.values(d.people), out = [];
     const dead = P.filter((p) => p.status === 'kia'), rec = P.filter((p) => p.status === 'recovering'), short = P.filter((p) => p.status === 'active' && p.dep !== undefined && p.dep - d.cal <= pack.tour.shortTimerDays && !p.lt);
     out.push(`${P.filter((p) => p.status === 'active').length} fit for duty, ${rec.length} in the aid station, ${dead.length} killed.`);
-    for (const p of dead.slice(-6)) out.push(`Killed: ${p.rank ? p.rank + ' ' : ''}${p.name}, ${dateOf(pack, p.diedCal ?? d.cal)}${p.diedWhere ? ', ' + p.diedWhere : ''}.`);
+    for (const p of dead.slice(-6)) out.push(`Killed: ${p.rank ? p.rank + ' ' : ''}${p.name}, ${dateOf(pack, p.diedCal ?? d.cal)}${p.diedWhere ? ', ' + p.diedWhere : ''}.${topMemory(p) ? ' He ' + topMemory(p).text + '.' : ''}`);
     for (const p of rec) out.push(`Aid station: ${p.rank ? p.rank + ' ' : ''}${p.name}.`);
     if (short.length) out.push(`Short: ${short.map((p) => `${p.name} (${p.dep - d.cal} days)`).join(', ')}.`);
     return out;

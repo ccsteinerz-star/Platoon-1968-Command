@@ -50,6 +50,7 @@ export function buildFriendly(w, mission) {
       }
       if (w.roster && w.roster.seed !== undefined && hasPersonality(w.pack)) { // personality: a pure function of (campaign seed, name, slot)
         const P = w.pack.personality, pr = keep && saved.traits ? saved : profileFor(w.pack, w.roster.seed, u.name, slot), tr = pr.traits;
+        { const mm = keep && saved.memories && saved.memories.length ? saved.memories[saved.memories.length - 1] : null; u.memText = mm ? mm.text : null; }
         u.traits = tr; u.bio = { age: pr.age, town: pr.town, nick: pr.nick };
         u.nerve *= mult(w.pack, tr, 'nerve'); u.aim *= mult(w.pack, tr, 'aim'); u.detect *= mult(w.pack, tr, 'detect');
         u.eager = has(w.pack, tr, 'eager'); u.treatMult = mult(w.pack, tr, 'treat');

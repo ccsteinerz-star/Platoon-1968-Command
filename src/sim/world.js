@@ -689,7 +689,7 @@ export class World {
     const dead = us.filter((u) => u.status === 'dead').length;
     const down = us.filter((u) => u.status === 'down').length;
     const wnd = us.filter((u) => u.status === 'wounded').length;
-    const men = us.map((u) => ({ slot: u.slot, replacement: !!u.replacement, isLt: u.isLt, id: u.id, name: u.name, rank: u.rank, role: u.roleName, squad: this.elOf(u).name, status: u.status, stabilized: u.stabilized, dow: u.diedOfWounds, evac: !!u.evac, exp: u.exp, kills: u.kills, shots: u.shots, hits: u.hits, wounds: u.wounds.slice() }));
+    const men = us.map((u) => ({ slot: u.slot, replacement: !!u.replacement, isLt: u.isLt, id: u.id, name: u.name, rank: u.rank, role: u.roleName, squad: this.elOf(u).name, status: u.status, stabilized: u.stabilized, dow: u.diedOfWounds, evac: !!u.evac, exp: u.exp, kills: u.kills, shots: u.shots, hits: u.hits, wounds: u.wounds.slice(), deeds: (u.deeds || []).slice() }));
     return {
       men, contact: this.ambush.mode !== 'hidden' || !!this.hadContact,
       time: Math.round(this.time), usKIA: dead, usDown: down, usWounded: wnd, usActive: us.filter(isActive).length, usStart: this.startUs,

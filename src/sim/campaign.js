@@ -7,6 +7,7 @@ import { makeLt } from './base/lt.js';
 import { addTrust, addStanding, addStress, stressAfterMission, stressRecover, trustOf } from './base/meters.js';
 import { garrisonRule, garrisonCheck, hasGarrison } from './base/garrison.js';
 import { sliceDay } from './base/slice.js';
+import { remember } from './base/memories.js';
 import { approachesOf, rollCheck, sceneOf, worked, favorOutcome } from './base/checks.js';
 import { orientOpen, locOf, placesFor, hasDays, ensureDay, blocksLeft, blockName, taskOpen, canGoOut, spendMission, visitPlace, infoLines, choicesOf, choiceState } from './base/day.js';
 import { hasGen, generate } from './base/gen.js';
@@ -275,6 +276,7 @@ export class Campaign {
       let p = this.d.people[m.slot];
       if (!p || m.replacement) { p = this.d.people[m.slot] = { name: m.name, rank: m.rank, role: m.role, exp: m.exp, kills: 0, contact: 0, wounds: 0, missions: 0, status: 'active', replacement: !!m.replacement }; if (m.replacement) notes.push(`${m.rank} ${m.name} arrives as a replacement (${m.role}).`); }
       if (hasPersonality(pack) && !p.traits) Object.assign(p, profileFor(pack, this.d.seed, p.name, m.slot));
+      if (!m.isLt && m.deeds && m.deeds.length) remember(pack, p, m.deeds, missionTitle, this.d.cal, makeRng(((this.d.seed * 53 + this.d.cal * 193 + this.d.done) >>> 0) || 1));
       p.missions++; p.kills += m.kills; p.rank = m.rank; if (m.isLt) p.lt = true; // the player's own man
       if (hasTour(pack) && p.dep === undefined) assignDeros(pack, this.d.seed, m.slot, p, this.d.cal, m.isLt ? 'lt' : m.replacement ? 'arrival' : 'initial');
       if (summary.contact) p.contact++;

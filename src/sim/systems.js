@@ -11,6 +11,7 @@
 import { manDown } from './mind.js';
 import { barkLine } from './voice.js';
 import { installInner } from './inner.js';
+import { installMemory } from './memory.js';
 
 export function installSystems(w) {
   const bus = w.bus;
@@ -21,5 +22,6 @@ export function installSystems(w) {
   bus.on('killed', ({ u }) => manDown(w, u));
   // what a man does when it gets bad (courage.js): hangs back, goes first, is steadied or rallied by his leader
   installInner(w);
+  installMemory(w);
   bus.on('behavior', ({ kind, u, other }) => w.say(barkLine(w, kind, u, other), 'info'));
 }

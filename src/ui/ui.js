@@ -338,6 +338,7 @@ export class UI {
       <div class="sub2">${u.roleName} · ${w.elOf(u).name} · ${u.exp}</div>
       ${u.bio ? `<div class="sub2">${u.bio.nick ? '“' + u.bio.nick + '” · ' : ''}age ${u.bio.age} · ${u.bio.town}${u.shortTimer ? ' · <b class="warn">short-timer</b>' : ''}</div>` : ''}
       ${u.traits && u.traits.length ? `<div class="sub2" title="${traitTexts(w.pack, u.traits).join(' ').replace(/"/g, '')}">${traitNames(w.pack, u.traits).join(', ')}: ${traitTexts(w.pack, u.traits).join(' ')}</div>` : ''}
+      ${u.memText ? `<div class="sub2">He ${u.memText}.</div>` : ''}
       ${u.stressText ? `<div class="sub2"><i>${u.stressText}</i></div>` : ''}
       <div>${cond}${extra ? '<br>' + extra : ''}</div>
       <div class="bars"><span>Health</span><div class="bar2"><i style="width:${hp}%;background:${hp > 55 ? '#7bb661' : hp > 25 ? '#e0b43c' : '#d9473a'}"></i></div>
