@@ -1,0 +1,31 @@
+{
+ "_note": "The Lieutenant's own thoughts, shown in the log in italics at a few moments: the start of a patrol, first contact, a man going down, a man dying, being hit himself, the walk home. Which line he gets depends on his own traits (lt.json strengths and flaws; the first matching tag wins, then 'any'). Each moment has several variants and a cooldown so it never becomes noise. {who} is the man's name, {nick} his nickname if he has one, {town} his hometown. Assumptions: tone from VISION_V2 (somber, authentic).",
+ "cooldown": 45,
+ "moments": {
+  "start": {
+   "calm": ["You check your map again. You have done this before in your head a hundred times.", "Breathe. Walk. Listen. The men will follow what you do."],
+   "nervous": ["Your hands will not stop moving. You put them in your pockets so nobody sees.", "You tell yourself the men cannot hear your heart."],
+   "temper": ["You hope today does not give you a reason to lose it in front of them.", "Whatever happens, you will not shout at them today. You promised yourself."],
+   "any": ["Forty men and one map. You hope you know what you are doing.", "The platoon moves out. You tell yourself it is a walk like any other.", "You look back along the file. Every one of them is somebody's son."]
+  },
+  "contact": {
+   "calm": ["Your voice stays level. It surprises you.", "There it is. You pick out the squad leaders in the noise and listen."],
+   "nervous": ["Your hands are shaking. You grip the radio handset hard enough to hurt.", "You cannot feel your legs, but you hear yourself giving orders."],
+   "temper": ["You bite back what you want to scream and say it calmly instead.", "Anger comes before fear. You use it."],
+   "any": ["Everything slows down. You can hear your own breathing.", "So this is it. The training was a different kind of noise.", "Somebody shouts, and then everybody is shouting."]
+  },
+  "down": {
+   "any": ["{who}. You saw him go down. You cannot think about it yet.", "{who} is down. Somebody is already running to him. You make yourself look away and keep the platoon moving.", "You will remember how {who} looked, falling. You will not be able to stop."]
+  },
+  "killed": {
+   "any": ["{who}, {town}. You do not know yet that you will remember the name for the rest of your life.", "{who} is dead. Somewhere a telegram is already being typed.", "You wrote {who} off in your head the way you were taught. It does not feel like that.", "Not {who}. Not like that."]
+  },
+  "hit": {
+   "any": ["Something hits you like a thrown rock. Then it starts to hurt.", "You are down, and the sky is very blue. Somebody is shouting your name.", "You do not feel it at first. Then you do."]
+  },
+  "home": {
+   "any": ["You count them as they come through the wire. You count again.", "Another day. The names go in the notebook.", "The platoon walks in. You have never been so glad to see a perimeter."],
+   "losses": ["You do not count them as they come through the wire. You already know the number.", "The wire. The sandbags. The empty places in the line."]
+  }
+ }
+}

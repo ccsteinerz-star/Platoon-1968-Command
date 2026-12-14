@@ -44,6 +44,7 @@ export class World {
     this.support = new SupportNet(this, this.mission.support || []);
     this.startUs = this.usUnits.filter(isActive).length;
     this.say(this.mission.startMessage || '2nd Platoon is moving out along the trail. Stay alert.', 'sys');
+    this.bus.emit('start', {});
   }
 
   elOf(u) { return this._elMap.get(u.elId); }
@@ -414,7 +415,7 @@ export class World {
     const el = this.elOf(u);
     if (!el) return;
     el.contactT = this.time; el.threat = { x: foe.x, y: foe.y, t: this.time };
-    if (u.side === 'us' && this.firstContactT === undefined) { this.firstContactT = this.time; this.firstContactEl = el.name; }
+    if (u.side === 'us' && this.firstContactT === undefined) { this.firstContactT = this.time; this.firstContactEl = el.name; this.bus.emit('contact', {}); }
     if (u.side !== 'us') return;
     this.queue.push({ t: this.time + 1.0, fn: () => { for (const m of el.units) if (isActive(m) && m !== u) { const k = m.known.get(foe.id); if (!k || this.time - k.t > 3) m.known.set(foe.id, { x: foe.x, y: foe.y, t: this.time, seenT: k ? k.seenT : -99, vis: false, unc: 4, unit: foe }); } } });
     this.queue.push({ t: this.time + this.pack.doctrine.comms.reportDelay, fn: () => {
@@ -425,7 +426,7 @@ export class World {
   noticeFire(u, el) {
     if (this.time - this.lastFireMsg < 8) return;
     this.lastFireMsg = this.time;
-    if (this.firstContactT === undefined) { this.firstContactT = this.time; this.firstContactEl = el.name; }
+    if (this.firstContactT === undefined) { this.firstContactT = this.time; this.firstContactEl = el.name; this.bus.emit('contact', {}); }
     const th = u.lastThreat;
     this.queue.push({ t: this.time + this.pack.doctrine.comms.reportDelay, fn: () => {
       this.platContactT = Math.max(this.platContactT, this.time); this.threat = { x: th.x, y: th.y, t: this.time };
@@ -668,6 +669,7 @@ export class World {
   finish(outcome, text) {
     this.result = { outcome, text, ...this.summary() };
     this.say(text, 'sys');
+    this.bus.emit('end', { outcome });
   }
 
   // what the mission used up, by supply item: rounds fired become magazines, bandages applied, and the water, food and battery issued
