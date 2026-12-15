@@ -1,0 +1,617 @@
+{
+ "_note": "Career layer settings (docs/CAREER_LAYER_DESIGN.md). Every number marked ASSUMPTION needs a source check before it is treated as history. Tuned with tests/career_bots.mjs, not by guessing.",
+ "tourWeeks": 52,
+ "actionsPerWeek": 3,
+ "startWeek": 0,
+ "arrivalWeeks": 2,
+ "diminishK": 2,
+ "repeatPenalty": 0.7,
+ "feedThreshold": {
+  "stat": 2.5,
+  "stress": 4,
+  "money": 25
+ },
+ "feedMax": 240,
+ "stressBands": [
+  [
+   0,
+   "calm"
+  ],
+  [
+   30,
+   "shaken"
+  ],
+  [
+   55,
+   "rattled"
+  ],
+  [
+   78,
+   "panicked"
+  ],
+  [
+   92,
+   "shut down"
+  ]
+ ],
+ "stressOddsPer": 0.004,
+ "hint": {
+  "likely": 0.78,
+  "uncertain": 0.52,
+  "labels": {
+   "likely": "likely helps",
+   "uncertain": "uncertain",
+   "risky": "risky",
+   "long": "long shot"
+  },
+  "blurStress": 55
+ },
+ "outcomeShift": {
+  "skill": 0.4,
+  "stress": 0.3,
+  "spread": 0.35
+ },
+ "miniCuts": {
+  "great": 0.85,
+  "good": 0.6,
+  "poor": 0.35
+ },
+ "ranks": [
+  {
+   "id": "2LT",
+   "name": "Second Lieutenant",
+   "pay": 112,
+   "promoteWeeks": 26
+  },
+  {
+   "id": "1LT",
+   "name": "First Lieutenant",
+   "pay": 134,
+   "promoteWeeks": 999
+  }
+ ],
+ "payNote": "ASSUMPTION (verify): weekly pay and allowances plus combat zone benefits, rough 1968 officer figures.",
+ "promotion": {
+  "everyWeeks": 4,
+  "base": 0.08,
+  "perOer": 0.006,
+  "perRespectSup": 0.004,
+  "perAward": 0.03,
+  "perMark": -0.06,
+  "needOer": 45,
+  "note": "ASSUMPTION: 2LT to 1LT timing is about 12 months in the era; compressed here. Verify."
+ },
+ "oer": {
+  "everyWeeks": 13,
+  "weights": {
+   "respectSup": 0.3,
+   "tactics": 0.2,
+   "respectMen": 0.15,
+   "respectNco": 0.1,
+   "fitness": 0.1,
+   "marksmanship": 0.05,
+   "morale": 0.1
+  },
+  "markPenalty": 6,
+  "noise": 6,
+  "inertia": 0.5,
+  "words": [
+   [
+    0,
+    "Unsatisfactory"
+   ],
+   [
+    40,
+    "Marginal"
+   ],
+   [
+    55,
+    "Satisfactory"
+   ],
+   [
+    70,
+    "Excellent"
+   ],
+   [
+    85,
+    "Outstanding"
+   ]
+  ]
+ },
+ "money": {
+  "start": 220,
+  "saveRate": 0.0019,
+  "saveNote": "ASSUMPTION: the Soldiers' Deposit Program paid about 10 percent a year; verify the 1968 terms.",
+  "sendHomeMin": 20,
+  "invest": [
+   {
+    "id": "bond",
+    "name": "Savings bonds back home",
+    "weeks": 8,
+    "min": 50,
+    "lo": 1.01,
+    "hi": 1.03,
+    "text": "Safe. A small return in eight weeks."
+   },
+   {
+    "id": "venture",
+    "name": "A buddy's business back home",
+    "weeks": 16,
+    "min": 80,
+    "lo": 0.45,
+    "hi": 1.7,
+    "text": "Risky. Could pay well. Could be gone."
+   }
+  ]
+ },
+ "mail": {
+  "chance": 0.8,
+  "moraleGood": [
+   1,
+   3
+  ],
+  "moraleBad": [
+   -4,
+   -1
+  ],
+  "badShare": 0.22,
+  "good": [
+   "A letter from home, thick with news and a photograph.",
+   "A care package from your family: cookies, socks, a paperback.",
+   "Mail call. Three letters and a magazine."
+  ],
+  "bad": [
+   "A short letter from home that says very little, and says it badly.",
+   "The mail brings bad news from a friend back home.",
+   "No mail for you again, and a few of the men have none either."
+  ],
+  "men": [
+   "The men get their mail and the platoon is quieter than usual.",
+   "Mail call is late and the whole company is tense.",
+   "The mail brings news from home and it is mixed."
+  ]
+ },
+ "mission": {
+  "offerChance": 0.5,
+  "firstOfferWeek": 2,
+  "declineRespectSup": -2,
+  "slots": 2,
+  "xpGain": 2.2,
+  "quality": {
+   "base": 0,
+   "terms": [
+    {
+     "stat": "tactics",
+     "per": 0.02,
+     "center": 40
+    },
+    {
+     "stat": "intel",
+     "per": 0.02,
+     "center": 15
+    },
+    {
+     "stat": "morale",
+     "per": 0.012,
+     "center": 50
+    },
+    {
+     "stat": "experience",
+     "per": 0.015,
+     "center": 30
+    },
+    {
+     "stat": "respectSup",
+     "per": 0.008,
+     "center": 50
+    },
+    {
+     "stat": "supplies",
+     "per": 0.006,
+     "center": 50
+    },
+    {
+     "stat": "defenses",
+     "per": 0.004,
+     "center": 10
+    }
+   ]
+  },
+  "danger": {
+   "base": 0.35,
+   "terms": [
+    {
+     "stat": "enemy",
+     "per": 0.006,
+     "center": 30
+    }
+   ]
+  },
+  "abstract": {
+   "kia": [
+    0,
+    5
+   ],
+   "wounded": [
+    0,
+    6
+   ],
+   "enemy": [
+    0,
+    8
+   ],
+   "stress": [
+    3,
+    8
+   ],
+   "respectSup": [
+    0.4,
+    1.4
+   ],
+   "awardChance": 0.06,
+   "ltHurt": 0.12
+  },
+  "offerTexts": {
+   "orientation": [
+    "The captain has an easy walk around the wire for the platoon: get the ground in your head before you need it.",
+    "A short orientation patrol around the perimeter. A way to learn the terrain with the platoon.",
+    "The company commander wants you to walk the platoon around the wire, nothing more, and learn the ground."
+   ],
+   "patrol": [
+    "Company wants a patrol out tomorrow to check the ridge line and the stream crossing.",
+    "A reconnaissance patrol: look at a trail the air observer says was used last night.",
+    "The captain gives you a patrol to a cache site reported by a prisoner.",
+    "A sweep along the valley floor to look for signs of a mortar crew."
+   ]
+  },
+  "offerGiveUp": [
+   "The offer lapses. The captain gives it to another platoon.",
+   "You let the patrol go by. Another lieutenant takes it.",
+   "Nobody takes the patrol and the captain notes it."
+  ]
+ },
+ "events": {
+  "chance": 0.42,
+  "second": 0.08
+ },
+ "arrival": {
+  "loc": "rear",
+  "moveForwardWeek": 3,
+  "text": [
+   "You arrive at the rear base. The paperwork is waiting. So are the men.",
+   "The truck drops you at battalion. A clerk points you to a tent and a first sergeant.",
+   "You step off the transport at base camp, with a duffel bag and a set of orders."
+  ],
+  "forward": [
+   "The company moves forward to the firebase. The bunkers are bare ground and wire.",
+   "You ride a chopper to a hill with a wire fence and a few holes. This is home now.",
+   "The firebase is not much. You will build it."
+  ]
+ },
+ "timeline": [
+  {
+   "week": 3,
+   "verify": true,
+   "enemy": 4,
+   "text": [
+    "The base is buzzing: Khe Sanh is surrounded and the news says the pressure on the north is building.",
+    "Rumor at the club: a big push is coming, probably around the holiday.",
+    "The radio net is full of Khe Sanh traffic. Everyone says the same thing: something is coming."
+   ]
+  },
+  {
+   "week": 5,
+   "verify": true,
+   "enemy": 22,
+   "text": [
+    "Fighting breaks out in towns up and down the country. Quang Tri and Hue are in it. Nobody sleeps.",
+    "Tet. The VC and NVA hit every town at once. The company is told to stand to.",
+    "The radio does not stop: attacks everywhere, even cities that were safe on Monday."
+   ]
+  },
+  {
+   "week": 8,
+   "verify": true,
+   "enemy": -6,
+   "text": [
+    "Hue is being fought house to house. The 1st Cavalry is pushed north toward the city.",
+    "The fight for the Citadel drags on. Choppers go north full and come back with the wounded.",
+    "Everyone has a cousin or a buddy in Hue. The news is bad and does not get better."
+   ]
+  },
+  {
+   "week": 13,
+   "verify": true,
+   "enemy": 4,
+   "text": [
+    "The 1st Cav is moving to relieve Khe Sanh. Your company hears the rumor days before the order.",
+    "Operation Pegasus is on: air assaults toward the besieged base.",
+    "Word is the road to Khe Sanh will be opened. The brass is pleased with itself."
+   ]
+  },
+  {
+   "week": 18,
+   "verify": true,
+   "enemy": 6,
+   "text": [
+    "Rockets and mortars again on the cities: a smaller second wave. The base goes to stand-to.",
+    "Intel says the enemy is coming back at the towns. Patrols get longer.",
+    "Another offensive, smaller than Tet but real. Stay alert."
+   ]
+  },
+  {
+   "week": 30,
+   "verify": true,
+   "enemy": 0,
+   "text": [
+    "The war continues. The papers say the enemy is beaten. Your patrol reports say otherwise.",
+    "Heat and rain. Fewer big fights, but the trails are full of mines.",
+    "The monsoon is coming. Everything will be wet and everything will rot."
+   ]
+  }
+ ],
+ "newsFiller": [
+  "Quiet week on the net. Patrol reports show boot prints and little else.",
+  "A rocket landed short of the wire. Nobody was hurt.",
+  "Intel says the local VC are moving supplies at night.",
+  "A company down the valley took casualties on a mined trail."
+ ],
+ "backgrounds": [
+  "Small-town high school",
+  "State college, ROTC",
+  "City, two years of college",
+  "Military family",
+  "Farm, then the draft board",
+  "Seminary dropout"
+ ],
+ "routes": [
+  {
+   "id": "rotc",
+   "name": "ROTC",
+   "text": "Four years of drill on a campus and a commission at the end of it."
+  },
+  {
+   "id": "ocs",
+   "name": "Officer Candidate School",
+   "text": "Twenty-three weeks at Fort Benning. They made you an officer."
+  },
+  {
+   "id": "usma",
+   "name": "West Point",
+   "text": "The Academy. Four years and a name on a wall."
+  }
+ ],
+ "educations": [
+  "High school",
+  "Two years of college",
+  "College degree",
+  "Graduate work"
+ ],
+ "families": [
+  "Both parents, close",
+  "Single parent",
+  "Married, no children",
+  "Large family, you are the eldest",
+  "Few relatives, mostly alone"
+ ],
+ "weekWords": [
+  "Another week.",
+  "The week ends.",
+  "Time moves on."
+ ],
+ "endWords": {
+  "alive": "You made it to DEROS.",
+  "dead": "Your tour ended in the field.",
+  "invalided": "You were evacuated and sent home."
+ },
+ "combat": {
+  "_note": "What the career stats do in a fight (Batch E wires this into the sim; until then it is computed and tested only). value = base + sum(per * (stat - center)), clamped.",
+  "accuracy": {
+   "base": 1,
+   "min": 0.8,
+   "max": 1.25,
+   "terms": [
+    {
+     "stat": "marksmanship",
+     "per": 0.004,
+     "center": 50
+    }
+   ]
+  },
+  "stamina": {
+   "base": 1,
+   "min": 0.8,
+   "max": 1.25,
+   "terms": [
+    {
+     "stat": "fitness",
+     "per": 0.005,
+     "center": 50
+    },
+    {
+     "stat": "health",
+     "per": 0.002,
+     "center": 100
+    }
+   ]
+  },
+  "survival": {
+   "base": 1,
+   "min": 0.75,
+   "max": 1.3,
+   "terms": [
+    {
+     "stat": "fitness",
+     "per": 0.003,
+     "center": 50
+    },
+    {
+     "stat": "health",
+     "per": 0.003,
+     "center": 100
+    }
+   ]
+  },
+  "orders": {
+   "base": 4,
+   "min": 2,
+   "max": 6,
+   "terms": [
+    {
+     "stat": "tactics",
+     "per": 0.03,
+     "center": 40
+    },
+    {
+     "stat": "stress",
+     "per": -0.03,
+     "center": 20
+    }
+   ]
+  },
+  "obey": {
+   "base": 1,
+   "min": 0.7,
+   "max": 1.2,
+   "terms": [
+    {
+     "stat": "respectMen",
+     "per": 0.004,
+     "center": 50
+    },
+    {
+     "stat": "trust",
+     "per": 0.003,
+     "center": 45
+    }
+   ]
+  },
+  "delay": {
+   "base": 1,
+   "min": 0.7,
+   "max": 1.3,
+   "terms": [
+    {
+     "stat": "respectNco",
+     "per": -0.004,
+     "center": 40
+    }
+   ]
+  },
+  "nerve": {
+   "base": 1,
+   "min": 0.8,
+   "max": 1.2,
+   "terms": [
+    {
+     "stat": "morale",
+     "per": 0.004,
+     "center": 50
+    },
+    {
+     "stat": "experience",
+     "per": 0.003,
+     "center": 40
+    }
+   ]
+  },
+  "ammo": {
+   "base": 1,
+   "min": 0.6,
+   "max": 1.1,
+   "terms": [
+    {
+     "stat": "supplies",
+     "per": 0.005,
+     "center": 60
+    }
+   ]
+  },
+  "jam": {
+   "base": 0.02,
+   "min": 0.005,
+   "max": 0.12,
+   "terms": [
+    {
+     "stat": "weapons",
+     "per": -0.0006,
+     "center": 80
+    }
+   ]
+  },
+  "base": {
+   "base": 1,
+   "min": 0.8,
+   "max": 1.4,
+   "terms": [
+    {
+     "stat": "defenses",
+     "per": 0.006,
+     "center": 20
+    }
+   ]
+  }
+ },
+ "morale": {
+  "terms": [
+   {
+    "stat": "respectMen",
+    "per": 0.15,
+    "center": 50
+   },
+   {
+    "stat": "trust",
+    "per": 0.1,
+    "center": 45
+   },
+   {
+    "stat": "sickness",
+    "per": -0.2,
+    "center": 15
+   },
+   {
+    "stat": "supplies",
+    "per": 0.05,
+    "center": 50
+   }
+  ],
+  "stress": {
+   "rear": 0.5,
+   "firebase": 2,
+   "enemyPer": 0.04
+  }
+ },
+ "gates": [
+  {
+   "stat": "health",
+   "min": 25,
+   "actions": [
+    "pt",
+    "pt_qual",
+    "supervise_digging",
+    "land_nav"
+   ],
+   "why": "You are in no shape for it."
+  }
+ ],
+ "hintStats": [
+  "respectNco",
+  "intel",
+  "stress"
+ ],
+ "standDown": {
+  "first": 10,
+  "every": 10,
+  "weeks": 1,
+  "text": [
+   "The company is pulled back to base camp for a stand-down: hot showers, a real mess and a clean cot.",
+   "Stand-down: a week at the rear, with the club, the PX and the range open to you.",
+   "A week at the rear base. The firebase is someone else's problem until Monday."
+  ],
+  "back": [
+   "Back to the firebase. The wire is where you left it.",
+   "The trucks take you forward again. The mud is the same.",
+   "The stand-down is over. Everyone is quiet on the ride out."
+  ]
+ }
+}

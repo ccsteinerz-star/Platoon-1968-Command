@@ -39,6 +39,11 @@
   "slice",
   "checks",
   "inner",
-  "memories"
+  "memories",
+  "career_config",
+  "career_stats",
+  "career_actions",
+  "career_events",
+  "career_screens"
  ]
 }

@@ -1,0 +1,18 @@
+{
+ "_note": "Every screen of the career hub: what it shows (stat ids or data keys) and what it lets the player do. The purpose lint fails a screen that shows nothing or does nothing, and checks that src/ui/career contains the marker `screen:<id>` for each.",
+ "screens": [
+  { "id": "status", "name": "Status", "shows": ["fitness", "marksmanship", "tactics", "respectMen", "respectSup", "respectNco", "stress", "health", "morale", "trust"], "data": ["rank", "weeksLeft", "money"], "does": ["see how you are doing before you choose"] },
+  { "id": "actions", "name": "Actions", "shows": ["stress"], "data": ["actionsLeft", "hints"], "does": ["do an action", "end the week"] },
+  { "id": "feed", "name": "Feed", "shows": [], "data": ["feed"], "does": ["read what changed and why"] },
+  { "id": "roster", "name": "Platoon roster", "shows": ["morale", "trust", "sickness", "experience"], "data": ["people", "memories"], "does": ["see who the men are", "see who is hurt or out"] },
+  { "id": "record", "name": "Service record", "shows": ["discipline", "awards", "oer"], "data": ["rank", "oerLog", "awardList"], "does": ["see rank, awards, reports and marks"] },
+  { "id": "requisitions", "name": "Requisitions", "shows": ["supplies", "weapons"], "data": ["reqs"], "does": ["see what is ordered, in transit, delayed or arrived"] },
+  { "id": "war", "name": "War situation", "shows": ["intel", "enemy", "defenses"], "data": ["news", "totals"], "does": ["read the news and the firebase state"] },
+  { "id": "letters", "name": "Letters and diary", "shows": [], "data": ["letters", "diary"], "does": ["reread letters and weekly summaries"] },
+  { "id": "money", "name": "Money", "shows": [], "data": ["money", "savings", "invest"], "does": ["save", "send home", "invest"] },
+  { "id": "event", "name": "Events", "shows": [], "data": ["pending"], "does": ["choose how to handle an event"] },
+  { "id": "minigame", "name": "Minigames", "shows": ["marksmanship", "fitness"], "data": ["score"], "does": ["play rifle qual, PT qual, the requisition form"] },
+  { "id": "creation", "name": "Character creation", "shows": [], "data": ["name", "hometown", "background", "route", "education", "family"], "does": ["create the Lieutenant"] },
+  { "id": "tour_end", "name": "Tour summary", "shows": ["awards", "discipline"], "data": ["alive", "men", "rank", "record"], "does": ["see how the tour ended"] }
+ ]
+}

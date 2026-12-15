@@ -1,0 +1,1893 @@
+{
+ "_note": "Career events (docs/CAREER_LAYER_DESIGN.md section 7). Each event offers choices with a soft hint (never exact odds) and weighted outcomes. `when` conditions: {stat,min,max}, {flag}, {flagNot}. Outcome `fx` keys: any stat id, money, flag, and `man` ({pick: random|worst|best, morale, stress}). `wStat` shifts the first outcome weight by a stat. The tests validate every effect and require several text variants. Assumptions: the era anchors are set in career_config.json (timeline).",
+ "events": [
+  {
+   "id": "ig_inspection",
+   "title": "IG inspection of the platoon area",
+   "where": "any",
+   "weeks": [
+    3,
+    52
+   ],
+   "weight": 1.2,
+   "when": [],
+   "text": [
+    "The Inspector General's team is coming through tomorrow. They will look at weapons, bunkers, paperwork and the men's bedding.",
+    "Word from battalion: an inspection team arrives in the morning, and they are not coming to be friendly.",
+    "A jeep of staff officers pulls up with clipboards. The platoon area is about to be graded."
+   ],
+   "choices": [
+    {
+     "id": "prep",
+     "text": "Drive the platoon hard to get ready",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "The area is spotless and the weapons are clean. The inspector writes nothing down, which is the best grade.",
+        "The platoon passes with a commendation for the weapons rack."
+       ],
+       "fx": {
+        "respectSup": 2.4,
+        "weapons": 4,
+        "respectMen": -1.2,
+        "stress": 4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "You pass, but the men are bitter about the all-night scrub.",
+        "Marginal: a few small notes, and a lot of muttering in the tents."
+       ],
+       "fx": {
+        "respectSup": 0.6,
+        "respectMen": -2,
+        "stress": 4
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "hope",
+     "text": "Hope for the best",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.4,
+       "text": [
+        "They walk the line, shrug, and move on.",
+        "The inspector is in a hurry and passes everything."
+       ],
+       "fx": {
+        "respectSup": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.6,
+       "text": [
+        "They find rust, a missing log entry and a dirty bunker. The captain is not pleased.",
+        "The report comes back with seven discrepancies and your name next to each."
+       ],
+       "fx": {
+        "respectSup": -2.6,
+        "discipline": 1,
+        "weapons": -1
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "nco",
+     "text": "Let the platoon sergeant handle it",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "The sergeant runs it like a machine. You stay out of the way and get credit.",
+        "The NCOs have done this before; it goes smoothly."
+       ],
+       "fx": {
+        "respectNco": 1.4,
+        "respectSup": 1,
+        "trust": 0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "The sergeant cuts corners where you would not have. You hear about it later.",
+        "It goes fine, but you realize you do not know what your own platoon looks like."
+       ],
+       "fx": {
+        "respectNco": 0.6,
+        "respectSup": -0.8
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "supply_discrepancy",
+   "title": "A count is off",
+   "where": "any",
+   "weeks": [
+    2,
+    52
+   ],
+   "weight": 0.9,
+   "when": [
+    {
+     "stat": "supplies",
+     "max": 75
+    }
+   ],
+   "text": [
+    "The platoon sergeant tells you quietly that the ammunition count is forty rounds short. Nobody can say where they went.",
+    "A case of grenades does not match the log. The supply sergeant swears it was a clerical error.",
+    "The weekly count for the platoon's equipment comes up short. Somebody has been careless, or somebody is selling."
+   ],
+   "choices": [
+    {
+     "id": "cover",
+     "text": "Cover it and make it right yourself",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.55,
+       "text": [
+        "You fix the books and nobody asks questions.",
+        "The numbers get fixed. You do not mention how."
+       ],
+       "fx": {
+        "supplies": -1,
+        "respectNco": 0.8
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.45,
+       "text": [
+        "Someone in S-4 notices a pattern and you are asked to explain.",
+        "The count is audited next week, and your fix is obvious."
+       ],
+       "fx": {
+        "respectSup": -2.8,
+        "discipline": 1,
+        "stress": 3
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "report",
+     "text": "Report it up the chain",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.8,
+       "text": [
+        "Battalion sends an officer, finds the clerk, and thanks you for your honesty.",
+        "An investigation clears you and the platoon and finds the leak."
+       ],
+       "fx": {
+        "respectSup": 1.6,
+        "supplies": 6,
+        "stress": 2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.2,
+       "text": [
+        "The report earns you a lecture and a long form to fill in.",
+        "It goes up and nothing comes back."
+       ],
+       "fx": {
+        "respectSup": 0.2,
+        "stress": 3
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "investigate",
+     "text": "Investigate it yourself",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "You find a squad hoarding rounds against a rainy day. You straighten it out quietly.",
+        "The missing rounds are in a poncho under a cot. You talk to the squad leader."
+       ],
+       "fx": {
+        "supplies": 4,
+        "respectNco": 0.8,
+        "trust": -0.5
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "You turn up nothing and the men resent being searched.",
+        "You search every bunk and find nothing but hurt feelings."
+       ],
+       "fx": {
+        "respectMen": -1.8,
+        "trust": -1.2,
+        "stress": 2
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "black_market",
+   "title": "The supply clerk's offer",
+   "where": "rear",
+   "weeks": [
+    2,
+    52
+   ],
+   "weight": 0.9,
+   "when": [],
+   "text": [
+    "A supply clerk lets it be known he can get you anything: cigars, a new stove, a case of steaks. For a price.",
+    "A corporal from S-4 offers a stack of dry socks and fresh rations that are not on any list.",
+    "A man at the PX corner whispers that he can find you a generator. Nobody asks where from."
+   ],
+   "choices": [
+    {
+     "id": "buy",
+     "text": "Buy something small",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "You get dry socks for the squad and a better stove. Nobody asks.",
+        "The goods are real. The men are happy."
+       ],
+       "fx": {
+        "morale": 2.5,
+        "respectMen": 1,
+        "money": -30,
+        "sickness": -3
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "The goods come from a source an MP is watching. A note goes in your file.",
+        "The deal is a setup. You lose the money and gain a mark."
+       ],
+       "fx": {
+        "money": -30,
+        "discipline": 1,
+        "respectSup": -1.6
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "refuse",
+     "text": "Turn him down",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.8,
+       "text": [
+        "He shrugs. You sleep fine.",
+        "Nothing happens. Nobody remembers you were asked."
+       ],
+       "fx": {
+        "respectSup": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.2,
+       "text": [
+        "He spreads the word that you are straight. Some think it is a flaw.",
+        "It is quiet. The men would have liked the stove."
+       ],
+       "fx": {
+        "respectMen": -0.4
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "report",
+     "text": "Report the clerk",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "The clerk is gone by the weekend. Battalion sends a note of thanks.",
+        "The MPs make an arrest and the colonel hears your name."
+       ],
+       "fx": {
+        "respectSup": 2.2,
+        "respectNco": -0.4
+       },
+       "sev": "important"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "The clerk was protected. You have an enemy in S-4 now.",
+        "Nothing is done and the supply sergeant stops being helpful."
+       ],
+       "fx": {
+        "respectSup": -1.2,
+        "supplies": -4
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "red_cross",
+   "title": "A Red Cross message",
+   "where": "any",
+   "weeks": [
+    2,
+    52
+   ],
+   "weight": 0.8,
+   "when": [],
+   "text": [
+    "A radio operator hands you a message: one of your men's father has died at home. The man does not know yet.",
+    "A Red Cross telegram arrives for a rifleman. His mother is gravely ill. He is on the list for tomorrow's patrol.",
+    "The chaplain brings word: a man's wife has lost the baby. He does not know."
+   ],
+   "choices": [
+    {
+     "id": "leave",
+     "text": "Send him home on emergency leave",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.85,
+       "text": [
+        "He goes out on the next chopper. The platoon notices that you did it right.",
+        "Emergency leave arranged in a day. He thanks you without saying much."
+       ],
+       "fx": {
+        "respectMen": 1.8,
+        "trust": 1.8,
+        "morale": 1.5,
+        "man": {
+         "pick": "random",
+         "morale": 8,
+         "stress": -8
+        }
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.15,
+       "text": [
+        "The paperwork takes four days and he sits in the tent doing nothing.",
+        "Battalion says no. You are not able to help and he knows it."
+       ],
+       "fx": {
+        "respectMen": -0.4,
+        "man": {
+         "pick": "random",
+         "stress": 8
+        }
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "hold",
+     "text": "Hold him until after the patrol",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He goes out and does his job. Afterwards he is hollow and thanks you for nothing.",
+        "He walks point and does it well. You do not know what it cost him."
+       ],
+       "fx": {
+        "man": {
+         "pick": "random",
+         "stress": 14
+        },
+        "trust": -1.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "He makes a mistake on patrol and the whole squad pays attention to it.",
+        "He freezes for a moment in the open. The squad does not forgive you."
+       ],
+       "fx": {
+        "respectMen": -2,
+        "trust": -2.2,
+        "man": {
+         "pick": "random",
+         "stress": 16
+        }
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "chaplain",
+     "text": "Take him to the chaplain first",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "The chaplain sits with him for an hour. He is ready to go home.",
+        "It does not fix anything but it helps him begin."
+       ],
+       "fx": {
+        "trust": 1,
+        "man": {
+         "pick": "random",
+         "stress": -4
+        },
+        "stress": 1.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "The chaplain is out on rounds. You wait and then there is no time.",
+        "He listens, nods, and says nothing."
+       ],
+       "fx": {
+        "trust": 0.2
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dear_john",
+   "title": "A letter that ends something",
+   "where": "any",
+   "weeks": [
+    2,
+    52
+   ],
+   "weight": 0.8,
+   "when": [],
+   "text": [
+    "A man in the second squad has stopped talking. His girl wrote and ended it. Everyone knows.",
+    "A sergeant tells you quietly: a rifleman got a Dear John letter and he has not eaten since.",
+    "One of the men is sitting alone with a letter in his hands and has not moved in an hour."
+   ],
+   "choices": [
+    {
+     "id": "talk",
+     "text": "Sit with him",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "You say little and listen a lot. He is better in the morning.",
+        "He tells you everything. You do not fix it, but you hear it."
+       ],
+       "fx": {
+        "trust": 1.8,
+        "respectMen": 1,
+        "man": {
+         "pick": "worst",
+         "morale": 6,
+         "stress": -6
+        },
+        "stress": 1.5
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "He does not want to talk. You stay anyway.",
+        "You do not know what to say, and say so."
+       ],
+       "fx": {
+        "trust": 0.6,
+        "stress": 1.4
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "duty",
+     "text": "Put him on a detail",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He works himself tired and sleeps. It is a kind of cure.",
+        "Digging the wall gives him something to hit."
+       ],
+       "fx": {
+        "man": {
+         "pick": "worst",
+         "morale": 2,
+         "stress": -2
+        },
+        "defenses": 1.2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "He slips on a detail and gets hurt.",
+        "He walks off the detail and has to be found."
+       ],
+       "fx": {
+        "respectMen": -1,
+        "man": {
+         "pick": "worst",
+         "stress": 8
+        },
+        "health": 0
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "ignore",
+     "text": "Leave him be",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He pulls out of it by himself. It takes a week.",
+        "He is quiet, then fine."
+       ],
+       "fx": {
+        "man": {
+         "pick": "worst",
+         "morale": -2
+        }
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "He gets worse and the squad has to carry him.",
+        "A friend does what you should have done."
+       ],
+       "fx": {
+        "respectNco": -0.8,
+        "trust": -1,
+        "man": {
+         "pick": "worst",
+         "morale": -8,
+         "stress": 6
+        }
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short_timer",
+   "title": "The short-timer",
+   "where": "any",
+   "weeks": [
+    10,
+    52
+   ],
+   "weight": 0.9,
+   "when": [],
+   "text": [
+    "A sergeant with thirty days left asks to stay off patrol. He is not a coward. He is just counting.",
+    "One of your oldest hands has a month to DEROS and does not want to go out. He asks quietly.",
+    "A veteran with a bad feeling asks to be left on the firebase for his last month."
+   ],
+   "choices": [
+    {
+     "id": "grant",
+     "text": "Let him stay in",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "He is grateful, and the others see it. The next man will ask too.",
+        "He stays and runs the wire. He is better at it than anyone."
+       ],
+       "fx": {
+        "respectNco": 1.2,
+        "trust": 1,
+        "respectSup": -0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "The squad feels cheated and says so.",
+        "He is safe, and someone else is not."
+       ],
+       "fx": {
+        "respectMen": -1.8,
+        "trust": -1
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "refuse",
+     "text": "Tell him the patrol needs him",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.55,
+       "text": [
+        "He nods, goes out, and does his job like a professional.",
+        "He walks point and nothing happens."
+       ],
+       "fx": {
+        "respectNco": 0.2,
+        "trust": -0.8
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.45,
+       "text": [
+        "He freezes on the trail and puts the whole patrol in danger.",
+        "He is too careful and slows the squad."
+       ],
+       "fx": {
+        "respectNco": -1.6,
+        "trust": -2,
+        "stress": 4
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "desk",
+     "text": "Give him a job on the base",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "He is the best supply clerk you have ever had. The others notice.",
+        "A good solution: you lose a rifle and gain a quartermaster."
+       ],
+       "fx": {
+        "respectNco": 0.8,
+        "supplies": 3
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "It looks like favoritism to the others.",
+        "The company clerk wants him for himself."
+       ],
+       "fx": {
+        "respectMen": -0.8
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "accidental_discharge",
+   "title": "An accidental discharge",
+   "where": "any",
+   "weeks": [
+    2,
+    52
+   ],
+   "weight": 0.7,
+   "when": [
+    {
+     "stat": "weapons",
+     "max": 85
+    }
+   ],
+   "text": [
+    "A shot goes off in the platoon area. A man is cleaning his weapon, and someone almost died.",
+    "A negligent discharge in the tent. Nobody is hurt, and the round went through a footlocker.",
+    "A rifle goes off in the bunker. For a long minute everyone thought it was an attack."
+   ],
+   "choices": [
+    {
+     "id": "punish",
+     "text": "Charge the man",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He is reduced and fined. The men think it was fair.",
+        "The paperwork is done by the book and he understands."
+       ],
+       "fx": {
+        "respectSup": 1,
+        "respectMen": -0.8,
+        "discipline": 0,
+        "trust": -0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "The man is well liked; the platoon takes it badly.",
+        "The sergeant thinks it was harsh and says so."
+       ],
+       "fx": {
+        "respectMen": -1.8,
+        "respectNco": -1
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "talk",
+     "text": "Dress him down and keep it in the platoon",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "He takes it and does not do it again.",
+        "The squad is shaken, and wiser."
+       ],
+       "fx": {
+        "respectNco": 1,
+        "trust": 0.6,
+        "weapons": 2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "Someone in S-3 hears about it and asks why it was not reported.",
+        "It happens again two weeks later."
+       ],
+       "fx": {
+        "respectSup": -1.8,
+        "discipline": 1
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "drill",
+     "text": "Make the platoon clean every weapon",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.8,
+       "text": [
+        "Three hours of cleaning and every bolt is checked. Nobody complains out loud.",
+        "The weapons are better for it."
+       ],
+       "fx": {
+        "weapons": 6,
+        "respectMen": -0.8,
+        "stress": 1.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.2,
+       "text": [
+        "The men hate it and say so.",
+        "A good drill and a sour mood."
+       ],
+       "fx": {
+        "weapons": 4,
+        "respectMen": -1.6
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "green_replacement",
+   "title": "A green replacement arrives",
+   "where": "firebase",
+   "weeks": [
+    3,
+    52
+   ],
+   "weight": 1.0,
+   "when": [],
+   "text": [
+    "A new man arrives on the supply bird. He is nineteen, scared, and carrying too much.",
+    "A replacement steps off the chopper with a duffel bag and a very clean uniform.",
+    "The roster is short and the Army sends a boy who has never seen a jungle."
+   ],
+   "choices": [
+    {
+     "id": "squad",
+     "text": "Put him with the best squad leader",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.75,
+       "text": [
+        "The squad leader gets the boy on a cot and out of the way. He learns fast.",
+        "The new man is taught three things in his first week and survives them."
+       ],
+       "fx": {
+        "respectNco": 0.8,
+        "experience": 0.4,
+        "morale": 0.5
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.25,
+       "text": [
+        "The best squad is also the busiest, and he is neglected.",
+        "He is overlooked and nearly steps on a mine."
+       ],
+       "fx": {
+        "stress": 2,
+        "respectNco": -0.4
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "you",
+     "text": "Take him under your own wing",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "You teach him the way things are done here. He is yours from then on.",
+        "He follows you everywhere for a week, then takes his place."
+       ],
+       "fx": {
+        "respectMen": 1,
+        "trust": 1,
+        "stress": 1.5,
+        "man": {
+         "pick": "worst",
+         "morale": 3
+        }
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "The other men wonder why the LT has time for the new guy and not for them.",
+        "The sergeants think you are babysitting."
+       ],
+       "fx": {
+        "respectNco": -0.8,
+        "stress": 2
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "sink",
+     "text": "Let him sink or swim",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He swims. Barely.",
+        "He is tougher than he looks."
+       ],
+       "fx": {
+        "experience": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "He does not.",
+        "The new man freezes in his first week."
+       ],
+       "fx": {
+        "morale": -2,
+        "trust": -1.4,
+        "respectMen": -1.2
+       },
+       "sev": "important"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rumor_attack",
+   "title": "Rumor of a big attack",
+   "where": "firebase",
+   "weeks": [
+    3,
+    52
+   ],
+   "weight": 1.0,
+   "when": [
+    {
+     "stat": "enemy",
+     "min": 35
+    }
+   ],
+   "text": [
+    "The S-2 sergeant says the enemy will hit the firebase tonight. He cannot say how he knows.",
+    "Every radio net in the valley carries the same rumor: a major attack tonight.",
+    "A Vietnamese woman at the gate tells the interpreter that something is coming. She will not say more."
+   ],
+   "choices": [
+    {
+     "id": "alert",
+     "text": "Alert the whole platoon",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.55,
+       "text": [
+        "Nothing comes. The men grumble, but they are ready and a little more serious.",
+        "A quiet night. The men are tired, but the line is tight."
+       ],
+       "fx": {
+        "defenses": 1.2,
+        "stress": 3,
+        "respectMen": -0.4,
+        "intel": 1.2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.45,
+       "text": [
+        "It was real: a probe hits the wire. The platoon is up and the enemy goes away with casualties.",
+        "Flares go up at three. The line is manned and the probe is turned back."
+       ],
+       "fx": {
+        "respectSup": 1.8,
+        "respectMen": 1,
+        "experience": 0.8,
+        "stress": 4,
+        "defenses": -2
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "normal",
+     "text": "Increase the watch only",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "A quiet night.",
+        "Nothing happens."
+       ],
+       "fx": {
+        "stress": 1
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "A probe finds a weak spot at midnight. Men are hurt, and some of it is on you.",
+        "The wire is cut and the line is slow to respond."
+       ],
+       "fx": {
+        "morale": -3,
+        "respectMen": -1.4,
+        "respectSup": -1,
+        "stress": 6,
+        "defenses": -3
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "ignore",
+     "text": "Treat it as a rumor",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.65,
+       "text": [
+        "It was a rumor.",
+        "Nothing comes. The men sleep."
+       ],
+       "fx": {
+        "stress": -1,
+        "respectMen": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.35,
+       "text": [
+        "It was not a rumor. A sapper team gets into the wire before anyone sees it.",
+        "The first sign is a flare. By then it is nearly too late."
+       ],
+       "fx": {
+        "morale": -5,
+        "respectMen": -2.4,
+        "respectSup": -2,
+        "stress": 8,
+        "defenses": -4,
+        "intel": 1
+       },
+       "sev": "critical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mortar_attack",
+   "title": "Mortar rounds on the base",
+   "where": "firebase",
+   "weeks": [
+    2,
+    52
+   ],
+   "weight": 1.1,
+   "when": [
+    {
+     "stat": "enemy",
+     "min": 30
+    }
+   ],
+   "text": [
+    "The first round lands before the siren. Then six more, walking across the compound.",
+    "A series of thumps from the valley and everyone is running for a bunker.",
+    "Incoming. The round hits the road, then the motor pool. Then the shelling stops."
+   ],
+   "choices": [
+    {
+     "id": "bunkers",
+     "text": "Get everyone into the bunkers",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "The rounds fall on empty ground. Nobody is hurt.",
+        "Eleven rounds and no one hurt. The bunkers earn their sandbags."
+       ],
+       "fx": {
+        "morale": -0.4,
+        "respectMen": 0.6,
+        "stress": 3,
+        "defenses": 0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "A round lands on a bunker with the roof half-built. Two men are hurt.",
+        "One bunker is hit. Two men are wounded and you see the gap in your own work."
+       ],
+       "fx": {
+        "respectMen": -1,
+        "morale": -2,
+        "stress": 5,
+        "health": -4
+       },
+       "sev": "important"
+      }
+     ],
+     "wStat": {
+      "stat": "defenses",
+      "per": 0.012,
+      "which": 0
+     }
+    },
+    {
+     "id": "counter",
+     "text": "Order a counter-battery request",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.4,
+       "text": [
+        "The artillery answers within minutes. The mortar goes quiet.",
+        "The fire mission lands on the ridge. Battalion is pleased."
+       ],
+       "fx": {
+        "respectSup": 1.4,
+        "respectMen": 0.8,
+        "stress": 2,
+        "intel": 1.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.6,
+       "text": [
+        "It takes too long to get through and the rounds stop on their own.",
+        "The radio is jammed with traffic. Your call gets lost."
+       ],
+       "fx": {
+        "respectSup": -0.4,
+        "stress": 4
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "stay",
+     "text": "Stay at the CP and run the radio",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "You stay level and send in a good report.",
+        "Calm, clear traffic. The captain notices."
+       ],
+       "fx": {
+        "respectSup": 0.8,
+        "stress": 2.5
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "The men see you in a bunker doorway, not in the line.",
+        "You miss what happens at the wire."
+       ],
+       "fx": {
+        "respectMen": -0.6,
+        "stress": 3
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rr_slot",
+   "title": "An R&R slot",
+   "where": "rear",
+   "weeks": [
+    8,
+    48
+   ],
+   "weight": 0.7,
+   "when": [
+    {
+     "flagNot": "rrSlot"
+    },
+    {
+     "flagNot": "rrUsed"
+    }
+   ],
+   "text": [
+    "The company has one R&R slot this month. The captain gives it to you if you want it.",
+    "A seat to Bangkok is open and nobody else can take it. The first sergeant is looking at you.",
+    "The first sergeant says there is a slot to Hawaii. It is yours for the asking, or a man's."
+   ],
+   "choices": [
+    {
+     "id": "take",
+     "text": "Take it",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 1,
+       "text": [
+        "You are going out on the next flight. Spend it well.",
+        "The slot is yours: book it with the R&R action."
+       ],
+       "fx": {
+        "stress": -2
+       },
+       "sev": "notable",
+       "flag": {
+        "rrSlot": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "give",
+     "text": "Give it to a man",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 1,
+       "text": [
+        "He cannot believe it. The platoon cannot stop talking about it for a week.",
+        "He weeps in the tent and then goes. The men remember."
+       ],
+       "fx": {
+        "respectMen": 2.8,
+        "trust": 2.4,
+        "morale": 3,
+        "man": {
+         "pick": "worst",
+         "morale": 12,
+         "stress": -18
+        }
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "save",
+     "text": "Save it for later",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "It is still there next month.",
+        "You put it aside."
+       ],
+       "fx": {
+        "stress": 0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "The slot goes to another platoon.",
+        "By the time you ask, it is gone."
+       ],
+       "fx": {
+        "respectSup": -0.2
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "illness",
+   "title": "Fever in the platoon",
+   "where": "any",
+   "weeks": [
+    4,
+    52
+   ],
+   "weight": 0.9,
+   "when": [
+    {
+     "stat": "sickness",
+     "min": 18
+    }
+   ],
+   "text": [
+    "Three men are down with fever. The medic says it could be malaria or just the wet.",
+    "Foot rot has spread through the second squad. Two cannot walk.",
+    "A sick call line outside the aid post: the rain and the mud have caught up."
+   ],
+   "choices": [
+    {
+     "id": "medic",
+     "text": "Send them all to the medic",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.8,
+       "text": [
+        "The medic treats the worst and sends the others back with pills.",
+        "The aid post is full but they get what they need."
+       ],
+       "fx": {
+        "sickness": -8,
+        "morale": 1,
+        "respectNco": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.2,
+       "text": [
+        "The aid post is out of supplies and sends them back.",
+        "There is not enough medicine and the medic is overwhelmed."
+       ],
+       "fx": {
+        "sickness": -2,
+        "morale": -1.4,
+        "supplies": -2
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "hump",
+     "text": "Tell them to tough it out",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.4,
+       "text": [
+        "They tough it out. The fever breaks.",
+        "A few are better in a couple of days."
+       ],
+       "fx": {
+        "sickness": -3,
+        "respectMen": -1
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.6,
+       "text": [
+        "A man collapses on the trail and has to be carried.",
+        "It gets worse. Two are evacuated."
+       ],
+       "fx": {
+        "sickness": 4,
+        "morale": -3,
+        "respectMen": -2.4,
+        "trust": -1.6
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "dry",
+     "text": "Dry-kit rest day for the platoon",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "A day to dry boots and socks and the fever eases.",
+        "The men dry out and sleep. It helps."
+       ],
+       "fx": {
+        "sickness": -6,
+        "morale": 2,
+        "stress": -1.4,
+        "supplies": -2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "It rains all day and nothing dries.",
+        "You lose a day and get little in return."
+       ],
+       "fx": {
+        "sickness": -1,
+        "morale": 0.6
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "body_count",
+   "title": "Body-count pressure",
+   "where": "any",
+   "weeks": [
+    6,
+    52
+   ],
+   "weight": 0.9,
+   "when": [],
+   "text": [
+    "Battalion wants numbers. The captain says the colonel is asking why your platoon's count is low.",
+    "A staff officer visits and says the other platoons are reporting more. He lets that hang in the air.",
+    "The company's report is due. Someone says to estimate generously."
+   ],
+   "choices": [
+    {
+     "id": "honest",
+     "text": "Report only what you counted",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.55,
+       "text": [
+        "Your numbers are true. The staff officer is disappointed but cannot argue.",
+        "You report exactly what happened. Nothing comes of it."
+       ],
+       "fx": {
+        "respectSup": -1,
+        "respectNco": 1.2,
+        "trust": 1.2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.45,
+       "text": [
+        "The captain notes your numbers are low, again.",
+        "Your report is returned with a note: 'verify'."
+       ],
+       "fx": {
+        "respectSup": -2.2,
+        "stress": 2
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "inflate",
+     "text": "Round it up like the others",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "The numbers go up and nobody asks.",
+        "The captain smiles. Your count is in line."
+       ],
+       "fx": {
+        "respectSup": 1.8,
+        "respectNco": -1.2,
+        "trust": -1,
+        "discipline": 0
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "An NCO who counted the bodies himself knows the number is wrong. He says nothing, and remembers.",
+        "One of your sergeants says the count is false in front of a staff officer."
+       ],
+       "fx": {
+        "respectNco": -2.8,
+        "respectSup": -1.2,
+        "discipline": 1
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "push",
+     "text": "Push back with a letter",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.4,
+       "text": [
+        "The captain reads the letter and sets it aside, and no more is said.",
+        "Nobody replies. The pressure drops a little."
+       ],
+       "fx": {
+        "respectSup": 0.4,
+        "respectNco": 1.2,
+        "stress": 2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.6,
+       "text": [
+        "The colonel is not pleased. You are the lieutenant who writes letters.",
+        "It goes up the chain and comes back with a reprimand."
+       ],
+       "fx": {
+        "respectSup": -2.8,
+        "stress": 3,
+        "discipline": 1
+       },
+       "sev": "important"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hard_letter",
+   "title": "A hard letter from home",
+   "where": "any",
+   "weeks": [
+    3,
+    52
+   ],
+   "weight": 0.9,
+   "when": [],
+   "text": [
+    "Your mother writes that your father is sick and wonders whether you can come home early.",
+    "A letter from your fiancée asks, politely, whether you are the same man who left.",
+    "A letter from home arrives with a newspaper clipping about a boy you knew in school."
+   ],
+   "choices": [
+    {
+     "id": "answer",
+     "text": "Write back at once",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.7,
+       "text": [
+        "You write honestly. It is harder than a patrol, and better.",
+        "You do not know what to say, so you say what is true."
+       ],
+       "fx": {
+        "stress": -2,
+        "morale": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.3,
+       "text": [
+        "The words come out wrong. You start again at midnight.",
+        "You write four letters and send the one you hate least."
+       ],
+       "fx": {
+        "stress": 2
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "later",
+     "text": "Put it aside",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "You do not think about it for a week.",
+        "It sits in your footlocker."
+       ],
+       "fx": {
+        "stress": 1
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "It is the only thing you think about on patrol.",
+        "It leaks into the way you speak to the men."
+       ],
+       "fx": {
+        "stress": 5,
+        "respectMen": -0.8
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "men",
+     "text": "Read it to a friend",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "A sergeant listens and says something simple and sensible.",
+        "The platoon sergeant tells you about his own letters."
+       ],
+       "fx": {
+        "stress": -3,
+        "respectNco": 1,
+        "trust": 0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "It is awkward. He does not know what to say and you cannot take it back.",
+        "He listens but looks away."
+       ],
+       "fx": {
+        "stress": 1,
+        "respectNco": 0.2
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nco_drinking",
+   "title": "A sergeant with a drinking problem",
+   "where": "rear",
+   "weeks": [
+    4,
+    52
+   ],
+   "weight": 0.7,
+   "when": [],
+   "text": [
+    "Your best squad leader smells of whiskey at six in the morning. He has been good until now.",
+    "The platoon sergeant tells you quietly that a squad leader is drinking too much.",
+    "A sergeant is found asleep in the motor pool with an empty bottle."
+   ],
+   "choices": [
+    {
+     "id": "private",
+     "text": "Talk to him privately",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "He listens. He says it will not happen again. For a while, it does not.",
+        "He looks ashamed. He goes back to work."
+       ],
+       "fx": {
+        "respectNco": 1.8,
+        "trust": 0.6
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "He denies it and avoids you for a week.",
+        "He nods and keeps drinking."
+       ],
+       "fx": {
+        "respectNco": -0.6,
+        "stress": 2
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "report",
+     "text": "Report him",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He is reduced in rank and sent to another company. The men know you did it by the book.",
+        "The captain takes it from there. The sergeant never forgives you."
+       ],
+       "fx": {
+        "respectSup": 1.2,
+        "respectNco": -1.6,
+        "discipline": 0
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "The sergeant takes it badly and his squad takes it worse.",
+        "He is gone, and his squad is lost without him."
+       ],
+       "fx": {
+        "respectSup": 0.8,
+        "respectMen": -1.6,
+        "morale": -3
+       },
+       "sev": "important"
+      }
+     ]
+    },
+    {
+     "id": "cover",
+     "text": "Cover for him",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "He does his job and does it well. You owe each other.",
+        "Nobody else notices."
+       ],
+       "fx": {
+        "respectNco": 1.6,
+        "respectSup": -0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "He makes a mistake in the field. It could have cost lives.",
+        "A man gets hurt and the sergeant had been drinking."
+       ],
+       "fx": {
+        "respectNco": -1.2,
+        "respectMen": -2.2,
+        "discipline": 1,
+        "trust": -1.6
+       },
+       "sev": "critical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vip_visit",
+   "title": "A VIP visit",
+   "where": "rear",
+   "weeks": [
+    6,
+    52
+   ],
+   "weight": 0.6,
+   "when": [],
+   "text": [
+    "A congressman and a press team are coming to the firebase tomorrow. The captain wants a good show.",
+    "A USO tour is coming through. The company is told to turn out clean.",
+    "A general visits with a photographer. Everyone is told to look sharp."
+   ],
+   "choices": [
+    {
+     "id": "show",
+     "text": "Put the platoon on a good show",
+     "hint": "likely helps",
+     "outcomes": [
+      {
+       "w": 0.65,
+       "text": [
+        "The visit goes well and your platoon is in the photograph.",
+        "The general shakes your hand and says nice things."
+       ],
+       "fx": {
+        "respectSup": 2.2,
+        "respectMen": -0.8,
+        "stress": 2
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.35,
+       "text": [
+        "The men are tired and it shows. A major notices.",
+        "A man says something to the congressman that you wish he had not."
+       ],
+       "fx": {
+        "respectSup": -0.8,
+        "respectMen": -1
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "men",
+     "text": "Make sure the men get something out of it",
+     "hint": "uncertain",
+     "outcomes": [
+      {
+       "w": 0.6,
+       "text": [
+        "You send the sharpest squad to the front and the rest to the back. Everyone eats hot food.",
+        "The men get cold sodas and a chance to talk to the visitor."
+       ],
+       "fx": {
+        "respectMen": 1.6,
+        "morale": 2,
+        "respectSup": 0.4
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.4,
+       "text": [
+        "The sergeants are skeptical and you cannot get them to move.",
+        "The visit ends early and nothing comes of it."
+       ],
+       "fx": {
+        "respectMen": 0.2
+       },
+       "sev": "notable"
+      }
+     ]
+    },
+    {
+     "id": "skip",
+     "text": "Find a reason to be elsewhere",
+     "hint": "risky",
+     "outcomes": [
+      {
+       "w": 0.5,
+       "text": [
+        "You are on a work detail. Nobody notices.",
+        "You take a patrol and miss it entirely."
+       ],
+       "fx": {
+        "respectSup": -0.4,
+        "stress": -1
+       },
+       "sev": "notable"
+      },
+      {
+       "w": 0.5,
+       "text": [
+        "Your absence is noted.",
+        "The captain wants to know why the platoon leader was missing."
+       ],
+       "fx": {
+        "respectSup": -2,
+        "discipline": 1
+       },
+       "sev": "notable"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

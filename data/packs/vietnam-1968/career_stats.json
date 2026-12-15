@@ -1,0 +1,720 @@
+{
+ "_note": "The stat model (docs/CAREER_LAYER_DESIGN.md section 5). Each stat has readers: the things in the game that read it. The purpose lint fails any stat with no reader the code implements, or no action or event that changes it. `decay` pulls toward `base` each week, unless an `upkeep` action was done that week (then it holds). `hidden` stats never show as numbers.",
+ "groups": {
+  "A": "The Lieutenant",
+  "B": "Service record",
+  "C": "The platoon",
+  "D": "Supplies and base",
+  "E": "The war around you",
+  "F": "Presentation"
+ },
+ "stats": [
+  {
+   "id": "fitness",
+   "group": "A",
+   "name": "Physical fitness",
+   "min": 0,
+   "max": 100,
+   "start": 42,
+   "base": 25,
+   "decay": 0.8,
+   "readers": [
+    {
+     "kind": "odds"
+    },
+    {
+     "kind": "combat",
+     "key": "stamina"
+    },
+    {
+     "kind": "combat",
+     "key": "survival"
+    }
+   ],
+   "upkeep": [
+    "pt",
+    "pt_qual"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "Stamina on patrol, how fast you tire, how well you survive a wound."
+  },
+  {
+   "id": "marksmanship",
+   "group": "A",
+   "name": "Marksmanship",
+   "min": 0,
+   "max": 100,
+   "start": 38,
+   "base": 25,
+   "decay": 0.5,
+   "readers": [
+    {
+     "kind": "odds"
+    },
+    {
+     "kind": "combat",
+     "key": "accuracy"
+    }
+   ],
+   "upkeep": [
+    "range",
+    "rifle_qual"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "Your own accuracy in a fight."
+  },
+  {
+   "id": "tactics",
+   "group": "A",
+   "name": "Tactics and leadership",
+   "min": 0,
+   "max": 100,
+   "start": 34,
+   "base": 20,
+   "decay": 0.4,
+   "readers": [
+    {
+     "kind": "odds"
+    },
+    {
+     "kind": "oer"
+    },
+    {
+     "kind": "offer"
+    },
+    {
+     "kind": "combat",
+     "key": "orders"
+    }
+   ],
+   "upkeep": [
+    "study",
+    "land_nav",
+    "plan_patrols"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "Clear options when you plan, and how many orders you can give in a round."
+  },
+  {
+   "id": "respectMen",
+   "group": "A",
+   "name": "Respect from the men",
+   "min": 0,
+   "max": 100,
+   "start": 48,
+   "base": 38,
+   "decay": 0.3,
+   "readers": [
+    {
+     "kind": "morale"
+    },
+    {
+     "kind": "oer"
+    },
+    {
+     "kind": "combat",
+     "key": "obey"
+    }
+   ],
+   "upkeep": [
+    "talk_men",
+    "care_package",
+    "club"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "The men's baseline morale, and whether they follow you when it is bad."
+  },
+  {
+   "id": "respectSup",
+   "group": "A",
+   "name": "Respect from superiors",
+   "min": 0,
+   "max": 100,
+   "start": 48,
+   "base": 38,
+   "decay": 0.4,
+   "readers": [
+    {
+     "kind": "oer"
+    },
+    {
+     "kind": "promotion"
+    },
+    {
+     "kind": "offer"
+    }
+   ],
+   "upkeep": [
+    "paperwork",
+    "brief_co",
+    "req_form"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "Better assignments, faster requisitions, promotion and award odds."
+  },
+  {
+   "id": "respectNco",
+   "group": "A",
+   "name": "Respect from NCOs",
+   "min": 0,
+   "max": 100,
+   "start": 42,
+   "base": 32,
+   "decay": 0.3,
+   "readers": [
+    {
+     "kind": "odds"
+    },
+    {
+     "kind": "oer"
+    },
+    {
+     "kind": "hint"
+    },
+    {
+     "kind": "combat",
+     "key": "delay"
+    }
+   ],
+   "upkeep": [
+    "talk_ncos"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "How honest their advice is, how much initiative they take, how fast they act on your orders."
+  },
+  {
+   "id": "stress",
+   "group": "A",
+   "name": "Stress",
+   "min": 0,
+   "max": 100,
+   "start": 18,
+   "base": 10,
+   "decay": 3.0,
+   "readers": [
+    {
+     "kind": "hint"
+    },
+    {
+     "kind": "odds"
+    },
+    {
+     "kind": "combat",
+     "key": "orders"
+    }
+   ],
+   "state": true,
+   "text": "Shown as a state. Cuts the odds on everything, blurs the hints and costs you orders in a fight.",
+   "nodim": true
+  },
+  {
+   "id": "health",
+   "group": "A",
+   "name": "Health",
+   "min": 0,
+   "max": 100,
+   "start": 100,
+   "base": 100,
+   "decay": 2.5,
+   "readers": [
+    {
+     "kind": "odds"
+    },
+    {
+     "kind": "combat",
+     "key": "survival"
+    },
+    {
+     "kind": "gate"
+    }
+   ],
+   "words": [
+    [
+     0,
+     "critical"
+    ],
+    [
+     35,
+     "poor"
+    ],
+    [
+     60,
+     "hurt"
+    ],
+    [
+     85,
+     "fit"
+    ]
+   ],
+   "text": "Wounds and illness. At the bottom you are evacuated.",
+   "nodim": true,
+   "heals": true
+  },
+  {
+   "id": "oer",
+   "group": "B",
+   "name": "Efficiency report",
+   "min": 0,
+   "max": 100,
+   "start": 50,
+   "base": 50,
+   "decay": 0,
+   "readers": [
+    {
+     "kind": "promotion"
+    }
+   ],
+   "hidden": true,
+   "text": "Hidden until a report is delivered. Drives promotion.",
+   "nodim": true
+  },
+  {
+   "id": "discipline",
+   "group": "B",
+   "name": "Disciplinary marks",
+   "min": 0,
+   "max": 10,
+   "start": 0,
+   "base": 0,
+   "decay": 0.4,
+   "readers": [
+    {
+     "kind": "oer"
+    },
+    {
+     "kind": "promotion"
+    }
+   ],
+   "text": "Each mark hurts your reports and your chance at a board.",
+   "nodim": true
+  },
+  {
+   "id": "awards",
+   "group": "B",
+   "name": "Awards",
+   "min": 0,
+   "max": 10,
+   "start": 0,
+   "base": 0,
+   "decay": 0,
+   "readers": [
+    {
+     "kind": "promotion"
+    },
+    {
+     "kind": "oer"
+    }
+   ],
+   "text": "Decorations count for promotion and for the end-of-tour record.",
+   "integer": true,
+   "nodim": true
+  },
+  {
+   "id": "morale",
+   "group": "C",
+   "name": "Platoon morale",
+   "min": 0,
+   "max": 100,
+   "start": 55,
+   "base": 40,
+   "decay": 0.8,
+   "readers": [
+    {
+     "kind": "offer"
+    },
+    {
+     "kind": "oer"
+    },
+    {
+     "kind": "combat",
+     "key": "nerve"
+    }
+   ],
+   "upkeep": [
+    "talk_men",
+    "care_package",
+    "club",
+    "letter"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "Nerve in a fight, and whether men ask to skip patrols."
+  },
+  {
+   "id": "trust",
+   "group": "C",
+   "name": "Trust in you",
+   "min": 0,
+   "max": 100,
+   "start": 45,
+   "base": 35,
+   "decay": 0.3,
+   "readers": [
+    {
+     "kind": "morale"
+    },
+    {
+     "kind": "combat",
+     "key": "obey"
+    }
+   ],
+   "hidden": true,
+   "words": [
+    [
+     0,
+     "They do not trust you"
+    ],
+    [
+     30,
+     "Wary"
+    ],
+    [
+     50,
+     "They give you a chance"
+    ],
+    [
+     70,
+     "They trust you"
+    ],
+    [
+     88,
+     "They would follow you anywhere"
+    ]
+   ],
+   "upkeep": [
+    "talk_men",
+    "talk_ncos"
+   ],
+   "text": "Each man's trust is hidden; the platoon average shows as a word."
+  },
+  {
+   "id": "experience",
+   "group": "C",
+   "name": "Platoon experience",
+   "min": 0,
+   "max": 100,
+   "start": 20,
+   "base": 15,
+   "decay": 0.0,
+   "readers": [
+    {
+     "kind": "combat",
+     "key": "nerve"
+    },
+    {
+     "kind": "offer"
+    }
+   ],
+   "text": "Grows from patrols, not from the base."
+  },
+  {
+   "id": "sickness",
+   "group": "C",
+   "name": "Illness in the platoon",
+   "min": 0,
+   "max": 100,
+   "start": 8,
+   "base": 5,
+   "decay": 2.0,
+   "readers": [
+    {
+     "kind": "event"
+    },
+    {
+     "kind": "morale"
+    }
+   ],
+   "text": "Jungle rot, malaria, immersion foot. Cleared by medic visits and dry kit.",
+   "nodim": true
+  },
+  {
+   "id": "supplies",
+   "group": "D",
+   "name": "Supplies on hand",
+   "min": 0,
+   "max": 100,
+   "start": 70,
+   "base": 0,
+   "decay": 3,
+   "readers": [
+    {
+     "kind": "morale"
+    },
+    {
+     "kind": "offer"
+    },
+    {
+     "kind": "combat",
+     "key": "ammo"
+    }
+   ],
+   "upkeep": [],
+   "text": "Ammunition, food, water and medical stock. Falls every week in the field; requisitions refill it.",
+   "nodim": true,
+   "decayWhere": "firebase"
+  },
+  {
+   "id": "weapons",
+   "group": "D",
+   "name": "Weapons condition",
+   "min": 0,
+   "max": 100,
+   "start": 78,
+   "base": 55,
+   "decay": 1.5,
+   "readers": [
+    {
+     "kind": "event"
+    },
+    {
+     "kind": "combat",
+     "key": "jam"
+    }
+   ],
+   "upkeep": [
+    "check_weapons"
+   ],
+   "words": [
+    [
+     0,
+     "poor"
+    ],
+    [
+     25,
+     "fair"
+    ],
+    [
+     45,
+     "good"
+    ],
+    [
+     65,
+     "strong"
+    ],
+    [
+     85,
+     "excellent"
+    ]
+   ],
+   "text": "Neglect it and weapons jam when it matters."
+  },
+  {
+   "id": "defenses",
+   "group": "D",
+   "name": "Firebase defenses",
+   "min": 0,
+   "max": 100,
+   "start": 8,
+   "base": 0,
+   "decay": 1.2,
+   "readers": [
+    {
+     "kind": "event"
+    },
+    {
+     "kind": "offer"
+    },
+    {
+     "kind": "combat",
+     "key": "base"
+    }
+   ],
+   "upkeep": [
+    "supervise_digging",
+    "check_perimeter"
+   ],
+   "text": "Wire, bunkers and sandbags. Counts when the base is attacked."
+  },
+  {
+   "id": "enemy",
+   "group": "E",
+   "name": "Enemy activity",
+   "min": 0,
+   "max": 100,
+   "start": 30,
+   "base": 30,
+   "decay": 0,
+   "readers": [
+    {
+     "kind": "event"
+    },
+    {
+     "kind": "offer"
+    }
+   ],
+   "hidden": true,
+   "text": "Hidden. Intel lets you read it.",
+   "nodim": true
+  },
+  {
+   "id": "intel",
+   "group": "E",
+   "name": "Intel on the area",
+   "min": 0,
+   "max": 100,
+   "start": 15,
+   "base": 8,
+   "decay": 2.5,
+   "readers": [
+    {
+     "kind": "offer"
+    },
+    {
+     "kind": "hint"
+    }
+   ],
+   "upkeep": [
+    "talk_ncos",
+    "brief_co",
+    "check_perimeter"
+   ],
+   "text": "The more you know, the better your picture of the enemy and the better your hints."
+  }
+ ]
+}
