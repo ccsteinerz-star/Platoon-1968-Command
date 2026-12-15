@@ -9,5 +9,5 @@ Use exactly these headings:
 2. **What to test first**: three to six concrete things to do in the game, with the mission name and what to look for.
 3. **Needs your decision**: only real choices, each with my recommendation. Say "nothing" if none.
 4. **Not done / uncertain**: anything skipped, failing, or assumed. Never hide a failure.
-Also: test result (suite and fuzz passed or not), the commit hash, and the branch (`fix-playtest-1`).
+Also: test result (suite and fuzz passed or not), the commit hash, and the branch (`career-layer`).
 Update `docs/MASTER_PLAN.md` ticks for what finished. Stop after the phase named in the brief and wait.

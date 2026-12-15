@@ -1,3 +1,5 @@
+> **OUT OF DATE (Dec 2026).** Written before the career-layer direction. Read `docs/VISION.md`, `docs/CAREER_LAYER_DESIGN.md` and `docs/HANDOFF.md` instead. "Real time with pause" below is now "WEGO rounds, with real time kept as an option".
+
 # Platoon Command: the whole picture (written for Dylan, 2026-12-10)
 
 Plain English, no code. This is my understanding of the project, where it stands, and what is left. Your own intent lives in `docs/VISION.md` and `docs/VISION_V2.md` (I do not edit VISION.md). Where this file and those disagree, they win.

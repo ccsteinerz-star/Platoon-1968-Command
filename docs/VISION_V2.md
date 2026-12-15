@@ -1,3 +1,5 @@
+> **Status (Dec 2026):** still valid as detail. `docs/CAREER_LAYER_DESIGN.md` wins on conflicts: the base-day block system (section 5, "Base days") becomes the week loop, and combat "real time with pause" becomes WEGO rounds with real time kept as an option. `docs/VISION.md` has now been updated to include this document.
+
 # Platoon Command: Vision v2
 
 Source: Dylan's answers to an 81-question design questionnaire (9 Dec 2026).

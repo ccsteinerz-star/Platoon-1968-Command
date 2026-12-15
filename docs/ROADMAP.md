@@ -1,3 +1,5 @@
+> **SUPERSEDED IN PART (Dec 2026).** The live checklist is `docs/MASTER_PLAN.md` (batches A to F, Alpha, Later). This file is kept as history of the tactical slice.
+
 # Roadmap
 
 ## Phase 1: tactical slice (done in v0.1)

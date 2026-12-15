@@ -1,6 +1,6 @@
 # Platoon Command
 
-Real-time-with-pause platoon command sim. You are the Lieutenant; you command through your NCOs.
+Career-sim of a Vietnam platoon Lieutenant, 1968: a week-by-week career (3 actions a week, stats, events, a filtered feed, about 52 weeks to DEROS) with tactical platoon combat (real time with pause now; 15-second WEGO rounds planned). You are the Lieutenant; you command through your NCOs.
 First scenario: Vietnam, a fictional company of the 1st Cavalry Division (Airmobile), Quang Tri / Thua Thien foothills near Camp Evans, Jan 1968 (Operation Jeb Stuart).
 
 Status: v1.5.0 (branch fix-playtest-1, not merged). Create your own Lieutenant; trust and battalion standing; combat stress. Helicopter resupply. Soldier personalities (traits, hometowns, nicknames). Item-level supply and requisition. A 365-day tour clock with rotation and holdovers. Stand-downs at base camp with leave and morale. Campaign days at a firebase with company commander tasking. Seven missions (patrol into contact, sniper, your own ambush, mined trail, bunker complex, hot LZ, firebase attack), a persistent-platoon campaign, radio with mortars/artillery/gunship/air strike/medevac, tactical orders, fog of war and synthesized sound. See `docs/ROADMAP.md`.

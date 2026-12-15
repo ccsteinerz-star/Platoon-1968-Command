@@ -1,3 +1,5 @@
+> **SUPERSEDED IN PART (Dec 2026).** The beta is now the career layer: see `docs/CAREER_LAYER_DESIGN.md`, which wins on any conflict (base days with blocks and walkable places are replaced by the week loop; combat is moving to WEGO rounds). Where this file is silent in conflict, it still stands.
+
 # Beta design: Platoon Command
 
 Owner: Dylan. This document records the owner's answers to a long design interview. It is the plan for taking the game from a tactical slice with a thin campaign layer to a workable **beta**. Read `docs/VISION.md` first (the owner's intent, in his words), then this file, then `docs/ARCHITECTURE.md`.
