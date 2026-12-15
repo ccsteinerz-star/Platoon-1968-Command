@@ -91,3 +91,22 @@ All tests pass (full suite with fuzz; new tests: architecture, courage, checks, 
 **You feel it.** The Lieutenant has an inner voice: a short italic line at the start, at first contact, when a man goes down or dies, when you are hit, and when the platoon comes home, different for a calm, nervous or hot-tempered man. Men now have memories: froze at the ridge, went first, was talked back to his feet by Sgt Hale, dragged a friend out under fire. They show in the unit panel and on the casualty board ("He ... ."). Bold men now go for a wounded friend even while shots are coming in.
 
 **Open.** More rear scenes (club fight, Article 15 hearing, haggling), letters home that quote memories, a look at how often bold rescues happen in a real patrol (they are rare so far), and your earlier balance questions.
+
+## Career layer, Batch A: foundation (branch `career-layer`, tag `beta-career-A`)
+The game's direction changed to a menu-driven career (docs/CAREER_LAYER_DESIGN.md). Batch A builds the engine underneath it, with no screens yet.
+
+**What was built.** A week loop: three actions a week, End Week, and a weekly resolution in a fixed order (decay, pay, requisitions, mail, war news, mission offers, OER and promotion board, the clock, random events). 20 stats in groups A to F as data: the Lieutenant (fitness, marksmanship, tactics, three kinds of respect, stress, health), the service record (reports, marks, awards), the platoon (morale, trust, experience, illness), supplies and base (supplies, weapons, defenses), the war (enemy activity, intel). 22 actions with soft hints, 16 events with choices that carry hinted odds, a feed with four severities where routine lines collapse into one weekly line, money (spend, save with interest, send home, two investments), saves with a version and migration (an old day-based save is refused cleanly), and the combat modifiers the stats will give in a fight (computed and tested, wired in Batch E).
+
+**Anti-grind, proved with bots.** Seven scripted players over 200 seeds: a grinder, a balanced player, an all-rounder who never takes a patrol and rests as little as possible, three focus players (combat, paperwork, men) and a random player. Nobody ends a tour with every core stat at 85 or more (the all-rounder's best weakest stat is 68). The grinder maxes two stats and ends worn out and unpromoted. Each focus reaches 80 to 94 in its own area and ends weak elsewhere. Promotion odds differ by focus. Numbers (final, average): balanced 59 everywhere; combat 80 in fitness, shooting and tactics; paperwork 90 with superiors; men 94 with the men.
+
+**The purpose lint** (tests/career_lint.mjs, 78 checks) fails if any stat is read by nothing real, changed by nothing, or not shown on a screen; if any action has an outcome with no effect or fewer than three text variants; if any event choice has no effect or an unknown stat; if a screen shows nothing or lets you do nothing; if character creation changes a single stat; or if a historical beat is not marked "verify". It caught one real gap (experience was not shown anywhere).
+
+**Tests.** The full suite and fuzz pass on this branch (see the commit); new files: career.mjs (28 checks plus a 120-tour fuzz), career_lint.mjs, career_bots.mjs.
+
+**Architecture check.** The career is a new self-contained layer (`src/sim/career/*`, six data files). It reuses `Campaign` for the roster and `rear.js`/`meters.js` for men's stress and morale, and nothing else; it does not touch the combat sim. Nothing got messier. The old 22-button hub, dialogue creation and d20 rear checks are untouched and still run in the old tests; Batch B retires them from the UI.
+
+**Known problems.** All real-world numbers (pay, promotion timing, savings interest, Tet and Khe Sanh dates) are assumptions marked "verify". Event outcome text has 2 variants each. Mission results in the career are abstract until the real mission flow is wired (Batch B). About 25 events per tour is probably a bit many.
+
+**Cut or deferred.** Fragging events, a stock market (cut by design), separate voice and radio queues, schools and courses as unlockables (stat exists as awards only for now).
+
+**Questions for Dylan.** Is it right that a patrol takes two of your three actions? Is about 25 events a tour too many? Which events from the proposed list come first?
