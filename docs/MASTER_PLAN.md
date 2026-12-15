@@ -1,4 +1,20 @@
-# Master plan: everything done, planned, changed and fixed (2026-12-11)
+# Master plan (live checklist)
+
+> **Direction change (Dec 2026):** the beta is the career layer (`docs/CAREER_LAYER_DESIGN.md`, wins on conflict). The checklist below is the new batch list; everything older in this file is history from the real-time-hub era and stays for reference.
+
+## Career batches (current)
+- [x] Batch 1: fix-first items, measurement tools, audit fixes (rework batch done on `fix-playtest-1`; open items carried: slow-motion brief B5 (replaced by WEGO), view cones, three balance questions for Dylan)
+- [ ] **Batch A: Foundation** (week loop, stat model, event engine, feed, saves, purpose lint, bots)
+- [ ] **Batch B: Career hub** (creation, one-screen layout, views, ~14 actions, 3 minigames, money, requisitions, tour summary)
+- [ ] Batch C: Events (~30), war timeline, mission delivery, promotion, awards, OER, discipline
+- [ ] Batch D: WEGO combat prototype (15 s rounds, order queue, interrupts, let it ride)
+- [ ] Batch E: Career-combat wiring (stats change combat, results feed back)
+- [ ] Batch F: Balance, polish, health (100+ seeds, grinder-bot checks, friend playtest, slice acceptance)
+- [ ] Alpha (deferred): real-time command map, camps, persistent map and villages, civilians, other roles, enlisted start, second tour, art
+- [ ] Later: Steam prep, art pass, audio pass
+
+---
+
 
 Plain English. Each item has a tag: **[Beta]** for the 60-day beta, **[Alpha]** for the persistent-map Alpha, **[Later]**. Size: S (hours), M (a day or two), L (several days), XL (weeks). "ASK" means it changes game balance a lot and I will ask Dylan first. Dylan picks batches from this list.
 
