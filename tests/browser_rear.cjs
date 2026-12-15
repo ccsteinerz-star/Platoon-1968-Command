@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const errs = []; let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
   const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('file:///home/user/Platoon-1968-Command/index.html'); await p.waitForTimeout(400);
+  await p.goto('file:///home/user/Platoon-1968-Command/index.html?legacy=1'); await p.waitForTimeout(400);
   await p.getByText('New campaign').click({ force: true }).catch(() => {}); await p.waitForTimeout(300);
   await p.fill('#lt-name', 'Dev Tester'); await p.fill('#lt-town', 'Dayton'); await p.locator('input[name=lt-com]').first().check(); await p.locator('input[name=lt-pri]').nth(1).check(); for (const i of [0, 1]) await p.locator('input[name=lt-str]').nth(i).check(); await p.locator('input[name=lt-fla]').nth(0).check(); await p.getByText('Take command').click({ force: true }); await p.waitForTimeout(400);
   await p.getByText('Skip the arrival').click({ force: true }); await p.waitForTimeout(300);

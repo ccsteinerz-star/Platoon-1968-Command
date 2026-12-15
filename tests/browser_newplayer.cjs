@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); let fails = 0;
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('file:///home/user/Platoon-1968-Command/index.html'); await p.waitForTimeout(400);
+  await p.goto('file:///home/user/Platoon-1968-Command/index.html?legacy=1'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.querySelector('#app').classList.contains('plain')), 'the main menu has a plain background, not a stale mission map');
   await p.goto('file:///home/user/Platoon-1968-Command/index.html?mission=patrol_contact&seed=63'); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => document.querySelector('#app').classList.contains('plain'))), 'the briefing shows the map behind it');

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const errs = []; let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
   const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('file:///home/user/Platoon-1968-Command/index.html?dev=1'); await p.waitForTimeout(500);
+  await p.goto('file:///home/user/Platoon-1968-Command/index.html?dev=1&legacy=1'); await p.waitForTimeout(500);
   ok(await p.locator('#dev-auto').isVisible(), 'the dev menu opens with ?dev=1');
   await p.keyboard.press('F9'); await p.waitForTimeout(100); ok(!(await p.locator('#dev-auto').isVisible()), 'F9 closes it'); await p.keyboard.press('F9');
   await p.locator('#dev-auto').click(); await p.waitForFunction(() => /Autonomous play-test report/.test(document.getElementById('devout').textContent), null, { timeout: 120000 });

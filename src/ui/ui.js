@@ -462,7 +462,18 @@ export class UI {
     const fallback = () => { try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); done(ok); } catch { done(false); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), fallback); else fallback();
   }
-  showMenu(pack, saved, actions) {
+  // The career menu is the default; the old campaign menu below is DEPRECATED and kept behind ?legacy=1.
+  showMenu(pack, saved, actions, savedCareer) {
+    const legacy = /[?&]legacy=1/.test(globalThis.location ? location.search : '');
+    if (!legacy && pack.career_config) { // the career is the game now; the old campaign menu stays behind ?legacy=1
+      const s0 = pack.meta.setting, cb = [['New career', () => actions.creation()]];
+      if (savedCareer) cb.unshift([`Continue career (week ${savedCareer.d.week + 1} of ${pack.career_config.tourWeeks})`, () => actions.continueCareer(savedCareer)]);
+      cb.push(['Single mission', () => this.showMissionPicker(pack, actions)]);
+      this.showModal(`<h2>Platoon Command</h2><p class="sub">${s0.operation} · ${s0.startDate} · ${s0.areaName}</p>
+        <p>You are a new Second Lieutenant, sent to lead a rifle platoon for a one-year tour. Each week you have three actions: train, study, look after your men, keep the paperwork straight. Then the week turns over and the war and the Army answer. Patrols are the real thing, played out on the map.</p>
+        ${savedCareer ? '<p class="sub">A career is saved. Starting a new one replaces it.</p>' : ''}`, cb);
+      return;
+    }
     const s = pack.meta.setting, btns = [['New campaign', () => (pack.lt ? this.showCreation(pack, actions) : actions.newCampaign())]];
     if (saved) btns.unshift([`Continue campaign (mission ${saved.d.done + 1})`, () => actions.continueCampaign(saved)]);
     btns.push(['Single mission', () => this.showMissionPicker(pack, actions)]);
@@ -578,7 +589,7 @@ export class UI {
       ${notes ? `<h3>Campaign</h3>${notes.length ? `<ul class="rl">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : '<p class="sub">No changes to the roster.</p>'}` : ''}
       <h3>By squad</h3><table class="aar">${Object.entries(sq).map(([n, s]) => `<tr><td>${n}</td><td>${s.n} men · ${s.kia} KIA · ${s.wia} WIA · ${s.kills} kills</td></tr>`).join('')}</table>
       <h3>Kills</h3>${list(killers.slice(0, 6), (m) => `<li><b>${lab(m)}</b> <span>${m.role}, ${m.squad}</span> ${m.kills} kill${m.kills > 1 ? 's' : ''} <i>(${m.shots} rounds, ${m.hits} hits)</i></li>`)}`,
-      camp ? [['Back to the firebase', () => this.actions.next()], ['Menu', () => this.actions.menu()]] : [['New patrol', () => this.actions.restart(false)], ['Same ground again', () => this.actions.restart(true)], ['Menu', () => this.actions.menu()]]);
+      camp ? [[this.actions.careerOn && this.actions.careerOn() ? 'Back to the base' : 'Back to the firebase', () => this.actions.next()], ['Menu', () => this.actions.menu()]] : [['New patrol', () => this.actions.restart(false)], ['Same ground again', () => this.actions.restart(true)], ['Menu', () => this.actions.menu()]]);
     // leaving the result screen ends the mission view: menus and base screens get a plain background
     for (const b of this.modal.querySelectorAll('.btns button')) { const f = b.onclick; b.onclick = (e) => { this.missionLive = false; return f && f.call(b, e); }; }
   }

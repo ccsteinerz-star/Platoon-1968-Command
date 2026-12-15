@@ -11,6 +11,7 @@ import { push, collapseWeek, visible } from './feed.js';
 import { actionList, actionById, availability, hintFor, runAction, price } from './actions.js';
 import { draw, resolve, eventById } from './events.js';
 import { combatMods } from './readers.js';
+import { waitingTasks } from '../base/cast.js';
 
 const SAVE_VERSION = 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -39,6 +40,7 @@ export class Career {
     const age = 23 + (d.seed % 4);
     c.d.people['hq:plt_ldr:1'] = { name: L.name, rank: 'Second Lieutenant', role: 'Platoon Leader', exp: 'green', kills: 0, contact: 0, wounds: 0, missions: 0, status: 'active', lt: true, traits: [], age, town: L.hometown, nick: null };
     c.d.meters = { trust: 50, standing: 50 }; c.d.lt = { name: L.name, hometown: L.hometown, commission: L.route, prior: 'none', strengths: [], flaws: [], statement: '' };
+    c.d.waitDone = Object.fromEntries(waitingTasks(pack).map((t) => [t.id, true])); // the old rear errands are not part of the career
     if (World) c.seedRoster(pack, World);
     this.campaign = c;
   }

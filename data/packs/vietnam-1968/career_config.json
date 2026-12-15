@@ -615,5 +615,72 @@
    "The trucks take you forward again. The mud is the same.",
    "The stand-down is over. Everyone is quiet on the ride out."
   ]
+ },
+ "form": {
+  "items": [
+   {
+    "id": "i0",
+    "name": "Boots, jungle, pair",
+    "code": "BJ-4"
+   },
+   {
+    "id": "i1",
+    "name": "Socks, wool, cushion sole",
+    "code": "SW-12"
+   },
+   {
+    "id": "i2",
+    "name": "Poncho, rain, with hood",
+    "code": "PR-7"
+   },
+   {
+    "id": "i3",
+    "name": "Canteen, plastic, 1 qt",
+    "code": "CP-1"
+   },
+   {
+    "id": "i4",
+    "name": "Ammunition pouch, web",
+    "code": "AP-3"
+   },
+   {
+    "id": "i5",
+    "name": "Entrenching tool, folding",
+    "code": "ET-9"
+   },
+   {
+    "id": "i6",
+    "name": "Flashlight, angle-head",
+    "code": "FL-2"
+   },
+   {
+    "id": "i7",
+    "name": "Insect repellent, bottle",
+    "code": "IR-5"
+   },
+   {
+    "id": "i8",
+    "name": "Field dressing, first aid",
+    "code": "FD-8"
+   },
+   {
+    "id": "i9",
+    "name": "Radio battery, spare",
+    "code": "RB-6"
+   },
+   {
+    "id": "i10",
+    "name": "Claymore bag, empty",
+    "code": "CB-11"
+   },
+   {
+    "id": "i11",
+    "name": "Sandbags, bundle of 50",
+    "code": "SB-50"
+   }
+  ],
+  "lines": 5,
+  "step": 10,
+  "limit": 45
  }
 }
