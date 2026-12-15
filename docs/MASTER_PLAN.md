@@ -4,8 +4,8 @@
 
 ## Career batches (current)
 - [x] Batch 1: fix-first items, measurement tools, audit fixes (rework batch done on `fix-playtest-1`; open items carried: slow-motion brief B5 (replaced by WEGO), view cones, three balance questions for Dylan)
-- [ ] **Batch A: Foundation** (week loop, stat model, event engine, feed, saves, purpose lint, bots)
-- [ ] **Batch B: Career hub** (creation, one-screen layout, views, ~14 actions, 3 minigames, money, requisitions, tour summary)
+- [x] **Batch A: Foundation** (week loop, stat model, event engine, feed, saves, purpose lint, bots)
+- [x] **Batch B: Career hub** (creation, one-screen layout, views, ~14 actions, 3 minigames, money, requisitions, tour summary)
 - [ ] Batch C: Events (~30), war timeline, mission delivery, promotion, awards, OER, discipline
 - [ ] Batch D: WEGO combat prototype (15 s rounds, order queue, interrupts, let it ride)
 - [ ] Batch E: Career-combat wiring (stats change combat, results feed back)

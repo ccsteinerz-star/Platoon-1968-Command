@@ -6,7 +6,7 @@ Read this, then `CLAUDE.md`. That is enough to continue.
 - Branch: `career-layer` (pre-career game lives on `fix-playtest-1`). Latest tag: see "Tags" below.
 - Direction (Dylan, Dec 2026): the beta is a **menu-driven career sim** (week loop, 3 actions a week, stats, events, filtered feed, ~52-week tour), with the existing tactical combat later wrapped in WEGO rounds. `docs/CAREER_LAYER_DESIGN.md` is the source of truth and wins on every conflict. `docs/CAREER_LAYER_PLAN.md` lists the build plan and every doc conflict and how it was settled.
 - **Batch A (foundation): done.** The career sim runs headless: week loop, stat model, actions, events, feed, money, saves, purpose lint, bots.
-- **Batch B (career hub UI): see the bottom status line.**
+- **Batch B (career hub UI): done.** New career menu, one-screen creation, one-screen hub, seven views, 22 actions, three minigames, real patrols from the hub, save on quit. Old hub and creation reachable only with `?legacy=1`.
 
 ## How to run
 - Build: `node tools/build.mjs`, open `index.html` (or `npm start`). Headless career: `node tests/career.mjs`, `node tests/career_lint.mjs`, `node tests/career_bots.mjs 60`.
@@ -43,8 +43,17 @@ Read this, then `CLAUDE.md`. That is enough to continue.
 - The old d20 rear checks, the 22-button base hub and dialogue creation still exist in code (retired from the UI in Batch B); `tests/all.mjs` still runs them.
 - Unused data settings from the old audit (`haltAllAround`, `rearDeg`, `defendable`, `perSquadCover`) still await Dylan's answer.
 
+## UI map
+| Piece | Files |
+|---|---|
+| Hub, tabs, event and tour-end overlays | `src/ui/career/app.js` |
+| Creation | `src/ui/career/creation.js` |
+| Minigame screens / logic | `src/ui/career/minigames.js` / `src/sim/career/minigames.js` |
+| Wiring (career save, start a patrol, apply the result) | `src/main.js` (`startMission`, `openHub`, `cstore`) |
+| Browser test | `tests/browser_career.cjs` (run in the background, it plays 52 weeks) |
+
 ## Next (from `docs/MASTER_PLAN.md`)
-Batch B (hub UI) then C (events, war timeline, mission delivery, promotion, awards), D (WEGO), E (career to combat wiring), F (balance and playtest).
+Batch C (events, war timeline, mission delivery, promotion, awards), D (WEGO), E (career to combat wiring), F (balance and playtest).
 
 ## Tags
 `beta-career-A` after Batch A; `beta-career-B` after Batch B. Tag pushes have failed in this environment before; check `git tag` locally.

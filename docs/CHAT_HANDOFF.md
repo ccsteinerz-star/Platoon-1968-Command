@@ -9,13 +9,13 @@
 **State of every batch.**
 - Batch 1 (fix-first, audit fixes, men with courage and memories, event bus): done on the old branch.
 - Batch A (career foundation: week loop, 20 stats in groups A to F, 22 actions, 16 events, feed with severity, money, saves, purpose lint, bots): done. Bots show no strategy maxes every stat.
-- Batch B (career hub UI, creation screen, three minigames, views, requisitions, tour summary): see `docs/BATCH_REPORTS.md` for the latest.
+- Batch B (career hub UI, one-screen creation, seven views, three minigames, requisitions, tour summary, real patrols started from the hub): done. Playable in the browser: New career, then act, end the week, answer events, take a patrol, and reach DEROS.
 - C (about 30 events, war timeline, mission delivery, promotion and awards): not started. D (WEGO combat): not started. E (stats change combat): not started. F (balance, 100+ seeds, friend playtest): not started. Alpha (real-time command map, camps, civilians, other roles, second tour, art): deferred.
 
 **Settled.** Officer start; week is the unit; three actions; creation is cosmetic; money is spend, save, invest; combat turn is 15 s with queue order deciding delay; LT only; feed shows only impactful things.
 
 **Still open.** Event picks (Dylan chooses from the proposed list); the order-per-round count and delay curve; whether real-time combat is retired after WEGO playtests; the real numbers behind pay, promotion timing, savings interest and the Tet and Khe Sanh dates (all flagged "verify"); old balance questions (hot-LZ and medevac enemy strength, what "LT downed" means, empty single-mission bunker complex); whether to delete unused data settings.
 
-**Pending questions for Dylan.** (1) Is 2 patrol-eating action slots right, or should a patrol take the whole week? (2) How many events per tour feels right (now about 25)? (3) Should rank matter more (a 1LT gets better offers)? (4) Which of the 30 proposed events should be first?
+**Pending questions for Dylan.** (0) Play Batch B: which action would you never click, are the minigames the right three and the right length, does the paper style read well? (1) Is 2 patrol-eating action slots right, or should a patrol take the whole week? (2) How many events per tour feels right (now about 25)? (3) Should rank matter more (a 1LT gets better offers)? (4) Which of the 30 proposed events should be first?
 
 **Next prompt to write.** A prompt for Batch C: author the chosen events (about 30) with several text variants each, a verified war timeline, mission delivery through the company CP and radio, the promotion, award, OER and disciplinary flow, and the first orientation patrol in week 2 to 3; plus a source check on every "verify" number.

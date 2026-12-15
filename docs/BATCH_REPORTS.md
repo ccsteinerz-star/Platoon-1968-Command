@@ -110,3 +110,27 @@ The game's direction changed to a menu-driven career (docs/CAREER_LAYER_DESIGN.m
 **Cut or deferred.** Fragging events, a stock market (cut by design), separate voice and radio queues, schools and courses as unlockables (stat exists as awards only for now).
 
 **Questions for Dylan.** Is it right that a patrol takes two of your three actions? Is about 25 events a tour too many? Which events from the proposed list come first?
+
+
+## Career layer, Batch B: the career hub (branch `career-layer`, tag `beta-career-B`)
+The career is now the game you see. Start the page and the menu says **New career** (or **Continue career**); the old campaign menu is behind `?legacy=1`.
+
+**What was built.**
+- **Creation, one screen.** Name, hometown, commissioning route (ROTC, OCS, West Point), background, education, family, a "Surprise me" button, then a character card and "Report for duty". It is flavor only (the lint proves two different characters get identical stats). You arrive at the rear base in week 1.
+- **One-screen hub in a paper-and-stamp style.** Status panel on the left (every stat in groups, as bars and words; hidden ones as words), the actions in the center with three red pips for "actions left", the feed bottom right with a "routine" toggle, and a header with week, weeks to DEROS, rank and money. A last-result card says what your click did and which stats moved.
+- **Seven views (tabs):** Actions, Platoon (roster with experience), Service record (rank, awards, reports, marks), Requisitions (tracker), War situation, Letters and diary, Money (spend, save, send home, two investments). An event pops up as an overlay with choices that carry soft hint words, and the tour ends with a summary ("DEROS" stamp).
+- **22 actions** with soft hints (never exact odds); the ones you cannot do say why.
+- **Three minigames, each under a minute, feeding real stats.** Rifle qualification (click targets; your marksmanship makes them bigger and longer-lived), Physical fitness test (tap on the beat; fitness widens the window and slows the fatigue), Requisition paperwork (copy memo lines into stock codes and quantities; respect from superiors and tactics give you more time; a bad form is sent back and costs stress). A good score means a great outcome, a poor one a poor outcome, same as any other action.
+- **Real patrols from the hub.** Take a mission offer (it costs two actions) and the existing tactical game starts: briefing, the map, your orders. When it ends the result is folded into the career (stress, morale, experience, respect, awards, being hit) and you go back to the hub ("Back to the base"). The old rear errands no longer leak into the first (orientation) patrol.
+- **Saving:** only on "Save and quit" and when the tab closes, one life; a finished or dead career clears its save.
+- **Retired from the UI** (code kept, marked DEPRECATED, reachable with `?legacy=1`): the old 22-button base hub, the dialogue creation, and the old campaign menu.
+
+**Tests and bots.** Full suite with fuzz: see the result line at the end of this report. New: `tests/career_minigames.mjs` (the three minigames' scoring and how stats change the difficulty) and `tests/browser_career.cjs` (a real browser plays: creates a character, does an action, plays the rifle test by clicking targets, quits and continues on the same week, plays the whole 52 weeks to the tour summary, no page errors). The legacy browser tests were pointed at `?legacy=1` and still pass. Career bots and the purpose lint unchanged and passing.
+
+**Architecture check.** UI is in `src/ui/career/` (`app.js` hub, `creation.js`, `minigames.js`); minigame logic is in `src/sim/career/minigames.js` (no DOM, seeded, tested). `main.js` only wires: it owns the career save, starts a patrol and feeds the result back, and `tests/architecture.mjs` still passes. One small tidy-up came out of it: `window` was a field name in the PT game and tripped the no-DOM-in-sim check, renamed.
+
+**Known problems.** The patrol's map and briefing are still the old look (WEGO and the restyle come later). Which patrol you get is still the old company tasking, not a pick of yours. Minigame art is plain (boxes and rings). The "Save and quit" button is low contrast. Events per tour (about 25) still a bit many. The tour-end screen is brief (no per-chapter recap yet).
+
+**Cut or deferred.** Pause on minigames, a mini tutorial, sound for the minigames, a "letters" compose screen (you read letters; you write one with the Letter action).
+
+**Questions for Dylan.** (1) Play it and tell me what feels like a chore: which action would you never click? (2) Should a patrol take 2 actions or the whole week? (3) Are the three minigames the right three, and are they too long or too short? (4) Does the paper style read well on your screen?
