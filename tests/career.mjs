@@ -43,4 +43,22 @@ ok(['calm', 'shaken', 'rattled', 'panicked', 'shut down'].includes(c.word('stres
 { const x = mk(11); let took = false; for (let i = 0; i < 12 && !took; i++) { x.endWeek(); while (x.pendingEvent) x.resolveEvent(x.eventView().choices[0].id); if (x.canAccept()) { const o = x.takeOffer(); const r = x.abstractMission(o); took = r.ok; } } ok(took, 'a mission is offered, accepted and folded in'); ok(x.d.totals.missions === 1, 'the mission is counted'); }
 // combat mods are computed
 { const m = c.combatMods(); ok(m.orders >= 2 && m.accuracy > 0.8 && m.accuracy < 1.25, 'stats produce combat modifiers (wired in a later batch)'); }
+// fuzz: random play over many seeds never breaks an invariant
+{
+  let bad = 0, tours = 0;
+  for (let seed = 1; seed <= 120 && !bad; seed++) {
+    const x = Career.newGame(pack, seed, spec, { campaign: false }); let r = seed * 17 + 3; const rnd = () => { r = (r * 1103515245 + 12345) & 0x7fffffff; return r / 0x7fffffff; };
+    for (let w = 0; w < 70 && !x.d.over; w++) {
+      while (x.pendingEvent) { const cs = x.eventView().choices; x.resolveEvent(cs[Math.floor(rnd() * cs.length)].id); }
+      if (x.canAccept()) { if (rnd() < 0.5) x.abstractMission(x.takeOffer()); else x.declineOffer(); }
+      for (let k = 0; k < 5; k++) { const ok2 = x.actionsView().filter((a) => a.ok); if (!ok2.length) break; x.doAction(ok2[Math.floor(rnd() * ok2.length)].id, rnd()); }
+      if (rnd() < 0.2) { x.bank(rnd() * 100); x.sendHome(rnd() * 80); x.invest(rnd() < 0.5 ? 'bond' : 'venture', rnd() * 120); x.withdraw(rnd() * 50); }
+      x.endWeek();
+      for (const s of pack.career_stats.stats) { const v = x.d.stats[s.id]; if (!Number.isFinite(v) || v < s.min - 1e-9 || v > s.max + 1e-9) bad++; }
+      if (!Number.isFinite(x.d.money) || !Number.isFinite(x.d.savings) || x.d.money < -1e-6) bad++;
+    }
+    tours++;
+  }
+  ok(!bad, `fuzz: ${tours} random tours keep every stat in range and money sane`);
+}
 console.log(fails ? `${fails} FAILED` : 'all career tests passed'); process.exit(fails ? 1 : 0);

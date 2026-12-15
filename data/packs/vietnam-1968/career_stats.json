@@ -17,7 +17,7 @@
    "max": 100,
    "start": 42,
    "base": 25,
-   "decay": 0.8,
+   "decay": 0.5,
    "readers": [
     {
      "kind": "odds"
@@ -67,7 +67,7 @@
    "max": 100,
    "start": 38,
    "base": 25,
-   "decay": 0.5,
+   "decay": 0.35,
    "readers": [
     {
      "kind": "odds"
@@ -113,7 +113,7 @@
    "max": 100,
    "start": 34,
    "base": 20,
-   "decay": 0.4,
+   "decay": 0.3,
    "readers": [
     {
      "kind": "odds"
@@ -166,7 +166,7 @@
    "max": 100,
    "start": 48,
    "base": 38,
-   "decay": 0.3,
+   "decay": 0.2,
    "readers": [
     {
      "kind": "morale"
@@ -216,7 +216,7 @@
    "max": 100,
    "start": 48,
    "base": 38,
-   "decay": 0.4,
+   "decay": 0.25,
    "readers": [
     {
      "kind": "oer"
@@ -265,7 +265,7 @@
    "max": 100,
    "start": 42,
    "base": 32,
-   "decay": 0.3,
+   "decay": 0.2,
    "readers": [
     {
      "kind": "odds"
@@ -316,7 +316,7 @@
    "max": 100,
    "start": 18,
    "base": 10,
-   "decay": 3.0,
+   "decay": 2.0,
    "readers": [
     {
      "kind": "hint"
@@ -331,7 +331,8 @@
    ],
    "state": true,
    "text": "Shown as a state. Cuts the odds on everything, blurs the hints and costs you orders in a fight.",
-   "nodim": true
+   "nodim": true,
+   "decayPct": 0.1
   },
   {
    "id": "health",
@@ -443,7 +444,7 @@
    "max": 100,
    "start": 55,
    "base": 40,
-   "decay": 0.8,
+   "decay": 0.5,
    "readers": [
     {
      "kind": "offer"
@@ -561,7 +562,7 @@
    "max": 100,
    "start": 8,
    "base": 5,
-   "decay": 2.0,
+   "decay": 1.5,
    "readers": [
     {
      "kind": "event"
@@ -581,7 +582,7 @@
    "max": 100,
    "start": 70,
    "base": 0,
-   "decay": 3,
+   "decay": 2,
    "readers": [
     {
      "kind": "morale"

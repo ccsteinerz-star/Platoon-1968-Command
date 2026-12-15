@@ -186,7 +186,7 @@ export class Career {
     const M = C.morale; addStat(pack, d.stats, 'morale', formula({ base: 0, terms: M.terms }, d.stats));
     addStat(pack, d.stats, 'stress', (d.loc === 'firebase' ? M.stress.firebase : M.stress.rear) + d.stats.enemy * M.stress.enemyPer);
     // 2. pay, savings and investments
-    const rk = C.ranks.find((r) => r.id === d.rank); d.money += rk.pay;
+    const rk = C.ranks.find((r) => r.id === d.rank); d.money += rk.pay - C.money.weeklyCost;
     if (d.savings > 0) d.savings = Math.round((d.savings * (1 + C.money.saveRate)) * 100) / 100;
     for (const iv of d.invest.filter((x) => x.due <= wk + 1)) { const o = C.money.invest.find((x) => x.id === iv.id), v = Math.round(iv.amount * rng.range(o.lo, o.hi)); d.money += v; push(pack, d, v >= iv.amount ? 'notable' : 'important', `Your ${o.name.toLowerCase()} pays ${v >= iv.amount ? 'out $' + v : 'out only $' + v + ' of the $' + iv.amount + ' you put in'}.`, 'investment'); }
     d.invest = d.invest.filter((x) => x.due > wk + 1);

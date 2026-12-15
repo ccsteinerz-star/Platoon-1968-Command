@@ -42,7 +42,7 @@ export function decayWeek(pack, st, done, where) {
     if (s.decayWhere && s.decayWhere !== where) continue;
     if (s.upkeep && s.upkeep.length && s.upkeep.some((a) => done[a])) continue;
     const v = st[s.id];
-    if (v > s.base) st[s.id] = Math.max(s.base, v - s.decay);
+    if (v > s.base) st[s.id] = Math.max(s.base, v - s.decay - (s.decayPct || 0) * (v - s.base));
     else if (v < s.base && s.heals) st[s.id] = Math.min(s.base, v + s.decay);
   }
 }

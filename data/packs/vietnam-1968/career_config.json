@@ -142,7 +142,9 @@
     "hi": 1.7,
     "text": "Risky. Could pay well. Could be gone."
    }
-  ]
+  ],
+  "weeklyCost": 75,
+  "costNote": "ASSUMPTION: officers paid for their own mess, laundry and quarters in the field; verify."
  },
  "mail": {
   "chance": 0.8,
@@ -556,29 +558,29 @@
   "terms": [
    {
     "stat": "respectMen",
-    "per": 0.15,
-    "center": 50
+    "per": 0.06,
+    "center": 40
    },
    {
     "stat": "trust",
-    "per": 0.1,
-    "center": 45
+    "per": 0.04,
+    "center": 40
    },
    {
     "stat": "sickness",
-    "per": -0.2,
+    "per": -0.1,
     "center": 15
    },
    {
     "stat": "supplies",
-    "per": 0.05,
-    "center": 50
+    "per": 0.03,
+    "center": 30
    }
   ],
   "stress": {
    "rear": 0.5,
-   "firebase": 2,
-   "enemyPer": 0.04
+   "firebase": 1.2,
+   "enemyPer": 0.03
   }
  },
  "gates": [
